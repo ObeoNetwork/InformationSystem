@@ -14,14 +14,17 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.obeonetwork.dsl.environment.Reference;
 
-public class EReferenceReferenceReferencedTypeToRestoreWithOpposite extends ToBeRestoredReference {
+/**
+ * A library type reference whose opposite must also be restored after an update.
+ */
+public class LibraryReferenceWithOpposite extends LibraryReference {
 
 	protected final Reference oppositeReference;
 
-	public EReferenceReferenceReferencedTypeToRestoreWithOpposite(EObject sourceObject,
-			EStructuralFeature referencingFeature, String targetKey, Integer position, boolean canBeRestored,
+	public LibraryReferenceWithOpposite(EObject sourceObject,
+			EStructuralFeature referencingFeature, String targetKey, Integer position, boolean restorable,
 			final Reference oppositeReference) {
-		super(sourceObject, referencingFeature, targetKey, position, canBeRestored);
+		super(sourceObject, referencingFeature, targetKey, position, restorable);
 		this.oppositeReference = oppositeReference;
 	}
 	

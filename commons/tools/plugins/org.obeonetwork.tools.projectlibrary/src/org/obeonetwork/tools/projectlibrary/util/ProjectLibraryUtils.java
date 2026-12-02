@@ -65,27 +65,24 @@ import org.obeonetwork.utils.common.SessionUtils;
  */
 public class ProjectLibraryUtils {
 
-	public void restoreReferences(Collection<ToBeRestoredReference> restorableReferences, Session targetSession) {
+	public void restoreReferences(Collection<LibraryReference> restorableReferences, Session targetSession) {
 		IdUtils idUtils = new IdUtils(targetSession);
 
 		TransactionalEditingDomain ted = targetSession.getTransactionalEditingDomain();
 
 		if (ted != null) {
-			for (ToBeRestoredReference restorableReference : restorableReferences) {
+			for (LibraryReference restorableReference : restorableReferences) {
 				EObject targetObject = idUtils.getCorrespondingObject(restorableReference.getTargetKey());
 				EObject sourceObject = restorableReference.getSourceObject();
 				EStructuralFeature referencingFeature = restorableReference.getReferencingFeature();
 
 				if (targetObject != null && referencingFeature.isChangeable()) {
-					// Prepare specific additional behavior in case we are about to restored an
-					// EReference that corresponds to environment::Reference.referencedType
+					// Restoring a type reference may also require restoring its opposite.
 					final List<Runnable> commandPostBehaviors = new ArrayList<>();
-					if (restorableReference instanceof EReferenceReferenceReferencedTypeToRestoreWithOpposite) {
-						final EReferenceReferenceReferencedTypeToRestoreWithOpposite restorableReferenceReferencedType = (EReferenceReferenceReferencedTypeToRestoreWithOpposite) restorableReference;
+					if (restorableReference instanceof LibraryReferenceWithOpposite referenceWithOpposite) {
 						final Reference source = (Reference) sourceObject;
 						final StructuredType target = (StructuredType) targetObject;
-						final Reference oppositeReferenceToRestore = restorableReferenceReferencedType
-								.getOppositeReference();
+						final Reference oppositeReferenceToRestore = referenceWithOpposite.getOppositeReference();
 						final Reference maybeAlreadyRestoredOppositeReference = (Reference) idUtils
 								.getCorrespondingObject(idUtils.getKey(oppositeReferenceToRestore));
 						final Reference restoredOppositeReference;
@@ -168,30 +165,30 @@ public class ProjectLibraryUtils {
 	 *
 	 * @param nonRestorableReferences references to elements absent from the new library
 	 */
-	public void removeNonRestorableBindings(Collection<ToBeRestoredReference> nonRestorableReferences) {
+	public void removeNonRestorableBindings(Collection<LibraryReference> nonRestorableReferences) {
 		Set<BindingInfo> bindingInfosToRemove = new LinkedHashSet<>();
 		Set<BindingReference> bindingReferencesToRemove = new LinkedHashSet<>();
-		for (ToBeRestoredReference reference : nonRestorableReferences) {
-			EObject source = reference.getSourceObject();
-			EStructuralFeature feature = reference.getReferencingFeature();
-			if (source instanceof BindingInfo bindingInfo
-					&& (feature == EnvironmentPackage.Literals.BINDING_INFO__LEFT
-							|| feature == EnvironmentPackage.Literals.BINDING_INFO__RIGHT)) {
+		for (LibraryReference libraryReference : nonRestorableReferences) {
+			EObject referencingObject = libraryReference.getSourceObject();
+			EStructuralFeature referencingFeature = libraryReference.getReferencingFeature();
+			if (referencingObject instanceof BindingInfo bindingInfo
+					&& (referencingFeature == EnvironmentPackage.Literals.BINDING_INFO__LEFT
+							|| referencingFeature == EnvironmentPackage.Literals.BINDING_INFO__RIGHT)) {
 				bindingInfosToRemove.add(bindingInfo);
-			} else if (source instanceof BindingElement bindingElement
-					&& (feature == EnvironmentPackage.Literals.BINDING_ELEMENT__BOUND_ELEMENT
-							|| feature == EnvironmentPackage.Literals.BINDING_ELEMENT__PATH_REFERENCES)) {
+			} else if (referencingObject instanceof BindingElement bindingElement
+					&& (referencingFeature == EnvironmentPackage.Literals.BINDING_ELEMENT__BOUND_ELEMENT
+							|| referencingFeature == EnvironmentPackage.Literals.BINDING_ELEMENT__PATH_REFERENCES)) {
 				bindingReferencesToRemove.addAll(bindingElement.getReferencedBy());
 			}
 		}
 
+		// Remove binding infos first, then skip their binding references already detached.
 		for (BindingInfo bindingInfo : bindingInfosToRemove) {
 			if (bindingInfo.eResource() != null) {
 				BindingCleanupService.removeBindingInfo(bindingInfo);
 			}
 		}
 		for (BindingReference bindingReference : bindingReferencesToRemove) {
-			// Removing a binding info already removes its contained binding references.
 			if (bindingReference.eResource() != null) {
 				BindingCleanupService.removeBindingReference(bindingReference);
 			}
@@ -265,18 +262,19 @@ public class ProjectLibraryUtils {
 	}
 
 	/**
-	 * Returns the external references that could not be restored after an import
+	 * Classifies references to the replaced resources using the new library session.
+	 * References outside those resources are not included.
 	 * 
-	 * @param externalReferences External references
-	 * @param deletedResources   Resources that will be deleted
-	 * @param newSession         New session
-	 * @return
+	 * @param externalReferences references from outside the replaced resources
+	 * @param replacedResources resources being replaced
+	 * @param replacementSession session containing the replacement library
+	 * @return references classified by whether their targets can be restored
 	 */
-	public RestorableAndNonRestorableReferences getToBeRestoredReferences(Collection<Setting> externalReferences,
-			Collection<Resource> deletedResources, Session newSession) {
-		IdUtils idUtils = new IdUtils(newSession);
+	public LibraryReferences classifyLibraryReferences(Collection<Setting> externalReferences,
+			Collection<Resource> replacedResources, Session replacementSession) {
+		IdUtils idUtils = new IdUtils(replacementSession);
 
-		RestorableAndNonRestorableReferences toBeRestoredReferences = new RestorableAndNonRestorableReferences();
+		LibraryReferences libraryReferences = new LibraryReferences();
 
 		for (Setting setting : externalReferences) {
 			// Each setting can reference objects to restore but also objects that will
@@ -286,30 +284,35 @@ public class ProjectLibraryUtils {
 			if (referencedObjects instanceof List) {
 				for (Object referencedObject : (List<?>) referencedObjects) {
 					if (referencedObject instanceof EObject) {
-						ToBeRestoredReference restorableReference = 
-								getRestorableReference(setting, (EObject) referencedObject, deletedResources, idUtils);
-						if (restorableReference != null) {
-							toBeRestoredReferences.addReference(restorableReference);
+						LibraryReference libraryReference =
+								createLibraryReference(setting, (EObject) referencedObject, replacedResources, idUtils);
+						if (libraryReference != null) {
+							libraryReferences.addReference(libraryReference);
 						}
 					}
 				}
 			} else if (referencedObjects instanceof EObject) {
-				ToBeRestoredReference restorableReference = 
-						getRestorableReference(setting, (EObject) referencedObjects, deletedResources, idUtils);
-				if (restorableReference != null) {
-					toBeRestoredReferences.addReference(restorableReference);
+				LibraryReference libraryReference =
+						createLibraryReference(setting, (EObject) referencedObjects, replacedResources, idUtils);
+				if (libraryReference != null) {
+					libraryReferences.addReference(libraryReference);
 				}
 			}
 		}
 
-		return toBeRestoredReferences;
+		return libraryReferences;
 	}
 
-	private ToBeRestoredReference getRestorableReference(Setting setting, EObject referencedEObject,
-			Collection<Resource> deletedResources, IdUtils idUtils) {
+	/**
+	 * Describes one reference to a replaced resource, including the opposite
+	 * reference when needed. Returns null when the reference is not tracked
+	 * independently by the importer.
+	 */
+	private LibraryReference createLibraryReference(Setting setting, EObject referencedEObject,
+			Collection<Resource> replacedResources, IdUtils idUtils) {
 
-		ToBeRestoredReference toBeRestoredReference = null;
-		if (deletedResources.contains(referencedEObject.eResource())) {
+		LibraryReference libraryReference = null;
+		if (replacedResources.contains(referencedEObject.eResource())) {
 			EStructuralFeature feature = setting.getEStructuralFeature();
 			String key = idUtils.getKey(referencedEObject);
 			Integer position = null;
@@ -328,25 +331,25 @@ public class ProjectLibraryUtils {
 				// at the end of the import.
 				if (idUtils.getCorrespondingObject(referencedEObject) != null) {
 					Reference oppositeReference = ((Reference) setting.getEObject()).getOppositeOf();
-					if (oppositeReference != null && deletedResources.contains(oppositeReference.eResource())) {
-						toBeRestoredReference = new EReferenceReferenceReferencedTypeToRestoreWithOpposite(
+					if (oppositeReference != null && replacedResources.contains(oppositeReference.eResource())) {
+						libraryReference = new LibraryReferenceWithOpposite(
 								setting.getEObject(), feature, key, position, true, oppositeReference);
 					} else {
-						toBeRestoredReference = new ToBeRestoredReference(setting.getEObject(), feature, key, position, true);
+						libraryReference = new LibraryReference(setting.getEObject(), feature, key, position, true);
 					}
 				}
 			} else if (feature == EnvironmentPackage.Literals.REFERENCE__OPPOSITE_OF) {
 				// This feature is entirely managed by the if case above.
-				toBeRestoredReference = null;
+				libraryReference = null;
 			} else {
 				// Any other reference is kept in cache either to warn the user if it can't be managed or to restore it
 				// at the end of the import.
-				boolean canBeRestored = idUtils.getCorrespondingObject(referencedEObject) != null;
-				toBeRestoredReference = new ToBeRestoredReference(setting.getEObject(), feature, key, position, canBeRestored);
+				boolean restorable = idUtils.getCorrespondingObject(referencedEObject) != null;
+				libraryReference = new LibraryReference(setting.getEObject(), feature, key, position, restorable);
 			}
 			
 		}
-		return toBeRestoredReference;
+		return libraryReference;
 	}
 
 	/**

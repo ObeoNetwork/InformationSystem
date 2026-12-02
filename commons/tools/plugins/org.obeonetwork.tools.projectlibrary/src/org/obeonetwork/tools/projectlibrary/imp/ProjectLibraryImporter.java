@@ -57,9 +57,9 @@ import org.obeonetwork.dsl.manifest.MManifest;
 import org.obeonetwork.tools.projectlibrary.extension.ManifestServices;
 import org.obeonetwork.tools.projectlibrary.extension.point.AbstractImportHandler;
 import org.obeonetwork.tools.projectlibrary.extension.point.ImportHandlerFactory;
+import org.obeonetwork.tools.projectlibrary.util.LibraryReference;
+import org.obeonetwork.tools.projectlibrary.util.LibraryReferences;
 import org.obeonetwork.tools.projectlibrary.util.ProjectLibraryUtils;
-import org.obeonetwork.tools.projectlibrary.util.RestorableAndNonRestorableReferences;
-import org.obeonetwork.tools.projectlibrary.util.ToBeRestoredReference;
 import org.obeonetwork.tools.projectlibrary.util.ZipUtils;
 import org.obeonetwork.utils.common.SessionUtils;
 
@@ -165,7 +165,7 @@ public class ProjectLibraryImporter {
 		}
 
 		// Check if references could be restored when we import a project for the second time
-		RestorableAndNonRestorableReferences toBeRestoredReferences = new RestorableAndNonRestorableReferences();
+		LibraryReferences libraryReferences = new LibraryReferences();
 		MManifest previousVersion = getPreviousImportedVersion(importedManifestModel, importData.getTargetSession());
 		if (previousVersion != null) {
 			Collection<Resource> resourcesToDelete = new ArrayList<>();
@@ -177,12 +177,9 @@ public class ProjectLibraryImporter {
 			}
 			Collection<Setting> externalReferences = projectLibraryUtils.getExternalReferences(importData.getTargetSession(), resourcesToDelete);
 			if (!externalReferences.isEmpty()) {
-				toBeRestoredReferences = projectLibraryUtils.getToBeRestoredReferences(externalReferences, resourcesToDelete, importData.getSourceSession());
+				libraryReferences = projectLibraryUtils.classifyLibraryReferences(externalReferences, resourcesToDelete, importData.getSourceSession());
 				
-				boolean containsSemantic = containsSemanticNonRestorableReference(toBeRestoredReferences);
-				
-				if (!toBeRestoredReferences.getNonRestorableReferences().isEmpty()
-						&& containsSemantic) {
+				if (hasNonRestorableSemanticReferences(libraryReferences)) {
 					// Some references will not be restored, we have to warn the user
 					continueImport = askForConfirmation("Some references will not be restored. Would you like to continue ?");
 				}
@@ -218,10 +215,10 @@ public class ProjectLibraryImporter {
 			subMonitor.newChild(1);
 			
 			// Restore external references
-			if (!toBeRestoredReferences.getRestorableReferences().isEmpty()) {
-				projectLibraryUtils.restoreReferences(toBeRestoredReferences.getRestorableReferences(), importData.getTargetSession());
+			if (!libraryReferences.getRestorableReferences().isEmpty()) {
+				projectLibraryUtils.restoreReferences(libraryReferences.getRestorableReferences(), importData.getTargetSession());
 			}
-			Collection<ToBeRestoredReference> nonRestorableReferences = toBeRestoredReferences.getNonRestorableReferences();
+			Collection<LibraryReference> nonRestorableReferences = libraryReferences.getNonRestorableReferences();
 			if (!nonRestorableReferences.isEmpty()) {
 				executeInRecordingCommand(importData.getTargetSession(),
 						() -> projectLibraryUtils.removeNonRestorableBindings(nonRestorableReferences));
@@ -249,10 +246,10 @@ public class ProjectLibraryImporter {
 		subMonitor.done();
 	}
 	
-	private boolean containsSemanticNonRestorableReference(RestorableAndNonRestorableReferences toBeRestoredReferences) {
-		for (ToBeRestoredReference ref : toBeRestoredReferences.getNonRestorableReferences()) {
-			Resource eResource = ref.getSourceObject().eResource();
-			if (eResource != null && eResource.getURI() != null && !eResource.getURI().toString().endsWith(".aird")) {
+	private boolean hasNonRestorableSemanticReferences(LibraryReferences libraryReferences) {
+		for (LibraryReference reference : libraryReferences.getNonRestorableReferences()) {
+			Resource resource = reference.getSourceObject().eResource();
+			if (resource != null && resource.getURI() != null && !resource.getURI().toString().endsWith(".aird")) {
 				return true;
 			}
 		}

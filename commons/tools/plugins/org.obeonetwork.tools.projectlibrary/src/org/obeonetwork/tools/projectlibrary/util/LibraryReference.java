@@ -14,12 +14,13 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
- * Represents a reference to be restored
+ * A reference to a library element, whether or not its target can be restored.
+ * The target key identifies the corresponding element in the replacement library.
  * 
  * @author Obeo
  *
  */
-public class ToBeRestoredReference {
+public class LibraryReference {
 
 	private EObject sourceObject;
 
@@ -29,16 +30,16 @@ public class ToBeRestoredReference {
 
 	private Integer position;
 
-	private boolean canBeRestored = false;
+	private boolean restorable;
 
-	public ToBeRestoredReference(EObject sourceObject, EStructuralFeature referencingFeature, String targetKey,
-			Integer position, boolean canBeRestored) {
+	public LibraryReference(EObject sourceObject, EStructuralFeature referencingFeature, String targetKey,
+			Integer position, boolean restorable) {
 		super();
 		this.sourceObject = sourceObject;
 		this.referencingFeature = referencingFeature;
 		this.targetKey = targetKey;
 		this.position = position;
-		this.canBeRestored = canBeRestored;
+		this.restorable = restorable;
 	}
 
 	public EObject getSourceObject() {
@@ -73,11 +74,11 @@ public class ToBeRestoredReference {
 		this.position = position;
 	}
 
-	public boolean getCanBeRestored() {
-		return canBeRestored;
+	public boolean isRestorable() {
+		return restorable;
 	}
 
-	public void setCanBeRestored(boolean canBeRestored) {
-		this.canBeRestored = canBeRestored;
+	public void setRestorable(boolean restorable) {
+		this.restorable = restorable;
 	}
 }
