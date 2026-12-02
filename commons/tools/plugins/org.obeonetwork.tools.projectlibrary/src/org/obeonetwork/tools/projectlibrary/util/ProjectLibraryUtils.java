@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -41,9 +42,13 @@ import org.eclipse.sirius.business.api.session.Session;
 import org.eclipse.sirius.business.api.session.SessionManager;
 import org.eclipse.sirius.ext.base.Option;
 import org.eclipse.sirius.viewpoint.ViewpointPackage;
+import org.obeonetwork.dsl.environment.BindingElement;
+import org.obeonetwork.dsl.environment.BindingInfo;
+import org.obeonetwork.dsl.environment.BindingReference;
 import org.obeonetwork.dsl.environment.EnvironmentPackage;
 import org.obeonetwork.dsl.environment.Reference;
 import org.obeonetwork.dsl.environment.StructuredType;
+import org.obeonetwork.dsl.environment.util.BindingCleanupService;
 import org.obeonetwork.dsl.manifest.MManifest;
 import org.obeonetwork.tools.projectlibrary.extension.ManifestServices;
 import org.obeonetwork.tools.projectlibrary.extension.point.AbstractImportHandler;
@@ -152,6 +157,43 @@ public class ProjectLibraryUtils {
 						ted.getCommandStack().execute(cmd);
 					}
 				}
+			}
+		}
+	}
+
+	/**
+	 * Removes binding structures whose targets could not be restored after a
+	 * library update. Other non-restorable references are left unchanged.
+	 * Call only after restoring the surviving targets, within a write command.
+	 *
+	 * @param nonRestorableReferences references to elements absent from the new library
+	 */
+	public void removeNonRestorableBindings(Collection<ToBeRestoredReference> nonRestorableReferences) {
+		Set<BindingInfo> bindingInfosToRemove = new LinkedHashSet<>();
+		Set<BindingReference> bindingReferencesToRemove = new LinkedHashSet<>();
+		for (ToBeRestoredReference reference : nonRestorableReferences) {
+			EObject source = reference.getSourceObject();
+			EStructuralFeature feature = reference.getReferencingFeature();
+			if (source instanceof BindingInfo bindingInfo
+					&& (feature == EnvironmentPackage.Literals.BINDING_INFO__LEFT
+							|| feature == EnvironmentPackage.Literals.BINDING_INFO__RIGHT)) {
+				bindingInfosToRemove.add(bindingInfo);
+			} else if (source instanceof BindingElement bindingElement
+					&& (feature == EnvironmentPackage.Literals.BINDING_ELEMENT__BOUND_ELEMENT
+							|| feature == EnvironmentPackage.Literals.BINDING_ELEMENT__PATH_REFERENCES)) {
+				bindingReferencesToRemove.addAll(bindingElement.getReferencedBy());
+			}
+		}
+
+		for (BindingInfo bindingInfo : bindingInfosToRemove) {
+			if (bindingInfo.eResource() != null) {
+				BindingCleanupService.removeBindingInfo(bindingInfo);
+			}
+		}
+		for (BindingReference bindingReference : bindingReferencesToRemove) {
+			// Removing a binding info already removes its contained binding references.
+			if (bindingReference.eResource() != null) {
+				BindingCleanupService.removeBindingReference(bindingReference);
 			}
 		}
 	}

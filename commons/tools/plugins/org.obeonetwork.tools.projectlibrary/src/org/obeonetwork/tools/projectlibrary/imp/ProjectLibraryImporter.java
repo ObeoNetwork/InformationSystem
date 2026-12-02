@@ -221,6 +221,11 @@ public class ProjectLibraryImporter {
 			if (!toBeRestoredReferences.getRestorableReferences().isEmpty()) {
 				projectLibraryUtils.restoreReferences(toBeRestoredReferences.getRestorableReferences(), importData.getTargetSession());
 			}
+			Collection<ToBeRestoredReference> nonRestorableReferences = toBeRestoredReferences.getNonRestorableReferences();
+			if (!nonRestorableReferences.isEmpty()) {
+				executeInRecordingCommand(importData.getTargetSession(),
+						() -> projectLibraryUtils.removeNonRestorableBindings(nonRestorableReferences));
+			}
 			subMonitor.newChild(1);
 			
 			// Save imported manifest into AIRD for future references
