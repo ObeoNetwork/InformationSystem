@@ -59,7 +59,11 @@ public class EnvironmentSessionManagerListener extends Stub {
 	}
 
 	public void notify(Session updated, int notification) {
-		if (SessionListener.OPENED == notification) {
+		if (SessionListener.OPENING == notification) {
+			BindingCleanupTrigger.install(updated);
+		} else if (SessionListener.CLOSING == notification) {
+			BindingCleanupTrigger.uninstall(updated);
+		} else if (SessionListener.OPENED == notification) {
 			SessionUtils sessionUtils = new SessionUtils();
 			DAnalysis analysis = sessionUtils.getMainAnalysis(updated);
 			if (isFirstOpen(analysis)) {

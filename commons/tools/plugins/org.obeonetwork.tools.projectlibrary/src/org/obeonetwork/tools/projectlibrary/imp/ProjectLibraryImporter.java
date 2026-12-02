@@ -53,6 +53,7 @@ import org.eclipse.sirius.viewpoint.DView;
 import org.eclipse.sirius.viewpoint.description.Viewpoint;
 import org.eclipse.sirius.viewpoint.provider.Messages;
 import org.eclipse.ui.actions.WorkspaceModifyOperation;
+import org.obeonetwork.dsl.environment.session.BindingCleanupTrigger;
 import org.obeonetwork.dsl.manifest.MManifest;
 import org.obeonetwork.tools.projectlibrary.extension.ManifestServices;
 import org.obeonetwork.tools.projectlibrary.extension.point.AbstractImportHandler;
@@ -146,7 +147,7 @@ public class ProjectLibraryImporter {
 		subMonitor.newChild(1);
 		
 		// Import if required
-		if (continueImport == false) {
+		if (!continueImport) {
 			subMonitor.done();
 			return;
 		}
@@ -164,75 +165,82 @@ public class ProjectLibraryImporter {
 			manifestServices.addImportedManifestToSession(importData.getTargetSession(), importedManifestModel);
 		}
 
-		// Check if references could be restored when we import a project for the second time
-		LibraryReferences libraryReferences = new LibraryReferences();
-		MManifest previousVersion = getPreviousImportedVersion(importedManifestModel, importData.getTargetSession());
-		if (previousVersion != null) {
-			Collection<Resource> resourcesToDelete = new ArrayList<>();
-			if(forceImportManifest) {
-				resourcesToDelete = projectLibraryUtils.getResourcesFromWsManifest(importData.getTargetSession(), previousVersion);
-			}
-			else {
-				resourcesToDelete = projectLibraryUtils.getResourcesFromManifest(importData.getTargetProject(), previousVersion);
-			}
-			Collection<Setting> externalReferences = projectLibraryUtils.getExternalReferences(importData.getTargetSession(), resourcesToDelete);
-			if (!externalReferences.isEmpty()) {
-				libraryReferences = projectLibraryUtils.classifyLibraryReferences(externalReferences, resourcesToDelete, importData.getSourceSession());
-				
-				if (hasNonRestorableSemanticReferences(libraryReferences)) {
-					// Some references will not be restored, we have to warn the user
-					continueImport = askForConfirmation("Some references will not be restored. Would you like to continue ?");
+		// Bindings may temporarily lose their targets while the library is replaced.
+		boolean bindingCleanupWasEnabled = BindingCleanupTrigger.setEnabled(importData.getTargetSession(), false);
+		try {
+			// Check if references could be restored when we import a project for the second time
+			LibraryReferences libraryReferences = new LibraryReferences();
+			MManifest previousVersion = getPreviousImportedVersion(importedManifestModel, importData.getTargetSession());
+			if (previousVersion != null) {
+				Collection<Resource> resourcesToDelete = new ArrayList<>();
+				if(forceImportManifest) {
+					resourcesToDelete = projectLibraryUtils.getResourcesFromWsManifest(importData.getTargetSession(), previousVersion);
+				}
+				else {
+					resourcesToDelete = projectLibraryUtils.getResourcesFromManifest(importData.getTargetProject(), previousVersion);
+				}
+				Collection<Setting> externalReferences = projectLibraryUtils.getExternalReferences(importData.getTargetSession(), resourcesToDelete);
+				if (!externalReferences.isEmpty()) {
+					libraryReferences = projectLibraryUtils.classifyLibraryReferences(externalReferences, resourcesToDelete, importData.getSourceSession());
+
+					if (hasNonRestorableSemanticReferences(libraryReferences)) {
+						// Some references will not be restored, we have to warn the user
+						continueImport = askForConfirmation("Some references will not be restored. Would you like to continue ?");
+					}
+				}
+				if (continueImport) {
+					// Delete previous version
+					projectLibraryUtils.removeImportedProjectAndResources(importData.getTargetProject(), resourcesToDelete, previousVersion, !forceImportManifest);
 				}
 			}
-			if (continueImport == true) {
-				// Delete previous version
-				projectLibraryUtils.removeImportedProjectAndResources(importData.getTargetProject(), resourcesToDelete, previousVersion, !forceImportManifest);
-			}
-		}
-		subMonitor.newChild(1);
-		
-		if (continueImport == true) {
-			// Save target project and close editors if needed
-			try {
-				saveAndCloseEditorsOnTargetProject(targetProject.getSession(), subMonitor.newChild(1));
-			} catch (CoreException e1) {
-				// Do nothing
-			}
-			
-			// Copy all resources by changing their URI
-			final WorkspaceModifyOperation op = new WorkspaceModifyOperation() {
-				
-				@Override
-				protected void execute(IProgressMonitor monitor) throws CoreException, InvocationTargetException, InterruptedException {
-					executeInRecordingCommand(importData.getTargetSession(), () -> copyAllObjects());
+			subMonitor.newChild(1);
+
+			if (continueImport) {
+				// Save target project and close editors if needed
+				try {
+					saveAndCloseEditorsOnTargetProject(targetProject.getSession(), subMonitor.newChild(1));
+				} catch (CoreException e1) {
+					// Do nothing
 				}
-			};
-			try {
-				op.run(new NullProgressMonitor());
-			} catch (InvocationTargetException | InterruptedException e) {
-				throw new LibraryImportException("Error while importing objects.\n\nError : " + e.getMessage());
+
+				// Copy all resources by changing their URI
+				final WorkspaceModifyOperation op = new WorkspaceModifyOperation() {
+
+					@Override
+					protected void execute(IProgressMonitor monitor) throws CoreException, InvocationTargetException, InterruptedException {
+						executeInRecordingCommand(importData.getTargetSession(), () -> copyAllObjects());
+					}
+				};
+				try {
+					op.run(new NullProgressMonitor());
+				} catch (InvocationTargetException | InterruptedException e) {
+					throw new LibraryImportException("Error while importing objects.\n\nError : " + e.getMessage());
+				}
+				subMonitor.newChild(1);
+
+				// Restore external references
+				if (!libraryReferences.getRestorableReferences().isEmpty()) {
+					projectLibraryUtils.restoreReferences(libraryReferences.getRestorableReferences(), importData.getTargetSession());
+				}
+				Collection<LibraryReference> nonRestorableReferences = libraryReferences.getNonRestorableReferences();
+				if (!nonRestorableReferences.isEmpty()) {
+					executeInRecordingCommand(importData.getTargetSession(),
+							() -> projectLibraryUtils.removeNonRestorableBindings(nonRestorableReferences));
+				}
+				subMonitor.newChild(1);
+
+				// Save imported manifest into AIRD for future references
+				if(!forceImportManifest) {
+					importedManifestModel.setImportDate(new Date());
+					manifestServices.addImportedManifestToSession(importData.getTargetSession(), importedManifestModel);
+				}
+				importData.getTargetSession().save(subMonitor.newChild(1));
 			}
-			subMonitor.newChild(1);
-			
-			// Restore external references
-			if (!libraryReferences.getRestorableReferences().isEmpty()) {
-				projectLibraryUtils.restoreReferences(libraryReferences.getRestorableReferences(), importData.getTargetSession());
-			}
-			Collection<LibraryReference> nonRestorableReferences = libraryReferences.getNonRestorableReferences();
-			if (!nonRestorableReferences.isEmpty()) {
-				executeInRecordingCommand(importData.getTargetSession(),
-						() -> projectLibraryUtils.removeNonRestorableBindings(nonRestorableReferences));
-			}
-			subMonitor.newChild(1);
-			
-			// Save imported manifest into AIRD for future references
-			if(!forceImportManifest) {
-				importedManifestModel.setImportDate(new Date());
-				manifestServices.addImportedManifestToSession(importData.getTargetSession(), importedManifestModel);
-			}
-			importData.getTargetSession().save(subMonitor.newChild(1));
+
+		} finally {
+			BindingCleanupTrigger.setEnabled(importData.getTargetSession(), bindingCleanupWasEnabled);
 		}
-		
+
 		// Finally, remove temp project
 		try {
 			importData.getSourceSession().close(new NullProgressMonitor());
