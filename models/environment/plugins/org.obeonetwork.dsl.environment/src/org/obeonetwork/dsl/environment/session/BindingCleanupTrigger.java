@@ -108,18 +108,10 @@ public class BindingCleanupTrigger extends AdapterImpl implements ModelChangeTri
 		Set<BindingInfo> bindingInfosToRemove = new LinkedHashSet<>();
 		Set<BindingReference> bindingReferencesToRemove = new LinkedHashSet<>();
 		for (Notification notification : notifications) {
-			Object feature = notification.getFeature();
 			Object notifier = notification.getNotifier();
-			if (notifier instanceof BindingInfo bindingInfo
-					&& (feature == EnvironmentPackage.Literals.BINDING_INFO__LEFT
-							|| feature == EnvironmentPackage.Literals.BINDING_INFO__RIGHT)
-					&& hasLostBoundElement(notification)) {
+			if (notifier instanceof BindingInfo bindingInfo && hasLostBindingInfoTarget(notification)) {
 				bindingInfosToRemove.add(bindingInfo);
-			} else if (notifier instanceof BindingElement bindingElement
-					&& ((feature == EnvironmentPackage.Literals.BINDING_ELEMENT__BOUND_ELEMENT
-							&& hasLostBoundElement(notification))
-							|| (feature == EnvironmentPackage.Literals.BINDING_ELEMENT__PATH_REFERENCES
-									&& hasLostDeletedPathElement(notification)))) {
+			} else if (notifier instanceof BindingElement bindingElement && hasLostBindingElementTarget(notification)) {
 				bindingReferencesToRemove.addAll(bindingElement.getReferencedBy());
 			}
 		}
@@ -129,19 +121,24 @@ public class BindingCleanupTrigger extends AdapterImpl implements ModelChangeTri
 		return Options.newSome(new RecordingCommand(domain, "Clean bindings to removed elements") {
 			@Override
 			protected void doExecute() {
-				// Removing a binding info also removes its contained binding references.
-				for (BindingInfo bindingInfo : bindingInfosToRemove) {
-					if (bindingInfo.eResource() != null) {
-						BindingCleanupService.removeBindingInfo(bindingInfo);
-					}
-				}
-				for (BindingReference bindingReference : bindingReferencesToRemove) {
-					if (bindingReference.eResource() != null) {
-						BindingCleanupService.removeBindingReference(bindingReference);
-					}
-				}
+				BindingCleanupService.removeBindings(bindingInfosToRemove, bindingReferencesToRemove);
 			}
 		});
+	}
+
+	private boolean hasLostBindingInfoTarget(Notification notification) {
+		Object feature = notification.getFeature();
+		return (feature == EnvironmentPackage.Literals.BINDING_INFO__LEFT
+				|| feature == EnvironmentPackage.Literals.BINDING_INFO__RIGHT)
+				&& hasLostBoundElement(notification);
+	}
+
+	private boolean hasLostBindingElementTarget(Notification notification) {
+		Object feature = notification.getFeature();
+		return (feature == EnvironmentPackage.Literals.BINDING_ELEMENT__BOUND_ELEMENT
+				&& hasLostBoundElement(notification))
+				|| (feature == EnvironmentPackage.Literals.BINDING_ELEMENT__PATH_REFERENCES
+						&& hasLostDeletedPathElement(notification));
 	}
 
 	/**
@@ -155,21 +152,21 @@ public class BindingCleanupTrigger extends AdapterImpl implements ModelChangeTri
 	}
 
 	/**
-	 * Distinguish deletion from an intentional edit of a path. A removed path
-	 * element is deleted only if it is still detached at the end of the transaction.
+	 * Distinguish deletion from an intentional edit of a path. Only clean up if
+	 * a removed element is still detached at the end of the transaction.
 	 */
 	private boolean hasLostDeletedPathElement(Notification notification) {
 		if (notification.getEventType() == Notification.REMOVE) {
-			return isDeletedElement(notification.getOldValue());
+			return isDetachedBoundableElement(notification.getOldValue());
 		}
 		if (notification.getEventType() == Notification.REMOVE_MANY
 				&& notification.getOldValue() instanceof Collection<?> removedElements) {
-			return removedElements.stream().anyMatch(this::isDeletedElement);
+			return removedElements.stream().anyMatch(this::isDetachedBoundableElement);
 		}
 		return false;
 	}
 
-	private boolean isDeletedElement(Object object) {
+	private boolean isDetachedBoundableElement(Object object) {
 		return object instanceof BoundableElement element && element.eResource() == null;
 	}
 

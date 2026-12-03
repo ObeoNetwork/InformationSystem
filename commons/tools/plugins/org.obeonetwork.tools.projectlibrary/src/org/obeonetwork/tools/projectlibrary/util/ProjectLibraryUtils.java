@@ -182,17 +182,7 @@ public class ProjectLibraryUtils {
 			}
 		}
 
-		// Remove binding infos first, then skip their binding references already detached.
-		for (BindingInfo bindingInfo : bindingInfosToRemove) {
-			if (bindingInfo.eResource() != null) {
-				BindingCleanupService.removeBindingInfo(bindingInfo);
-			}
-		}
-		for (BindingReference bindingReference : bindingReferencesToRemove) {
-			if (bindingReference.eResource() != null) {
-				BindingCleanupService.removeBindingReference(bindingReference);
-			}
-		}
+		BindingCleanupService.removeBindings(bindingInfosToRemove, bindingReferencesToRemove);
 	}
 
 	/**

@@ -10,6 +10,7 @@
  *******************************************************************************/
 package org.obeonetwork.dsl.environment.util;
 
+import java.util.Collection;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.ecore.EObject;
@@ -26,6 +27,28 @@ import org.obeonetwork.dsl.environment.BindingReference;
 public final class BindingCleanupService {
 
 	private BindingCleanupService() {
+	}
+
+	/**
+	 * Removes attached binding infos first, then the remaining attached binding
+	 * references. References already removed with their binding info are skipped.
+	 * Pass snapshots of the objects to remove, since deletion changes containment
+	 * lists.
+	 *
+	 * @param bindingInfos the binding infos to remove
+	 * @param bindingReferences the binding references to remove
+	 */
+	public static void removeBindings(Collection<BindingInfo> bindingInfos, Collection<BindingReference> bindingReferences) {
+		for (BindingInfo bindingInfo : bindingInfos) {
+			if (bindingInfo.eResource() != null) {
+				removeBindingInfo(bindingInfo);
+			}
+		}
+		for (BindingReference bindingReference : bindingReferences) {
+			if (bindingReference.eResource() != null) {
+				removeBindingReference(bindingReference);
+			}
+		}
 	}
 
 	/**
