@@ -10,6 +10,9 @@
  *******************************************************************************/
 package org.obeonetwork.dsl.environment.util;
 
+import java.util.function.Consumer;
+
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.obeonetwork.dsl.environment.BindingElement;
 import org.obeonetwork.dsl.environment.BindingInfo;
@@ -26,9 +29,8 @@ public final class BindingCleanupService {
 	}
 
 	/**
-	 * Removes a binding reference and its two binding elements. Although the
-	 * metamodel uses non-containment references, these elements are treated as
-	 * exclusively owned by the binding reference.
+	 * Removes a binding reference, then removes each binding element only if it
+	 * is no longer used by another binding reference.
 	 *
 	 * The containing binding info is preserved, even if its last binding reference
 	 * is removed: its left/right binding remains meaningful on its own.
@@ -36,22 +38,40 @@ public final class BindingCleanupService {
 	 * @param bindingReference the binding reference to remove
 	 */
 	public static void removeBindingReference(BindingReference bindingReference) {
+		removeBindingReference(bindingReference, object -> EcoreUtil.delete(object, true));
+	}
+
+	/**
+	 * Removes the binding reference using deleteObject, then removes each binding
+	 * element only if no binding reference uses it anymore.
+	 *
+	 * The supplied deletion operation must remove the object and clear incoming
+	 * references to it, as EcoreUtil.delete does. This allows getReferencedBy()
+	 * to reflect the remaining usages after deletion.
+	 *
+	 * Call within a write command when using a transactional editing domain.
+	 *
+	 * @param bindingReference the binding reference to remove
+	 * @param deleteObject operation that deletes an object and clears references to it
+	 */
+	public static void removeBindingReference(BindingReference bindingReference, Consumer<EObject> deleteObject) {
 		BindingElement left = bindingReference.getLeft();
 		BindingElement right = bindingReference.getRight();
-		EcoreUtil.delete(bindingReference, true);
-		if (left != null) {
-			EcoreUtil.delete(left, true);
+		deleteObject.accept(bindingReference);
+		if (left != null && left.getReferencedBy().isEmpty()) {
+			deleteObject.accept(left);
 		}
-		if (right != null) {
-			EcoreUtil.delete(right, true);
+		if (right != null && right != left && right.getReferencedBy().isEmpty()) {
+			deleteObject.accept(right);
 		}
 	}
 
 	/**
 	 * Removes a binding info and its contained binding references and binding
 	 * elements. References to the removed binding info are cleared too.
-	 * This operation is intended for a removed left or right bound element,
-	 * not for a binding info whose binding reference list has merely become empty.
+	 * Removes the whole association, whether explicitly unbound by the user or
+	 * invalidated by deletion of its left or right bound element. An empty binding
+	 * reference list alone is not a reason to remove the association.
 	 *
 	 * @param bindingInfo the binding info to remove
 	 */

@@ -14,9 +14,9 @@ import org.eclipse.emf.ecore.util.ECrossReferenceAdapter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.transaction.RecordingCommand;
 import org.eclipse.emf.transaction.TransactionalEditingDomain;
-import org.obeonetwork.dsl.environment.BindingElement;
 import org.obeonetwork.dsl.environment.BindingReference;
 import org.obeonetwork.dsl.environment.bindingdialect.DBindingEdge;
+import org.obeonetwork.dsl.environment.util.BindingCleanupService;
 
 import org.eclipse.sirius.business.api.session.Session;
 import org.eclipse.sirius.business.api.session.SessionManager;
@@ -41,19 +41,8 @@ public class DeleteMappingCommand extends RecordingCommand {
 			Session session = SessionManager.INSTANCE.getSession(bindingReference);
 			ECrossReferenceAdapter crossReferencer = session.getSemanticCrossReferencer();
 			
-			BindingElement left = bindingReference.getLeft();
-			BindingElement right = bindingReference.getRight();
-			if (hasNoOtherReference(left)) {
-				// Delete the useless element
-				accessor.eDelete(left, crossReferencer);
-			}
-			if (hasNoOtherReference(right)) {
-				// Delete the useless element
-				accessor.eDelete(right, crossReferencer);
-			} else {
-				
-			}
-			accessor.eDelete(bindingReference, crossReferencer);
+			BindingCleanupService.removeBindingReference(bindingReference,
+					object -> accessor.eDelete(object, crossReferencer));
 			accessor.eDelete(bindingEdge, crossReferencer);
 			bindingEdge.setLeft(null);
 			bindingEdge.setRight(null);
@@ -65,7 +54,4 @@ public class DeleteMappingCommand extends RecordingCommand {
 	}
 	
 	
-	private boolean hasNoOtherReference(BindingElement bindingElement) {
-		return bindingElement.getReferencedBy().size() <= 1;
-	}
 }

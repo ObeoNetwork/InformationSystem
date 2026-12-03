@@ -52,6 +52,7 @@ import org.obeonetwork.dsl.environment.design.extension.StructuredTypeLabelsSwit
 import org.obeonetwork.dsl.environment.design.wizards.ISObjectSelectionWizard;
 import org.obeonetwork.dsl.environment.design.wizards.ISObjectSelectionWizardPage.SelectMode;
 import org.obeonetwork.dsl.environment.design.wizards.ISObjectTreeItemWrapper;
+import org.obeonetwork.dsl.environment.util.BindingCleanupService;
 import org.obeonetwork.utils.common.EObjectUtils;
 
 /**
@@ -248,9 +249,7 @@ public class CinematicBindingServices {
             		});
             	
             	// Delete unselected BindingInfos
-            	toBeDeletedBindingInfos.forEach(bindingInfo -> {
-            		EcoreUtil.remove(bindingInfo);
-            	});
+				toBeDeletedBindingInfos.forEach(BindingCleanupService::removeBindingInfo);
             	
             	// Delete the BindingRegistry if it is empty
             	if(bindingRegistry.getBindingInfos().isEmpty()) {
@@ -432,7 +431,7 @@ public class CinematicBindingServices {
         		.filter(preSelectedTreeItemWrapper -> !selectedTreeItemWrappers.contains(preSelectedTreeItemWrapper))
 	        	.map(CinematicBindingServices::getPathFromTreeItemWrapper)//
         		.map(unselectedPath -> getBindingReferenceFromPath(ancestorsBindingInfosReversed, unselectedPath))
-        		.forEach(CinematicBindingServices::removeBindingReference);
+				.forEach(BindingCleanupService::removeBindingReference);
         }
         
 	}
@@ -503,10 +502,4 @@ public class CinematicBindingServices {
 		return bindingReference;
 	}
 	
-	private static void removeBindingReference(BindingReference bindingReference) {
-		EcoreUtil.remove(bindingReference.getLeft());
-		EcoreUtil.remove(bindingReference.getRight());
-		EcoreUtil.remove(bindingReference);
-	}
-
 }
