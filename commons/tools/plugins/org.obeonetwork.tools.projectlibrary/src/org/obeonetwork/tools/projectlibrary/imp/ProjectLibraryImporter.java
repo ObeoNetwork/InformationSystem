@@ -137,6 +137,8 @@ public class ProjectLibraryImporter {
 			throw new LibraryImportException("Unable to retrieve library project name from archive file.");
 		}
 		
+		checkForSelfImport(targetProject.getSession(), importedManifestModel);
+
 		// Call pre-import code
 		boolean continueImport = true;
 		try {
@@ -254,6 +256,24 @@ public class ProjectLibraryImporter {
 		subMonitor.done();
 	}
 	
+	/**
+	 * Rejects a library whose ID matches the target project's last export.
+	 * The last export defines the current library ID, as in the export wizard,
+	 * independently of library versions and Eclipse project names.
+	 */
+	private void checkForSelfImport(Session targetSession, MManifest importedManifest) throws LibraryImportException {
+		List<MManifest> exportedManifests = manifestServices.getExportedManifests(targetSession);
+		if (exportedManifests.isEmpty()) {
+			return;
+		}
+		MManifest lastExport = exportedManifests.get(exportedManifests.size() - 1);
+		String importedLibraryId = importedManifest.getProjectId();
+		if (importedLibraryId != null && importedLibraryId.equals(lastExport.getProjectId())) {
+			throw new LibraryImportException("Cannot import library '" + importedLibraryId
+					+ "' into this project because it has been exported as a library with the same ID.");
+		}
+	}
+
 	private boolean hasNonRestorableSemanticReferences(LibraryReferences libraryReferences) {
 		for (LibraryReference reference : libraryReferences.getNonRestorableReferences()) {
 			Resource resource = reference.getSourceObject().eResource();
