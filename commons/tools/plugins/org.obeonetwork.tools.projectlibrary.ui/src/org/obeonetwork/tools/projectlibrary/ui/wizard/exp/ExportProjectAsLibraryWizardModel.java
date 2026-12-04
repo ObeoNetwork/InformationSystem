@@ -69,10 +69,12 @@ public class ExportProjectAsLibraryWizardModel {
 				setReferencingModelingProjects(referencingModelingProjects);
 
 				Session session = selectedModelingProject.getSession();
-				List<MManifest> previousManifests = new ManifestServices().getExportedManifests(session);
+				ManifestServices manifestServices = new ManifestServices();
+				List<MManifest> previousManifests = manifestServices.getExportedManifests(session);
+				MManifest lastExport = manifestServices.getLastExportedManifest(previousManifests);
 				String projectId = selectedModelingProject.getProject().getName();
-				if (!previousManifests.isEmpty()) {
-					projectId = previousManifests.get(previousManifests.size() - 1).getProjectId();
+				if (lastExport != null) {
+					projectId = lastExport.getProjectId();
 				}
 
 				setProjectId(projectId);

@@ -171,6 +171,15 @@ public class ManifestServices {
 		return new ArrayList<>();
 	}
 	
+	/**
+	 * Returns the last manifest in the export history, or null if it is empty.
+	 * Exports are appended to this list, so its order defines the current export,
+	 * independently of version numbers and export dates.
+	 */
+	public MManifest getLastExportedManifest(List<MManifest> exportedManifests) {
+		return exportedManifests.isEmpty() ? null : exportedManifests.get(exportedManifests.size() - 1);
+	}
+
 	public List<MManifest> getImportedManifests(Session session) {
 		MImportExportData data = getImportExportData(session);
 		if (data != null) {

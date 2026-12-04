@@ -140,12 +140,7 @@ public class ProjectLibraryImporter {
 		checkForSelfImport(targetProject.getSession(), importedManifestModel);
 
 		// Call pre-import code
-		boolean continueImport = true;
-		try {
-			continueImport = getImportHandler().doPreImport(targetProject, importedManifestModel);
-		} catch (LibraryImportException e) {
-			throw e;
-		}
+		boolean continueImport = getImportHandler().doPreImport(targetProject, importedManifestModel);
 		subMonitor.newChild(1);
 		
 		// Import if required
@@ -263,10 +258,10 @@ public class ProjectLibraryImporter {
 	 */
 	private void checkForSelfImport(Session targetSession, MManifest importedManifest) throws LibraryImportException {
 		List<MManifest> exportedManifests = manifestServices.getExportedManifests(targetSession);
-		if (exportedManifests.isEmpty()) {
+		MManifest lastExport = manifestServices.getLastExportedManifest(exportedManifests);
+		if (lastExport == null) {
 			return;
 		}
-		MManifest lastExport = exportedManifests.get(exportedManifests.size() - 1);
 		String importedLibraryId = importedManifest.getProjectId();
 		if (importedLibraryId != null && importedLibraryId.equals(lastExport.getProjectId())) {
 			throw new LibraryImportException("Cannot import library '" + importedLibraryId
