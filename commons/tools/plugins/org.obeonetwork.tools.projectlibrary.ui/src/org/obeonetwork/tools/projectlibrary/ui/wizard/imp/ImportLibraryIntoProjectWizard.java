@@ -46,7 +46,7 @@ import org.obeonetwork.tools.projectlibrary.ui.wizard.WizardUtils;
  */
 public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWizard {
 	
-	private static final String KEY_SEPARATOR = "#";
+	private static final String PREFERENCE_KEY_SEPARATOR = "#";
 	
 	private static final String PREF_OPEN_SESSION_EDITOR = "PREF_OPEN_SESSION_EDITOR_ON_SESSION_OPEN";
 
@@ -58,8 +58,8 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 	
 	private static final Map<String, Boolean> EDITOR_PREFERENCES_DURING_IMPORT = new HashMap<>();
 	static {
-		EDITOR_PREFERENCES_DURING_IMPORT.put(getPluginAndKey(PLUGIN_SIRIUS_UI, PREF_OPEN_SESSION_EDITOR), Boolean.FALSE);
-		EDITOR_PREFERENCES_DURING_IMPORT.put(getPluginAndKey(PLUGIN_ACTIVITY_EXPLORER, PREF_OPEN_ACTIVITY_EXPLORER), Boolean.FALSE);
+		EDITOR_PREFERENCES_DURING_IMPORT.put(encodePreferenceKey(PLUGIN_SIRIUS_UI, PREF_OPEN_SESSION_EDITOR), Boolean.FALSE);
+		EDITOR_PREFERENCES_DURING_IMPORT.put(encodePreferenceKey(PLUGIN_ACTIVITY_EXPLORER, PREF_OPEN_ACTIVITY_EXPLORER), Boolean.FALSE);
 	}
 
 	private ImportLibraryIntoProjectWizardModel model = new ImportLibraryIntoProjectWizardModel();
@@ -79,14 +79,14 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 		Object selectedObject = selection.getFirstElement();
 		if (selectedObject instanceof IProject) {
 			IProject project = (IProject)selectedObject;
-			Option<ModelingProject> optionModelingProject = ModelingProject.asModelingProject(project);
-			if (optionModelingProject.some()) {
-				this.model.setModelingProject(optionModelingProject.get());
+			Option<ModelingProject> selectedModelingProject = ModelingProject.asModelingProject(project);
+			if (selectedModelingProject.some()) {
+				this.model.setTargetProject(selectedModelingProject.get());
 			}
 		}
 		
 		// Initialize list of modeling projects
-		model.setModelingProjects(WizardUtils.getAllModelingProjects());
+		model.setAvailableModelingProjects(WizardUtils.getAllModelingProjects());
 	}
 
 	@Override
@@ -96,41 +96,41 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 
 	@Override
 	public boolean performFinish() {
-		ImportLibraryAsProjectRunnable runnable = new ImportLibraryAsProjectRunnable();
+		ImportLibraryIntoProjectRunnable importOperation = new ImportLibraryIntoProjectRunnable();
 		try {
-			getContainer().run(true, true, runnable);
+			getContainer().run(true, true, importOperation);
 		} catch (Exception e) {
 			Activator.getDefault().getLog().log(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "The following unexpected exception occurred while importing a library", e));
 			MessageDialog.openError(getShell(), "Importing library", "An unexpected exception occured while importing a library. See Error log view for more details");
 			return false;
 		}
-		return runnable.getResult();
+		return importOperation.hasCompletedWithoutError();
 	}
 	
-	public class ImportLibraryAsProjectRunnable implements IRunnableWithProgress {
-		private boolean result;
+	public class ImportLibraryIntoProjectRunnable implements IRunnableWithProgress {
+		private boolean completedWithoutError;
 
 		public void run(IProgressMonitor monitor) {
 			SubMonitor subMonitor = SubMonitor.convert(monitor, "Importing MAR file", 3);
-			Map<String, Boolean> savedEditorPreferences = disableAutomaticEditors();
+			Map<String, Boolean> savedEditorPreferences = disableAutomaticEditorOpening();
 			subMonitor.newChild(1);
 			
 			try {
 				ProjectLibraryImporter importer = new ProjectLibraryImporter();
-				importer.importIntoProject(model.getModelingProject(), new File(model.getFilepath()),
+				importer.importIntoProject(model.getTargetProject(), new File(model.getSelectedArchivePath()),
 						ImportLibraryIntoProjectWizard.this::confirmLibraryImport, subMonitor.newChild(1));
-				result = true;
+				completedWithoutError = true;
 			} catch (LibraryImportException e) {
 				Display.getDefault().syncExec(() -> MessageDialog.openError(getShell(), "Import project as library", e.getMessage())); 
-				result = false;
+				completedWithoutError = false;
 			} finally {
 				restoreEditorPreferences(savedEditorPreferences);
 				subMonitor.done();
 			}
 	    }
 		
-		public boolean getResult() {
-			return result;
+		public boolean hasCompletedWithoutError() {
+			return completedWithoutError;
 		}
 	}
 	
@@ -146,19 +146,19 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 	/**
 	 * Disable automatic editors opening for Activity Explorer and Sirius AIRD editor
 	 */
-	private Map<String, Boolean> disableAutomaticEditors() {
+	private Map<String, Boolean> disableAutomaticEditorOpening() {
 		Map<String, Boolean> savedEditorPreferences = new HashMap<>();
 		
-		for (Entry<String, Boolean> prefEntry : EDITOR_PREFERENCES_DURING_IMPORT.entrySet()) {
-			String plugin = extractPluginFromPluginAndKey(prefEntry.getKey());
-			String key = extractKeyFromPluginAndKey(prefEntry.getKey());
+		for (Entry<String, Boolean> importPreference : EDITOR_PREFERENCES_DURING_IMPORT.entrySet()) {
+			String pluginId = extractPluginId(importPreference.getKey());
+			String preferenceKey = extractPreferenceKey(importPreference.getKey());
 			
-			boolean originalValue = getPreference(plugin, key);
-			if (!prefEntry.getValue().equals(originalValue)) {
+			boolean originalValue = readBooleanPreference(pluginId, preferenceKey);
+			if (!importPreference.getValue().equals(originalValue)) {
 				// Change value for preference
-				setPreferenceValue(plugin, key, prefEntry.getValue());
+				writeBooleanPreference(pluginId, preferenceKey, importPreference.getValue());
 				
-				savedEditorPreferences.put(prefEntry.getKey(), originalValue);
+				savedEditorPreferences.put(importPreference.getKey(), originalValue);
 			}
 		}
 		
@@ -167,40 +167,40 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 	
 	/** Restores only the preferences changed when automatic editor opening was disabled. */
 	private void restoreEditorPreferences(Map<String, Boolean> savedEditorPreferences) {
-		for (Entry<String, Boolean> originalValue : savedEditorPreferences.entrySet()) {
-			String plugin = extractPluginFromPluginAndKey(originalValue.getKey());
-			String key = extractKeyFromPluginAndKey(originalValue.getKey());
-			setPreferenceValue(plugin, key, originalValue.getValue());
+		for (Entry<String, Boolean> savedPreference : savedEditorPreferences.entrySet()) {
+			String pluginId = extractPluginId(savedPreference.getKey());
+			String preferenceKey = extractPreferenceKey(savedPreference.getKey());
+			writeBooleanPreference(pluginId, preferenceKey, savedPreference.getValue());
 		}
 	}
 	
-	private static String getPluginAndKey(String plugin, String key) {
-		return plugin + KEY_SEPARATOR + key;
+	private static String encodePreferenceKey(String pluginId, String preferenceKey) {
+		return pluginId + PREFERENCE_KEY_SEPARATOR + preferenceKey;
 	}
 	
-	private static String extractPluginFromPluginAndKey(String pluginAndKey) {
-		String[] split = pluginAndKey.split(KEY_SEPARATOR);
-		if (split.length > 0) {
-			return split[0];
-		}
-		return null;
-	}
-	
-	private static String extractKeyFromPluginAndKey(String pluginAndKey) {
-		String[] split = pluginAndKey.split(KEY_SEPARATOR);
-		if (split.length > 1) {
-			return split[1];
+	private static String extractPluginId(String encodedPreferenceKey) {
+		String[] keyParts = encodedPreferenceKey.split(PREFERENCE_KEY_SEPARATOR);
+		if (keyParts.length > 0) {
+			return keyParts[0];
 		}
 		return null;
 	}
 	
-	private boolean getPreference(String plugin, String key) {
-		return Platform.getPreferencesService().getBoolean(plugin, key, true, null);
+	private static String extractPreferenceKey(String encodedPreferenceKey) {
+		String[] keyParts = encodedPreferenceKey.split(PREFERENCE_KEY_SEPARATOR);
+		if (keyParts.length > 1) {
+			return keyParts[1];
+		}
+		return null;
 	}
 	
-	private void setPreferenceValue(String plugin, String key, boolean value) {
-		IEclipsePreferences preferences = InstanceScope.INSTANCE.getNode(plugin);
-		preferences.put(key, Boolean.toString(value));
+	private boolean readBooleanPreference(String pluginId, String preferenceKey) {
+		return Platform.getPreferencesService().getBoolean(pluginId, preferenceKey, true, null);
+	}
+	
+	private void writeBooleanPreference(String pluginId, String preferenceKey, boolean value) {
+		IEclipsePreferences preferences = InstanceScope.INSTANCE.getNode(pluginId);
+		preferences.put(preferenceKey, Boolean.toString(value));
 	}
 	
 	@Override

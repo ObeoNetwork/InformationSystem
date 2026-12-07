@@ -59,7 +59,7 @@ import org.eclipse.wb.swt.SWTResourceManager;
 import org.obeonetwork.dsl.manifest.MManifest;
 import org.obeonetwork.dsl.manifest.util.ManifestUtils;
 import org.obeonetwork.tools.projectlibrary.extension.ManifestServices;
-import org.obeonetwork.tools.projectlibrary.ui.wizard.imp.ImportLibraryIntoProjectWizardModel.DependencyRow;
+import org.obeonetwork.tools.projectlibrary.ui.wizard.imp.ImportLibraryIntoProjectWizardModel.LibraryVersionRow;
 
 public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 	
@@ -103,7 +103,7 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		createManifestDetails(container);
 		createDependenciesTable(container);
 
-		setPageComplete(isInfoComplete());
+		setPageComplete(validateImportSelection());
 
 		initDataBindings();
 	}
@@ -119,7 +119,7 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
 				
-				computeDependenciesTable();
+				refreshDependencyTable();
 			}
 		});
 		combo.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
@@ -203,17 +203,17 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnId.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof DependencyRow) {
-					return ((DependencyRow) element).getId();
+				if (element instanceof LibraryVersionRow) {
+					return ((LibraryVersionRow) element).getLibraryId();
 				}
 				return super.getText(element);
 			}
 			
 			@Override
 			public Image getImage(Object element) {
-				if (element instanceof DependencyRow) {
-					DependencyRow row = (DependencyRow) element;
-					String iconPath = isVersionCompatible(row.getVersion(), row.getExistingVersion(), row.isMain())
+				if (element instanceof LibraryVersionRow) {
+					LibraryVersionRow row = (LibraryVersionRow) element;
+					String iconPath = isVersionCompatible(row.getCandidateVersion(), row.getInstalledVersion(), row.isMainLibrary())
 							? "icons/valid.gif" : "icons/invalid.gif";
 					return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", iconPath);
 				}
@@ -228,8 +228,8 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof DependencyRow) {
-					return ((DependencyRow) element).getVersion();
+				if (element instanceof LibraryVersionRow) {
+					return ((LibraryVersionRow) element).getCandidateVersion();
 				}
 				return super.getText(element);
 			}
@@ -242,8 +242,8 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnExistingVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof DependencyRow) {
-					return ((DependencyRow) element).getExistingVersion();
+				if (element instanceof LibraryVersionRow) {
+					return ((LibraryVersionRow) element).getInstalledVersion();
 				}
 				return super.getText(element);
 			}
@@ -258,102 +258,103 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		dialog.setOverwrite(true);
 		dialog.setFilterExtensions(new String[]{"*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION, "*.*"});
 		dialog.setFilterNames(new String[]{"MAR files (*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION + ")", "All files (*.*)"});
-		String importFile = dialog.open();
-		if (importFile != null) {
+		String selectedArchivePath = dialog.open();
+		if (selectedArchivePath != null) {
 			try {
-				Manifest manifest = manifestServices.getManifestFromArchive(new File(importFile));
-				extractInfoFromManifest(manifest);
+				Manifest archiveManifest = manifestServices.getManifestFromArchive(new File(selectedArchivePath));
+				updateLibraryDetails(archiveManifest);
 			} catch (FileNotFoundException e1) {
 				MessageDialog.openError(getShell(), "Import project as library", "File could not be found.\n\nError : " + e1.getMessage());
 			} catch (IOException e1) {
 				MessageDialog.openError(getShell(), "Import project as library", "File content could not be retrieved.\n\nError : " + e1.getMessage());
 			}
 
-			marFileText.setText(importFile);
-			setPageComplete(isInfoComplete());
+			marFileText.setText(selectedArchivePath);
+			setPageComplete(validateImportSelection());
 		}
 	}
 
-	private void extractInfoFromManifest(Manifest manifest) {
+	private void updateLibraryDetails(Manifest archiveManifest) {
 		setErrorMessage(null);
-		if (manifest != null) {
-			MManifest manifestModel = manifestServices.getModelFromMarManifest(manifest);
-			projectIdText.setText(manifestModel.getProjectId());
-			versionText.setText(manifestModel.getVersion());
-			commentText.setText(manifestModel.getComment());
-			if (manifestModel.getExportDate() != null) {
-				creationDateText.setText(DATE_FORMAT.format(manifestModel.getExportDate()));
+		if (archiveManifest != null) {
+			MManifest libraryManifest = manifestServices.getModelFromMarManifest(archiveManifest);
+			projectIdText.setText(libraryManifest.getProjectId());
+			versionText.setText(libraryManifest.getVersion());
+			commentText.setText(libraryManifest.getComment());
+			if (libraryManifest.getExportDate() != null) {
+				creationDateText.setText(DATE_FORMAT.format(libraryManifest.getExportDate()));
 			}
-			wizard.getModel().setImportedProject(manifestModel);
-			wizard.getModel().getDependencies().clear();
-			wizard.getModel().getDependencies().addAll(manifestModel.getDependencies());
+			wizard.getModel().setSelectedLibraryManifest(libraryManifest);
+			wizard.getModel().getSelectedLibraryDependencies().clear();
+			wizard.getModel().getSelectedLibraryDependencies().addAll(libraryManifest.getDependencies());
 			wizard.getModel().setValidMarFile(true);
 		} else {
 			projectIdText.setText("");
 			versionText.setText("");
 			commentText.setText("");
 			creationDateText.setText("");
-			wizard.getModel().setImportedProject(null);
-			wizard.getModel().getDependencies().clear();
-			wizard.getModel().getExistingDependenciesRows().clear();
+			wizard.getModel().setSelectedLibraryManifest(null);
+			wizard.getModel().getSelectedLibraryDependencies().clear();
+			wizard.getModel().getLibraryVersionRows().clear();
 			wizard.getModel().setValidMarFile(false);
 			setErrorMessage("The selected archive does not contain a manifest.");
 		}
-		computeDependenciesTable();
+		refreshDependencyTable();
 	}
 	
-	private void computeDependenciesTable() {
-		List<DependencyRow> rows = new ArrayList<>();
+	private void refreshDependencyTable() {
+		List<LibraryVersionRow> rows = new ArrayList<>();
 		
-		MManifest mainImportedProject = getMainImportedProject();
+		MManifest selectedLibraryManifest = getSelectedLibraryManifest();
 		
-		for (MManifest dependency : getProjectsToCheck()) {
-			DependencyRow row = new DependencyRow();
-			row.setId(dependency.getProjectId());
-			row.setVersion(dependency.getVersion());
-			String existingVersion = getExistingVersion(dependency.getProjectId());
-			if (existingVersion != null) {
-				row.setExistingVersion(existingVersion);
+		for (MManifest libraryManifest : getLibraryManifestsToCheck()) {
+			LibraryVersionRow row = new LibraryVersionRow();
+			row.setLibraryId(libraryManifest.getProjectId());
+			row.setCandidateVersion(libraryManifest.getVersion());
+			String installedVersion = getInstalledLibraryVersion(libraryManifest.getProjectId());
+			if (installedVersion != null) {
+				row.setInstalledVersion(installedVersion);
 			}
-			row.setMain(dependency == mainImportedProject);
+			row.setMainLibrary(libraryManifest == selectedLibraryManifest);
 			rows.add(row);
 		}
-		wizard.getModel().setExistingDependenciesRows(rows);
-		dependenciesViewer.setInput(wizard.getModel().getExistingDependenciesRows());
+		wizard.getModel().setLibraryVersionRows(rows);
+		dependenciesViewer.setInput(wizard.getModel().getLibraryVersionRows());
 	}
 	
-	private String getExistingVersion(String projectId) {
-		ModelingProject modelingProject = wizard.getModel().getModelingProject();
-		if (modelingProject != null) {
-			for (MManifest existingDep : manifestServices.getImportedManifests(modelingProject.getSession())) {
-				if (projectId.equals(existingDep.getProjectId())) {
-					return existingDep.getVersion();
+	private String getInstalledLibraryVersion(String libraryId) {
+		ModelingProject targetProject = wizard.getModel().getTargetProject();
+		if (targetProject != null) {
+			for (MManifest importedLibrary : manifestServices.getImportedManifests(targetProject.getSession())) {
+				if (libraryId.equals(importedLibrary.getProjectId())) {
+					return importedLibrary.getVersion();
 				}
 			}
 		}
 		return null;
 	}
 	
-	private boolean isInfoComplete() {
-		ModelingProject modelingProject = wizard.getModel().getModelingProject();
-		String filePath  = wizard.getModel().getFilepath();
-		return modelingProject != null
+	private boolean validateImportSelection() {
+		ModelingProject targetProject = wizard.getModel().getTargetProject();
+		String filePath  = wizard.getModel().getSelectedArchivePath();
+		return targetProject != null
 				&& filePath != null
 				&& !filePath.trim().isEmpty()
 				&& wizard.getModel().isValidMarFile()
-				&& areAllVersionsValid();
+				&& validateLibraryVersions();
 	}
 	
 	
 	
-	private boolean areAllVersionsValid() {
+	private boolean validateLibraryVersions() {
 		setErrorMessage(null);
 		
-		MManifest mainImportedProject = getMainImportedProject();
+		MManifest selectedLibraryManifest = getSelectedLibraryManifest();
 		
-		// Check versions of imported project and its dependencies
-		for (MManifest project : getProjectsToCheck()) {
-			if (!isVersionCompatible(project.getVersion(), getExistingVersion(project.getProjectId()), project == mainImportedProject)) {
+		// Check the selected library and its dependencies against the target project.
+		for (MManifest libraryManifest : getLibraryManifestsToCheck()) {
+			if (!isVersionCompatible(libraryManifest.getVersion(), getInstalledLibraryVersion(libraryManifest.getProjectId()),
+					libraryManifest == selectedLibraryManifest)) {
 				setErrorMessage("The file can not be imported because some versions are incompatible");
 				return false;
 			}
@@ -362,25 +363,25 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		return true;
 	}
 
-	private MManifest getMainImportedProject() {
-		return wizard.getModel().getImportedProject();
+	private MManifest getSelectedLibraryManifest() {
+		return wizard.getModel().getSelectedLibraryManifest();
 	}
 	
-	private List<MManifest> getProjectsToCheck() {
-		List<MManifest> projects = new ArrayList<>();
-		MManifest mainImportedProject = getMainImportedProject();
-		if (mainImportedProject == null) {
-			return projects;
+	private List<MManifest> getLibraryManifestsToCheck() {
+		List<MManifest> libraryManifests = new ArrayList<>();
+		MManifest selectedLibraryManifest = getSelectedLibraryManifest();
+		if (selectedLibraryManifest == null) {
+			return libraryManifests;
 		}
-		projects.add(mainImportedProject);
-		for (MManifest dependency : wizard.getModel().getDependencies()) {
-			// We add to the list only if the dependency is not the imported project
-			if (!dependency.getProjectId().equals(mainImportedProject.getProjectId())) {
-				projects.add(dependency);
+		libraryManifests.add(selectedLibraryManifest);
+		for (MManifest libraryManifest : wizard.getModel().getSelectedLibraryDependencies()) {
+			// Dependencies with the selected library ID are already represented by its manifest.
+			if (!libraryManifest.getProjectId().equals(selectedLibraryManifest.getProjectId())) {
+				libraryManifests.add(libraryManifest);
 			}
 		}
 		
-		return projects;
+		return libraryManifests;
 	}
 
 	public ImportLibraryIntoProjectWizard getWizard() {
@@ -394,31 +395,31 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		IObservableMap projectNames = PojoProperties.value(ModelingProject.class, "project.name", String.class).observeDetail(listContentProvider.getKnownElements());
 		projectViewer.setLabelProvider(new ObservableMapLabelProvider(projectNames));
 		projectViewer.setContentProvider(listContentProvider);
-		IObservableList modelingProjects = PojoProperties.list("modelingProjects").observe(wizard.getModel());
+		IObservableList modelingProjects = PojoProperties.list("availableModelingProjects").observe(wizard.getModel());
 		projectViewer.setInput(modelingProjects);
 
 		IObservableValue marFileSelection = WidgetProperties.text(SWT.Modify).observe(marFileText);
-		IObservableValue selectedFilePath = PojoProperties.value("filepath").observe(wizard.getModel());
+		IObservableValue selectedFilePath = PojoProperties.value("selectedArchivePath").observe(wizard.getModel());
 		bindingContext.bindValue(marFileSelection, selectedFilePath, null, null);
 
 		IObservableValue displayedProjectId = WidgetProperties.text(SWT.Modify).observe(projectIdText);
-		IObservableValue importedProjectId = PojoProperties.value("importedProject.projectId").observe(wizard.getModel());
-		bindingContext.bindValue(displayedProjectId, importedProjectId, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+		IObservableValue selectedLibraryId = PojoProperties.value("selectedLibraryManifest.projectId").observe(wizard.getModel());
+		bindingContext.bindValue(displayedProjectId, selectedLibraryId, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
 
 		IObservableValue displayedVersion = WidgetProperties.text(SWT.Modify).observe(versionText);
-		IObservableValue importedVersion = PojoProperties.value("importedProject.version").observe(wizard.getModel());
-		bindingContext.bindValue(displayedVersion, importedVersion, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+		IObservableValue selectedLibraryVersion = PojoProperties.value("selectedLibraryManifest.version").observe(wizard.getModel());
+		bindingContext.bindValue(displayedVersion, selectedLibraryVersion, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
 
 		IObservableValue displayedComment = WidgetProperties.text(SWT.Modify).observe(commentText);
-		IObservableValue importedComment = PojoProperties.value("importedProject.comment").observe(wizard.getModel());
-		bindingContext.bindValue(displayedComment, importedComment, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+		IObservableValue selectedLibraryComment = PojoProperties.value("selectedLibraryManifest.comment").observe(wizard.getModel());
+		bindingContext.bindValue(displayedComment, selectedLibraryComment, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
 
 		IObservableValue displayedCreationDate = WidgetProperties.text(SWT.Modify).observe(creationDateText);
-		IObservableValue importedCreationDate = PojoProperties.value("importedProject.exportDate").observe(wizard.getModel());
-		bindingContext.bindValue(displayedCreationDate, importedCreationDate, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+		IObservableValue selectedLibraryExportDate = PojoProperties.value("selectedLibraryManifest.exportDate").observe(wizard.getModel());
+		bindingContext.bindValue(displayedCreationDate, selectedLibraryExportDate, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
 
 		IObservableValue selectedProject = ViewerProperties.singleSelection().observe(projectViewer);
-		IObservableValue targetProject = PojoProperties.value("modelingProject").observe(wizard.getModel());
+		IObservableValue targetProject = PojoProperties.value("targetProject").observe(wizard.getModel());
 		bindingContext.bindValue(selectedProject, targetProject, null, null);
 
 		return bindingContext;

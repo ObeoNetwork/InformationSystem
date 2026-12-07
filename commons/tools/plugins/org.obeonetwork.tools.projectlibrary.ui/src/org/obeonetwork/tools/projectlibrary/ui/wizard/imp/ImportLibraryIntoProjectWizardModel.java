@@ -25,53 +25,53 @@ import org.obeonetwork.dsl.manifest.util.ManifestUtils;
  */
 public class ImportLibraryIntoProjectWizardModel {
 	
-	private List<ModelingProject> modelingProjects = new ArrayList<>();
-	private String filepath;
-	private ModelingProject modelingProject;
-	private MManifest importedProject;
-	private List<MManifest> dependencies = new ArrayList<>();
+	private List<ModelingProject> availableModelingProjects = new ArrayList<>();
+	private String selectedArchivePath;
+	private ModelingProject targetProject;
+	private MManifest selectedLibraryManifest;
+	private List<MManifest> selectedLibraryDependencies = new ArrayList<>();
 	private List<MManifest> existingDependencies = new ArrayList<>();
-	private List<DependencyRow> existingDependenciesRows = new ArrayList<>();
+	private List<LibraryVersionRow> libraryVersionRows = new ArrayList<>();
 	private boolean validMarFile;
 	
-	public List<ModelingProject> getModelingProjects() {
-		return modelingProjects;
+	public List<ModelingProject> getAvailableModelingProjects() {
+		return availableModelingProjects;
 	}
 
-	public void setModelingProjects(List<ModelingProject> modelingProjects) {
-		this.modelingProjects = modelingProjects;
+	public void setAvailableModelingProjects(List<ModelingProject> availableModelingProjects) {
+		this.availableModelingProjects = availableModelingProjects;
 	}
 
-	public String getFilepath() {
-		return filepath;
+	public String getSelectedArchivePath() {
+		return selectedArchivePath;
 	}
 	
-	public void setFilepath(String filepath) {
-		this.filepath = filepath;
+	public void setSelectedArchivePath(String selectedArchivePath) {
+		this.selectedArchivePath = selectedArchivePath;
 	}
 	
-	public ModelingProject getModelingProject() {
-		return modelingProject;
+	public ModelingProject getTargetProject() {
+		return targetProject;
 	}
 	
-	public void setModelingProject(ModelingProject modelingProject) {
-		this.modelingProject = modelingProject;
+	public void setTargetProject(ModelingProject targetProject) {
+		this.targetProject = targetProject;
 	}
 	
-	public MManifest getImportedProject() {
-		return importedProject;
+	public MManifest getSelectedLibraryManifest() {
+		return selectedLibraryManifest;
 	}
 
-	public void setImportedProject(MManifest importedProject) {
-		this.importedProject = importedProject;
+	public void setSelectedLibraryManifest(MManifest selectedLibraryManifest) {
+		this.selectedLibraryManifest = selectedLibraryManifest;
 	}
 
-	public List<MManifest> getDependencies() {
-		return dependencies;
+	public List<MManifest> getSelectedLibraryDependencies() {
+		return selectedLibraryDependencies;
 	}
 	
-	public void setDependencies(List<MManifest> dependencies) {
-		this.dependencies = dependencies;
+	public void setSelectedLibraryDependencies(List<MManifest> selectedLibraryDependencies) {
+		this.selectedLibraryDependencies = selectedLibraryDependencies;
 	}
 	
 	public List<MManifest> getExistingDependencies() {
@@ -82,12 +82,12 @@ public class ImportLibraryIntoProjectWizardModel {
 		this.existingDependencies = existingDependencies;
 	}
 	
-	public List<DependencyRow> getExistingDependenciesRows() {
-		return existingDependenciesRows;
+	public List<LibraryVersionRow> getLibraryVersionRows() {
+		return libraryVersionRows;
 	}
 
-	public void setExistingDependenciesRows(List<DependencyRow> existingDependenciesRows) {
-		this.existingDependenciesRows = existingDependenciesRows;
+	public void setLibraryVersionRows(List<LibraryVersionRow> libraryVersionRows) {
+		this.libraryVersionRows = libraryVersionRows;
 	}
 
 	public boolean isValidMarFile() {
@@ -104,48 +104,48 @@ public class ImportLibraryIntoProjectWizardModel {
 	 * the installed version. Version parsing, including missing versions, follows
 	 * ManifestUtils for both page validation and table icons.
 	 */
-	public static boolean isVersionCompatible(String importedVersion, String existingVersion, boolean mainLibrary) {
+	public static boolean isVersionCompatible(String candidateVersion, String installedVersion, boolean mainLibrary) {
 		return mainLibrary
-				? ManifestUtils.isGreater(importedVersion, existingVersion)
-				: ManifestUtils.isGreaterOrEqual(importedVersion, existingVersion);
+				? ManifestUtils.isGreater(candidateVersion, installedVersion)
+				: ManifestUtils.isGreaterOrEqual(candidateVersion, installedVersion);
 	}
 
-	public static class DependencyRow {
-		private String id;
-		private String version;
-		private String existingVersion;
-		private boolean main;
+	public static class LibraryVersionRow {
+		private String libraryId;
+		private String candidateVersion;
+		private String installedVersion;
+		private boolean mainLibrary;
 
-		public String getId() {
-			return id;
+		public String getLibraryId() {
+			return libraryId;
 		}
 		
-		public void setId(String id) {
-			this.id = id;
+		public void setLibraryId(String libraryId) {
+			this.libraryId = libraryId;
 		}
 		
-		public String getVersion() {
-			return version;
+		public String getCandidateVersion() {
+			return candidateVersion;
 		}
 		
-		public void setVersion(String version) {
-			this.version = version;
+		public void setCandidateVersion(String candidateVersion) {
+			this.candidateVersion = candidateVersion;
 		}
 		
-		public String getExistingVersion() {
-			return existingVersion;
+		public String getInstalledVersion() {
+			return installedVersion;
 		}
 
-		public void setExistingVersion(String existingVersion) {
-			this.existingVersion = existingVersion;
+		public void setInstalledVersion(String installedVersion) {
+			this.installedVersion = installedVersion;
 		}
 
-		public boolean isMain() {
-			return main;
+		public boolean isMainLibrary() {
+			return mainLibrary;
 		}
 
-		public void setMain(boolean main) {
-			this.main = main;
+		public void setMainLibrary(boolean mainLibrary) {
+			this.mainLibrary = mainLibrary;
 		}
 	}
 }
