@@ -203,17 +203,16 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnId.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof LibraryVersionRow) {
-					return ((LibraryVersionRow) element).getLibraryId();
+				if (element instanceof LibraryVersionRow libraryVersionRow) {
+					return libraryVersionRow.getLibraryId();
 				}
 				return super.getText(element);
 			}
 			
 			@Override
 			public Image getImage(Object element) {
-				if (element instanceof LibraryVersionRow) {
-					LibraryVersionRow row = (LibraryVersionRow) element;
-					String iconPath = isVersionCompatible(row.getCandidateVersion(), row.getInstalledVersion(), row.isMainLibrary())
+				if (element instanceof LibraryVersionRow libraryVersionRow) {
+					String iconPath = isVersionCompatible(libraryVersionRow.getCandidateVersion(), libraryVersionRow.getInstalledVersion(), libraryVersionRow.isMainLibrary())
 							? "icons/valid.gif" : "icons/invalid.gif";
 					return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", iconPath);
 				}
@@ -228,8 +227,8 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof LibraryVersionRow) {
-					return ((LibraryVersionRow) element).getCandidateVersion();
+				if (element instanceof LibraryVersionRow libraryVersionRow) {
+					return libraryVersionRow.getCandidateVersion();
 				}
 				return super.getText(element);
 			}
@@ -242,8 +241,8 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		tableViewerColumnExistingVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				if (element instanceof LibraryVersionRow) {
-					return ((LibraryVersionRow) element).getInstalledVersion();
+				if (element instanceof LibraryVersionRow libraryVersionRow) {
+					return libraryVersionRow.getInstalledVersion();
 				}
 				return super.getText(element);
 			}

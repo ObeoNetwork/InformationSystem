@@ -77,8 +77,7 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 		
 		// Initialize with selected project if it is a modeling project
 		Object selectedObject = selection.getFirstElement();
-		if (selectedObject instanceof IProject) {
-			IProject project = (IProject)selectedObject;
+		if (selectedObject instanceof IProject project) {
 			Option<ModelingProject> selectedModelingProject = ModelingProject.asModelingProject(project);
 			if (selectedModelingProject.some()) {
 				this.model.setTargetProject(selectedModelingProject.get());
