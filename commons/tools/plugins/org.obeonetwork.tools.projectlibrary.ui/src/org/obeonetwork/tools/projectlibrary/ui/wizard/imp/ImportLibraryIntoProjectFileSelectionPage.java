@@ -275,6 +275,7 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 	}
 
 	private void extractInfoFromManifest(Manifest manifest) {
+		setErrorMessage(null);
 		if (manifest != null) {
 			MManifest manifestModel = manifestServices.getModelFromMarManifest(manifest);
 			projectIdText.setText(manifestModel.getProjectId());
@@ -288,13 +289,15 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			wizard.getModel().getDependencies().addAll(manifestModel.getDependencies());
 			wizard.getModel().setValidMarFile(true);
 		} else {
-			projectIdText.setText(null);
-			versionText.setText(null);
-			commentText.setText(null);
-			creationDateText.setText(null);
+			projectIdText.setText("");
+			versionText.setText("");
+			commentText.setText("");
+			creationDateText.setText("");
+			wizard.getModel().setImportedProject(null);
 			wizard.getModel().getDependencies().clear();
 			wizard.getModel().getExistingDependenciesRows().clear();
 			wizard.getModel().setValidMarFile(false);
+			setErrorMessage("The selected archive does not contain a manifest.");
 		}
 		computeDependenciesTable();
 	}
@@ -365,10 +368,14 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 	
 	private List<MManifest> getProjectsToCheck() {
 		List<MManifest> projects = new ArrayList<>();
-		projects.add(getMainImportedProject());
+		MManifest mainImportedProject = getMainImportedProject();
+		if (mainImportedProject == null) {
+			return projects;
+		}
+		projects.add(mainImportedProject);
 		for (MManifest dependency : wizard.getModel().getDependencies()) {
 			// We add to the list only if the dependency is not the imported project
-			if (!dependency.getProjectId().equals(getMainImportedProject().getProjectId())) {
+			if (!dependency.getProjectId().equals(mainImportedProject.getProjectId())) {
 				projects.add(dependency);
 			}
 		}
