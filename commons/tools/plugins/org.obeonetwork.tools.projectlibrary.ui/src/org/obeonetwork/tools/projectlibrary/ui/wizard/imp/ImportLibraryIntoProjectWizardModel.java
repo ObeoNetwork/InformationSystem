@@ -15,6 +15,7 @@ import java.util.List;
 
 import org.eclipse.sirius.business.api.modelingproject.ModelingProject;
 import org.obeonetwork.dsl.manifest.MManifest;
+import org.obeonetwork.dsl.manifest.util.ManifestUtils;
 
 /**
  * Model class used to handle data for import library into modeling project wizard
@@ -98,6 +99,17 @@ public class ImportLibraryIntoProjectWizardModel {
 	}
 
 	
+	/**
+	 * The main library must upgrade the installed version. Dependencies may keep
+	 * the installed version. Version parsing, including missing versions, follows
+	 * ManifestUtils for both page validation and table icons.
+	 */
+	public static boolean isVersionCompatible(String importedVersion, String existingVersion, boolean mainLibrary) {
+		return mainLibrary
+				? ManifestUtils.isGreater(importedVersion, existingVersion)
+				: ManifestUtils.isGreaterOrEqual(importedVersion, existingVersion);
+	}
+
 	public static class DependencyRow {
 		private String id;
 		private String version;

@@ -33,7 +33,6 @@ import org.eclipse.sirius.ext.base.Option;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IImportWizard;
 import org.eclipse.ui.IWorkbench;
-import org.obeonetwork.tools.projectlibrary.imp.IConfirmationRunnable;
 import org.obeonetwork.tools.projectlibrary.imp.LibraryImportException;
 import org.obeonetwork.tools.projectlibrary.imp.ProjectLibraryImporter;
 import org.obeonetwork.tools.projectlibrary.ui.Activator;
@@ -57,10 +56,10 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 
 	private static final String PLUGIN_ACTIVITY_EXPLORER = "org.eclipse.amalgam.explorer.activity.ui";
 	
-	private static final Map<String, Boolean> PREFS_EXPECTED_VALUES = new HashMap<String, Boolean>();
+	private static final Map<String, Boolean> EDITOR_PREFERENCES_DURING_IMPORT = new HashMap<>();
 	static {
-		PREFS_EXPECTED_VALUES.put(getPluginAndKey(PLUGIN_SIRIUS_UI, PREF_OPEN_SESSION_EDITOR), Boolean.FALSE);
-		PREFS_EXPECTED_VALUES.put(getPluginAndKey(PLUGIN_ACTIVITY_EXPLORER, PREF_OPEN_ACTIVITY_EXPLORER), Boolean.FALSE);
+		EDITOR_PREFERENCES_DURING_IMPORT.put(getPluginAndKey(PLUGIN_SIRIUS_UI, PREF_OPEN_SESSION_EDITOR), Boolean.FALSE);
+		EDITOR_PREFERENCES_DURING_IMPORT.put(getPluginAndKey(PLUGIN_ACTIVITY_EXPLORER, PREF_OPEN_ACTIVITY_EXPLORER), Boolean.FALSE);
 	}
 
 	private ImportLibraryIntoProjectWizardModel model = new ImportLibraryIntoProjectWizardModel();
@@ -77,7 +76,7 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 		fileSelectionPage = new ImportLibraryIntoProjectFileSelectionPage(this);
 		
 		// Initialize with selected project if it is a modeling project
-		Object selectedObject = ((IStructuredSelection) selection).getFirstElement();
+		Object selectedObject = selection.getFirstElement();
 		if (selectedObject instanceof IProject) {
 			IProject project = (IProject)selectedObject;
 			Option<ModelingProject> optionModelingProject = ModelingProject.asModelingProject(project);
@@ -113,26 +112,19 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 
 		public void run(IProgressMonitor monitor) {
 			SubMonitor subMonitor = SubMonitor.convert(monitor, "Importing MAR file", 3);
-			Map<String, Boolean> originalValues = disableAutomaticEditors();
+			Map<String, Boolean> savedEditorPreferences = disableAutomaticEditors();
 			subMonitor.newChild(1);
 			
 			try {
 				ProjectLibraryImporter importer = new ProjectLibraryImporter();
-				importer.importIntoProject(model.getModelingProject(), new File(model.getFilepath()), new IConfirmationRunnable() {
-					
-					@Override
-					public boolean askForConfirmation(String message) {
-						final AtomicBoolean res = new AtomicBoolean(true);
-						Display.getDefault().syncExec(() -> res.set(MessageDialog.openConfirm(getShell(), "Import project as library", message))); 
-						return res.get();
-					}
-				}, subMonitor.newChild(1));
+				importer.importIntoProject(model.getModelingProject(), new File(model.getFilepath()),
+						ImportLibraryIntoProjectWizard.this::confirmLibraryImport, subMonitor.newChild(1));
 				result = true;
 			} catch (LibraryImportException e) {
 				Display.getDefault().syncExec(() -> MessageDialog.openError(getShell(), "Import project as library", e.getMessage())); 
 				result = false;
 			} finally {
-				resetAutomaticEditors(originalValues);
+				restoreEditorPreferences(savedEditorPreferences);
 				subMonitor.done();
 			}
 	    }
@@ -143,12 +135,21 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 	}
 	
 	/**
+	 * Asks on the UI thread and waits for the user's answer before continuing the import.
+	 */
+	private boolean confirmLibraryImport(String message) {
+		AtomicBoolean confirmed = new AtomicBoolean(true);
+		Display.getDefault().syncExec(() -> confirmed.set(MessageDialog.openConfirm(getShell(), "Import project as library", message)));
+		return confirmed.get();
+	}
+
+	/**
 	 * Disable automatic editors opening for Activity Explorer and Sirius AIRD editor
 	 */
 	private Map<String, Boolean> disableAutomaticEditors() {
-		Map<String, Boolean> originalValues = new HashMap<>();
+		Map<String, Boolean> savedEditorPreferences = new HashMap<>();
 		
-		for (Entry<String, Boolean> prefEntry : PREFS_EXPECTED_VALUES.entrySet()) {
+		for (Entry<String, Boolean> prefEntry : EDITOR_PREFERENCES_DURING_IMPORT.entrySet()) {
 			String plugin = extractPluginFromPluginAndKey(prefEntry.getKey());
 			String key = extractKeyFromPluginAndKey(prefEntry.getKey());
 			
@@ -157,15 +158,16 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 				// Change value for preference
 				setPreferenceValue(plugin, key, prefEntry.getValue());
 				
-				originalValues.put(prefEntry.getKey(), originalValue);
+				savedEditorPreferences.put(prefEntry.getKey(), originalValue);
 			}
 		}
 		
-		return originalValues;
+		return savedEditorPreferences;
 	}
 	
-	private void resetAutomaticEditors(Map<String, Boolean> originalValues) {
-		for (Entry<String, Boolean> originalValue : originalValues.entrySet()) {
+	/** Restores only the preferences changed when automatic editor opening was disabled. */
+	private void restoreEditorPreferences(Map<String, Boolean> savedEditorPreferences) {
+		for (Entry<String, Boolean> originalValue : savedEditorPreferences.entrySet()) {
 			String plugin = extractPluginFromPluginAndKey(originalValue.getKey());
 			String key = extractKeyFromPluginAndKey(originalValue.getKey());
 			setPreferenceValue(plugin, key, originalValue.getValue());

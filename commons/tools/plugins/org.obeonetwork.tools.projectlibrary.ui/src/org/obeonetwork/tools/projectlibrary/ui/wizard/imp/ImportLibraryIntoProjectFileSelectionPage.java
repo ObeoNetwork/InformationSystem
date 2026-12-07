@@ -10,6 +10,8 @@
  */
 package org.obeonetwork.tools.projectlibrary.ui.wizard.imp;
 
+import static org.obeonetwork.tools.projectlibrary.ui.wizard.imp.ImportLibraryIntoProjectWizardModel.isVersionCompatible;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -67,14 +69,14 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 	
 	private ManifestServices manifestServices = new ManifestServices();
 	
-	private Text txtMarFile;
-	private Text txtProjectId;
-	private Text txtVersion;
-	private Text txtComment;
+	private Text marFileText;
+	private Text projectIdText;
+	private Text versionText;
+	private Text commentText;
 	private Table table;
-	private ComboViewer comboViewer;
-	private Text txtCreationDate;
-	private TableViewer tableViewer;
+	private ComboViewer projectViewer;
+	private Text creationDateText;
+	private TableViewer dependenciesViewer;
 
 	/**
 	 * Create the wizard.
@@ -96,12 +98,23 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		setControl(container);
 		container.setLayout(new GridLayout(3, false));
 		
+		createProjectSelection(container);
+		createArchiveSelection(container);
+		createManifestDetails(container);
+		createDependenciesTable(container);
+
+		setPageComplete(isInfoComplete());
+
+		initDataBindings();
+	}
+
+	private void createProjectSelection(Composite container) {
 		Label lblModelingProject = new Label(container, SWT.NONE);
 		lblModelingProject.setText("Modeling project");
 		
-		comboViewer = new ComboViewer(container, SWT.NONE);
-		comboViewer.setUseHashlookup(true);
-		Combo combo = comboViewer.getCombo();
+		projectViewer = new ComboViewer(container, SWT.NONE);
+		projectViewer.setUseHashlookup(true);
+		Combo combo = projectViewer.getCombo();
 		combo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
@@ -110,94 +123,82 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			}
 		});
 		combo.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-		
-		Label lblNewLabel = new Label(container, SWT.NONE);
-		lblNewLabel.setFont(SWTResourceManager.getFont("Segoe UI", 9, SWT.BOLD));
-		lblNewLabel.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 3, 1));
-		lblNewLabel.setText("MAR File");
+	}
+
+	private void createArchiveSelection(Composite container) {
+		Label marFileHeading = new Label(container, SWT.NONE);
+		marFileHeading.setFont(SWTResourceManager.getFont("Segoe UI", 9, SWT.BOLD));
+		marFileHeading.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 3, 1));
+		marFileHeading.setText("MAR File");
 		
 		Label lblFileToImport = new Label(container, SWT.NONE);
 		lblFileToImport.setText("Import file");
 		
-		txtMarFile = new Text(container, SWT.BORDER);
-		txtMarFile.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false, 1, 1));
+		marFileText = new Text(container, SWT.BORDER);
+		marFileText.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false, 1, 1));
 		
 		Button btnBrowse = new Button(container, SWT.NONE);
 		btnBrowse.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				FileDialog dlg = new FileDialog(getShell());
-				dlg.setFileName(txtMarFile.getText());
-				dlg.setOverwrite(true);
-				dlg.setFilterExtensions(new String[]{"*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION, "*.*"});
-				dlg.setFilterNames(new String[]{"MAR files (*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION + ")", "All files (*.*)"});
-				String importFile = dlg.open();
-				if (importFile != null) {
-					try {
-						Manifest manifest = manifestServices.getManifestFromArchive(new File(importFile));
-						extractInfoFromManifest(manifest);
-					} catch (FileNotFoundException e1) {
-						MessageDialog.openError(getShell(), "Import project as library", "File could not be found.\n\nError : " + e1.getMessage());
-					} catch (IOException e1) {
-						MessageDialog.openError(getShell(), "Import project as library", "File content could not be retrieved.\n\nError : " + e1.getMessage());
-					}
-					
-					txtMarFile.setText(importFile);
-					setPageComplete(isInfoComplete());
-				}
+				selectMarFile();
 			}
 		});
 		btnBrowse.setText("Browse...");
-		
+	}
+
+	private void createManifestDetails(Composite container) {
 		Label lblProjectId = new Label(container, SWT.NONE);
 		lblProjectId.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false, 1, 1));
 		lblProjectId.setText("Project ID");
 		
-		txtProjectId = new Text(container, SWT.BORDER | SWT.READ_ONLY);
-		txtProjectId.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false, 2, 1));
+		projectIdText = new Text(container, SWT.BORDER | SWT.READ_ONLY);
+		projectIdText.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false, 2, 1));
 		
 		Label lblVersion = new Label(container, SWT.NONE);
 		lblVersion.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false, 1, 1));
 		lblVersion.setText("Version");
 		
-		txtVersion = new Text(container, SWT.BORDER | SWT.READ_ONLY);
-		txtVersion.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+		versionText = new Text(container, SWT.BORDER | SWT.READ_ONLY);
+		versionText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 		
 		Label lblCreationDate = new Label(container, SWT.NONE);
 		lblCreationDate.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false, 1, 1));
 		lblCreationDate.setText("Creation date");
 		
-		txtCreationDate = new Text(container, SWT.BORDER | SWT.READ_ONLY);
-		txtCreationDate.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+		creationDateText = new Text(container, SWT.BORDER | SWT.READ_ONLY);
+		creationDateText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 		
 		Label lblComment = new Label(container, SWT.NONE);
 		lblComment.setLayoutData(new GridData(SWT.RIGHT, SWT.TOP, false, false, 1, 1));
 		lblComment.setText("Comment");
 		
-		txtComment = new Text(container, SWT.BORDER | SWT.READ_ONLY | SWT.MULTI);
-		GridData gd_txtComment = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
-		gd_txtComment.heightHint = 100;
-		txtComment.setLayoutData(gd_txtComment);
-		
+		commentText = new Text(container, SWT.BORDER | SWT.READ_ONLY | SWT.MULTI);
+		GridData commentLayout = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+		commentLayout.heightHint = 100;
+		commentText.setLayoutData(commentLayout);
+	}
+
+	private void createDependenciesTable(Composite container) {
 		Label lblDependencies = new Label(container, SWT.NONE);
 		lblDependencies.setLayoutData(new GridData(SWT.LEFT, SWT.TOP, false, false, 1, 1));
 		lblDependencies.setText("Dependencies");
 		
 		Composite composite = new Composite(container, SWT.NONE);
-		GridData gd_composite = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
-		gd_composite.heightHint = 160;
-		composite.setLayoutData(gd_composite);
-		TableColumnLayout tcl_composite = new TableColumnLayout();
-		composite.setLayout(tcl_composite);
+		GridData dependenciesLayout = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+		dependenciesLayout.heightHint = 160;
+		composite.setLayoutData(dependenciesLayout);
+		TableColumnLayout columnLayout = new TableColumnLayout();
+		composite.setLayout(columnLayout);
 		
-		tableViewer = new TableViewer(composite, SWT.BORDER | SWT.FULL_SELECTION);
-		table = tableViewer.getTable();
+		dependenciesViewer = new TableViewer(composite, SWT.BORDER | SWT.FULL_SELECTION);
+		table = dependenciesViewer.getTable();
 		table.setHeaderVisible(true);
 		table.setLinesVisible(true);
 		
-		TableViewerColumn tableViewerColumnId = new TableViewerColumn(tableViewer, SWT.NONE);
+		TableViewerColumn tableViewerColumnId = new TableViewerColumn(dependenciesViewer, SWT.NONE);
 		TableColumn tblclmnProjectId = tableViewerColumnId.getColumn();
-		tcl_composite.setColumnData(tblclmnProjectId, new ColumnWeightData(2, ColumnWeightData.MINIMUM_WIDTH, true));
+		columnLayout.setColumnData(tblclmnProjectId, new ColumnWeightData(2, ColumnWeightData.MINIMUM_WIDTH, true));
 		tblclmnProjectId.setText("Project ID");
 		tableViewerColumnId.setLabelProvider(new ColumnLabelProvider() {
 			@Override
@@ -212,21 +213,17 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			public Image getImage(Object element) {
 				if (element instanceof DependencyRow) {
 					DependencyRow row = (DependencyRow) element;
-					if (row.isMain() && ManifestUtils.isGreater(row.getVersion(), row.getExistingVersion())) {
-						return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", "icons/valid.gif");						
-					} else if (!row.isMain() && ManifestUtils.isGreaterOrEqual(row.getVersion(), row.getExistingVersion())) {
-						return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", "icons/valid.gif");						
-					} else {
-						return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", "icons/invalid.gif");
-					}
+					String iconPath = isVersionCompatible(row.getVersion(), row.getExistingVersion(), row.isMain())
+							? "icons/valid.gif" : "icons/invalid.gif";
+					return ResourceManager.getPluginImage("org.obeonetwork.tools.projectlibrary.ui", iconPath);
 				}
 				return super.getImage(element);
 			}
 		});
 		
-		TableViewerColumn tableViewerColumnVersion = new TableViewerColumn(tableViewer, SWT.NONE);
+		TableViewerColumn tableViewerColumnVersion = new TableViewerColumn(dependenciesViewer, SWT.NONE);
 		TableColumn tblclmnVersion = tableViewerColumnVersion.getColumn();
-		tcl_composite.setColumnData(tblclmnVersion, new ColumnWeightData(1, ColumnWeightData.MINIMUM_WIDTH, true));
+		columnLayout.setColumnData(tblclmnVersion, new ColumnWeightData(1, ColumnWeightData.MINIMUM_WIDTH, true));
 		tblclmnVersion.setText("Version");
 		tableViewerColumnVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
@@ -238,9 +235,9 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			}
 		});
 		
-		TableViewerColumn tableViewerColumnExistingVersion = new TableViewerColumn(tableViewer, SWT.NONE);
+		TableViewerColumn tableViewerColumnExistingVersion = new TableViewerColumn(dependenciesViewer, SWT.NONE);
 		TableColumn tblclmnExistingVersion = tableViewerColumnExistingVersion.getColumn();
-		tcl_composite.setColumnData(tblclmnExistingVersion, new ColumnWeightData(1, ColumnWeightData.MINIMUM_WIDTH, true));
+		columnLayout.setColumnData(tblclmnExistingVersion, new ColumnWeightData(1, ColumnWeightData.MINIMUM_WIDTH, true));
 		tblclmnExistingVersion.setText("Existing version");
 		tableViewerColumnExistingVersion.setLabelProvider(new ColumnLabelProvider() {
 			@Override
@@ -252,30 +249,48 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			}
 		});
 		
-		tableViewer.setContentProvider(new ArrayContentProvider());
-		
-		setPageComplete(isInfoComplete());
-		
-		initDataBindings();
+		dependenciesViewer.setContentProvider(new ArrayContentProvider());
 	}
-	
+
+	private void selectMarFile() {
+		FileDialog dialog = new FileDialog(getShell());
+		dialog.setFileName(marFileText.getText());
+		dialog.setOverwrite(true);
+		dialog.setFilterExtensions(new String[]{"*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION, "*.*"});
+		dialog.setFilterNames(new String[]{"MAR files (*" + ManifestUtils.MODELING_ARCHIVE_FILE_EXTENSION + ")", "All files (*.*)"});
+		String importFile = dialog.open();
+		if (importFile != null) {
+			try {
+				Manifest manifest = manifestServices.getManifestFromArchive(new File(importFile));
+				extractInfoFromManifest(manifest);
+			} catch (FileNotFoundException e1) {
+				MessageDialog.openError(getShell(), "Import project as library", "File could not be found.\n\nError : " + e1.getMessage());
+			} catch (IOException e1) {
+				MessageDialog.openError(getShell(), "Import project as library", "File content could not be retrieved.\n\nError : " + e1.getMessage());
+			}
+
+			marFileText.setText(importFile);
+			setPageComplete(isInfoComplete());
+		}
+	}
+
 	private void extractInfoFromManifest(Manifest manifest) {
 		if (manifest != null) {
 			MManifest manifestModel = manifestServices.getModelFromMarManifest(manifest);
-			txtProjectId.setText(manifestModel.getProjectId());
-			txtVersion.setText(manifestModel.getVersion());
-			txtComment.setText(manifestModel.getComment());
+			projectIdText.setText(manifestModel.getProjectId());
+			versionText.setText(manifestModel.getVersion());
+			commentText.setText(manifestModel.getComment());
 			if (manifestModel.getExportDate() != null) {
-				txtCreationDate.setText(DATE_FORMAT.format(manifestModel.getExportDate()));			
+				creationDateText.setText(DATE_FORMAT.format(manifestModel.getExportDate()));
 			}
 			wizard.getModel().setImportedProject(manifestModel);
 			wizard.getModel().getDependencies().addAll(manifestModel.getDependencies());
 			wizard.getModel().setValidMarFile(true);
 		} else {
-			txtProjectId.setText(null);
-			txtVersion.setText(null);
-			txtComment.setText(null);
-			txtCreationDate.setText(null);
+			projectIdText.setText(null);
+			versionText.setText(null);
+			commentText.setText(null);
+			creationDateText.setText(null);
 			wizard.getModel().getDependencies().clear();
 			wizard.getModel().getExistingDependenciesRows().clear();
 			wizard.getModel().setValidMarFile(false);
@@ -300,7 +315,7 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 			rows.add(row);
 		}
 		wizard.getModel().setExistingDependenciesRows(rows);
-		tableViewer.setInput(wizard.getModel().getExistingDependenciesRows());
+		dependenciesViewer.setInput(wizard.getModel().getExistingDependenciesRows());
 	}
 	
 	private String getExistingVersion(String projectId) {
@@ -334,16 +349,9 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 		
 		// Check versions of imported project and its dependencies
 		for (MManifest project : getProjectsToCheck()) {
-			if (project != mainImportedProject) {
-				if (!ManifestUtils.isGreaterOrEqual(project.getVersion(), getExistingVersion(project.getProjectId()))) {
-					setErrorMessage("The file can not be imported because some versions are incompatible");
-					return false;
-				}
-			} else {
-				if (!ManifestUtils.isGreater(project.getVersion(), getExistingVersion(project.getProjectId()))) {
-					setErrorMessage("The file can not be imported because some versions are incompatible");
-					return false;
-				}
+			if (!isVersionCompatible(project.getVersion(), getExistingVersion(project.getProjectId()), project == mainImportedProject)) {
+				setErrorMessage("The file can not be imported because some versions are incompatible");
+				return false;
 			}
 		}
 		
@@ -374,39 +382,37 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	protected DataBindingContext initDataBindings() {
 		DataBindingContext bindingContext = new DataBindingContext();
-		//
 		ObservableListContentProvider listContentProvider = new ObservableListContentProvider();
-		IObservableMap observeMap = PojoProperties.value(ModelingProject.class, "project.name", String.class).observeDetail(listContentProvider.getKnownElements());
-		comboViewer.setLabelProvider(new ObservableMapLabelProvider(observeMap));
-		comboViewer.setContentProvider(listContentProvider);
-		//
-		IObservableList modelingProjectsWizardgetModelObserveList = PojoProperties.list("modelingProjects").observe(wizard.getModel());
-		comboViewer.setInput(modelingProjectsWizardgetModelObserveList);
-		//
-		IObservableValue observeTextTxtMarFileObserveWidget = WidgetProperties.text(SWT.Modify).observe(txtMarFile);
-		IObservableValue filepathWizardgetModelObserveValue = PojoProperties.value("filepath").observe(wizard.getModel());
-		bindingContext.bindValue(observeTextTxtMarFileObserveWidget, filepathWizardgetModelObserveValue, null, null);
-		//
-		IObservableValue observeTextTxtProjectIdObserveWidget = WidgetProperties.text(SWT.Modify).observe(txtProjectId);
-		IObservableValue projectIDWizardgetModelObserveValue = PojoProperties.value("importedProject.projectId").observe(wizard.getModel());
-		bindingContext.bindValue(observeTextTxtProjectIdObserveWidget, projectIDWizardgetModelObserveValue, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
-		//
-		IObservableValue observeTextTxtVersionObserveWidget = WidgetProperties.text(SWT.Modify).observe(txtVersion);
-		IObservableValue versionWizardgetModelObserveValue = PojoProperties.value("importedProject.version").observe(wizard.getModel());
-		bindingContext.bindValue(observeTextTxtVersionObserveWidget, versionWizardgetModelObserveValue, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
-		//
-		IObservableValue observeTextTxtCommentObserveWidget = WidgetProperties.text(SWT.Modify).observe(txtComment);
-		IObservableValue commentWizardgetModelObserveValue = PojoProperties.value("importedProject.comment").observe(wizard.getModel());
-		bindingContext.bindValue(observeTextTxtCommentObserveWidget, commentWizardgetModelObserveValue, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
-		//
-		IObservableValue observeTextTxtCreationDateObserveWidget = WidgetProperties.text(SWT.Modify).observe(txtCreationDate);
-		IObservableValue creationDateWizardgetModelObserveValue = PojoProperties.value("importedProject.exportDate").observe(wizard.getModel());
-		bindingContext.bindValue(observeTextTxtCreationDateObserveWidget, creationDateWizardgetModelObserveValue, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
-		//
-		IObservableValue observeSingleSelectionComboViewer = ViewerProperties.singleSelection().observe(comboViewer);
-		IObservableValue modelingProjectWizardgetModelObserveValue = PojoProperties.value("modelingProject").observe(wizard.getModel());
-		bindingContext.bindValue(observeSingleSelectionComboViewer, modelingProjectWizardgetModelObserveValue, null, null);
-		//
+		IObservableMap projectNames = PojoProperties.value(ModelingProject.class, "project.name", String.class).observeDetail(listContentProvider.getKnownElements());
+		projectViewer.setLabelProvider(new ObservableMapLabelProvider(projectNames));
+		projectViewer.setContentProvider(listContentProvider);
+		IObservableList modelingProjects = PojoProperties.list("modelingProjects").observe(wizard.getModel());
+		projectViewer.setInput(modelingProjects);
+
+		IObservableValue marFileSelection = WidgetProperties.text(SWT.Modify).observe(marFileText);
+		IObservableValue selectedFilePath = PojoProperties.value("filepath").observe(wizard.getModel());
+		bindingContext.bindValue(marFileSelection, selectedFilePath, null, null);
+
+		IObservableValue displayedProjectId = WidgetProperties.text(SWT.Modify).observe(projectIdText);
+		IObservableValue importedProjectId = PojoProperties.value("importedProject.projectId").observe(wizard.getModel());
+		bindingContext.bindValue(displayedProjectId, importedProjectId, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+
+		IObservableValue displayedVersion = WidgetProperties.text(SWT.Modify).observe(versionText);
+		IObservableValue importedVersion = PojoProperties.value("importedProject.version").observe(wizard.getModel());
+		bindingContext.bindValue(displayedVersion, importedVersion, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+
+		IObservableValue displayedComment = WidgetProperties.text(SWT.Modify).observe(commentText);
+		IObservableValue importedComment = PojoProperties.value("importedProject.comment").observe(wizard.getModel());
+		bindingContext.bindValue(displayedComment, importedComment, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+
+		IObservableValue displayedCreationDate = WidgetProperties.text(SWT.Modify).observe(creationDateText);
+		IObservableValue importedCreationDate = PojoProperties.value("importedProject.exportDate").observe(wizard.getModel());
+		bindingContext.bindValue(displayedCreationDate, importedCreationDate, new UpdateValueStrategy(UpdateValueStrategy.POLICY_NEVER), null);
+
+		IObservableValue selectedProject = ViewerProperties.singleSelection().observe(projectViewer);
+		IObservableValue targetProject = PojoProperties.value("modelingProject").observe(wizard.getModel());
+		bindingContext.bindValue(selectedProject, targetProject, null, null);
+
 		return bindingContext;
 	}
 }
