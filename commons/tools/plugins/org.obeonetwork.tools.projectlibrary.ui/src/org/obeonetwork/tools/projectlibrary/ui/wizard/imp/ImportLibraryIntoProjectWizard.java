@@ -101,9 +101,9 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 		try {
 			getContainer().run(true, true, runnable);
 		} catch (Exception e) {
-			// Do nothing
 			Activator.getDefault().getLog().log(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "The following unexpected exception occurred while importing a library", e));
 			MessageDialog.openError(getShell(), "Importing library", "An unexpected exception occured while importing a library. See Error log view for more details");
+			return false;
 		}
 		return runnable.getResult();
 	}
@@ -116,8 +116,8 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 			Map<String, Boolean> originalValues = disableAutomaticEditors();
 			subMonitor.newChild(1);
 			
-			ProjectLibraryImporter importer = new ProjectLibraryImporter();
 			try {
+				ProjectLibraryImporter importer = new ProjectLibraryImporter();
 				importer.importIntoProject(model.getModelingProject(), new File(model.getFilepath()), new IConfirmationRunnable() {
 					
 					@Override
@@ -127,14 +127,14 @@ public class ImportLibraryIntoProjectWizard extends Wizard implements IImportWiz
 						return res.get();
 					}
 				}, subMonitor.newChild(1));
+				result = true;
 			} catch (LibraryImportException e) {
 				Display.getDefault().syncExec(() -> MessageDialog.openError(getShell(), "Import project as library", e.getMessage())); 
 				result = false;
+			} finally {
+				resetAutomaticEditors(originalValues);
+				subMonitor.done();
 			}
-			
-			resetAutomaticEditors(originalValues);
-			subMonitor.done();
-			result = true;
 	    }
 		
 		public boolean getResult() {
