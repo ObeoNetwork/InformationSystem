@@ -284,6 +284,7 @@ public class ImportLibraryIntoProjectFileSelectionPage extends WizardPage {
 				creationDateText.setText(DATE_FORMAT.format(manifestModel.getExportDate()));
 			}
 			wizard.getModel().setImportedProject(manifestModel);
+			wizard.getModel().getDependencies().clear();
 			wizard.getModel().getDependencies().addAll(manifestModel.getDependencies());
 			wizard.getModel().setValidMarFile(true);
 		} else {
