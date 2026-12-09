@@ -15,7 +15,6 @@ package org.obeonetwork.database.ui.actions;
 
 //Start of user code imports
 import java.io.File;
-import java.io.PrintStream;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
@@ -138,11 +137,11 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	 * Constructor.
 	 * 
 	 * @param selected the selected {@link IFile}
-	 * @generated
+	 * @generated NOT
 	 */
 	public DatabaseGenGeneratorEclipse(IFile selected) {
 		super(Collections.singletonList(URI.createFileURI(selected.getLocation().toString()).toString()),
-				getTarget(selected));
+				selectTargetFolder());
 		this.values = null;
 	}
 
@@ -162,10 +161,10 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	 * Constructor.
 	 * 
 	 * @param selected the selected {@link Comparison}
-	 * @generated
+	 * @generated NOT
 	 */
 	public DatabaseGenGeneratorEclipse(Comparison selected) {
-		super(Collections.emptyList(), getTarget(selected));
+		super(Collections.emptyList(), selectTargetFolder());
 		this.values = Collections.singletonList(selected);
 	}
 
@@ -221,21 +220,18 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	}
 
 	/**
-	 * Gets the target folder for the selected {@link Comparison} or selected
-	 * {@link IFile}.
-	 * 
-	 * @param selected the model {@link Comparison} or selected {@link IFile}
-	 * @return the target folder for the selected {@link Comparison} or selected
-	 *         {@link IFile}
-	 * @generated
+	 * Opens the destination folder chooser on the UI thread and waits for its result.
+	 *
+	 * @return the selected folder path, or null if no destination was selected
+	 * @generated NOT
 	 */
-	private static String getTarget(Object selected) {
+	private static String selectTargetFolder() {
 		final SelectTargetRunnable runnable = new SelectTargetRunnable();
 		Display.getDefault().syncExec(runnable);
 
 		return runnable.getTarget();
 	}
-	
+
 	private static File computeTargetFolder(File folder, Comparison comparison){
     	String folderName="";
     	String dbtypeFolderName="";
@@ -243,11 +239,11 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
     		DataBase database = (DataBase)comparison.getMatches().get(0).getLeft();
     		
     		TypesLibrary physicalTypesLibrary = new TypesServices().getPhysicalTypesLibrary(database);
-    		if (physicalTypesLibrary instanceof NativeTypesLibrary) {
-    			dbtypeFolderName += ((NativeTypesLibrary) physicalTypesLibrary).getName() + "/";
-    		} else if (physicalTypesLibrary instanceof UserDefinedTypesLibrary) {
-    			dbtypeFolderName += ((UserDefinedTypesLibrary) physicalTypesLibrary).getName() + "/";
-    		}
+			if (physicalTypesLibrary instanceof NativeTypesLibrary nativeTypesLibrary) {
+				dbtypeFolderName += nativeTypesLibrary.getName() + "/";
+			} else if (physicalTypesLibrary instanceof UserDefinedTypesLibrary userDefinedTypesLibrary) {
+				dbtypeFolderName += userDefinedTypesLibrary.getName() + "/";
+			}
     		
     		folderName = database.getName();
     		if(database.getSchemas().size()>0){
@@ -301,18 +297,16 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	}
 
 	/**
-	 * Prints the given {@link Diagnostic} for the given {@link PrintStream}.
-	 * 
-	 * @param stream      the {@link PrintStream}
-	 * @param diagnostic  the {@link Diagnostic}
-	 * @param indentation the current indentation
+	 * Logs the diagnostic and its children, including source locations when available.
+	 *
+	 * @param diagnostic the diagnostic to log
 	 * @generated NOT
 	 */
 	protected void printDiagnostic(Diagnostic diagnostic) {
 		if (diagnostic.getMessage() != null) {
 			final String location;
-			if (!diagnostic.getData().isEmpty() && diagnostic.getData().get(0) instanceof ASTNode) {
-				location = AcceleoUtil.getLocation((ASTNode) diagnostic.getData().get(0)) + ": ";
+			if (!diagnostic.getData().isEmpty() && diagnostic.getData().get(0) instanceof ASTNode astNode) {
+				location = AcceleoUtil.getLocation(astNode) + ": ";
 			} else {
 				location = "";
 			}
@@ -374,22 +368,22 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	 * Adds a user-facing summary and the configured Acceleo log location to errors
 	 * and warnings, retaining the original diagnostic details and severity.
 	 */
-	private IStatus createGenerationStatus(Diagnostic diagnostic) {
-		if (diagnostic.getSeverity() <= Diagnostic.INFO) {
+	private IStatus createGenerationStatus(Diagnostic acceleoDiagnostic) {
+		if (acceleoDiagnostic.getSeverity() <= Diagnostic.INFO) {
 			return Status.OK_STATUS;
 		}
 
-		String summary = diagnostic.getSeverity() == Diagnostic.WARNING
+		String summary = acceleoDiagnostic.getSeverity() == Diagnostic.WARNING
 				? "SQL generation completed with warnings."
 				: "SQL generation completed with errors. Generated files may be incomplete.";
 		URI logURI = AcceleoUtil.getlogURI(getTargetURI(target), getOptions().get(AcceleoUtil.LOG_URI_OPTION));
 		String logLocation = logURI.isFile() ? logURI.toFileString() : logURI.toString();
 		String message = summary + "\n\nSee the generation log for details:\n" + logLocation;
-		List<?> diagnosticData = diagnostic.getData();
-		BasicDiagnostic generationDiagnostic = new BasicDiagnostic(diagnostic.getSeverity(), Activator.PLUGIN_ID,
-				diagnostic.getCode(), message, diagnosticData == null ? null : diagnosticData.toArray());
-		generationDiagnostic.addAll(diagnostic);
-		return BasicDiagnostic.toIStatus(generationDiagnostic);
+		List<?> diagnosticData = acceleoDiagnostic.getData();
+		BasicDiagnostic displayDiagnostic = new BasicDiagnostic(acceleoDiagnostic.getSeverity(), Activator.PLUGIN_ID,
+				acceleoDiagnostic.getCode(), message, diagnosticData == null ? null : diagnosticData.toArray());
+		displayDiagnostic.addAll(acceleoDiagnostic);
+		return BasicDiagnostic.toIStatus(displayDiagnostic);
 	}
 
 	/**
@@ -400,8 +394,14 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 		super.afterGeneration(generationResult);
 
 		generationStatus = createGenerationStatus(generationResult.getDiagnostic());
+		refreshGeneratedFilesInWorkspace();
+	}
 
-		// refresh if the generated files are in the workspace
+	/**
+	 * Refreshes the generated folder when it belongs to the workspace. Refresh
+	 * failures are logged without changing the generation status.
+	 */
+	private void refreshGeneratedFilesInWorkspace() {
 		final File targetFolder = new File(target);
 		final IContainer targetWorkspaceContainer = ResourcesPlugin.getWorkspace().getRoot()
 				.getContainerForLocation(new Path(targetFolder.getAbsolutePath()));

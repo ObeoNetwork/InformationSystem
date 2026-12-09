@@ -132,6 +132,7 @@ public abstract class AbstractExportAsAction extends Action implements IEditorAc
 					if (!status.isOK()) {
 						Activator.getDefault().getLog().log(status);
 						Display.getDefault().asyncExec(() -> {
+							// A null message uses the status message directly, without JFace's "Reason" prefix.
 							ErrorDialog.openError(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
 									"Generation result", null, status);
 						});
