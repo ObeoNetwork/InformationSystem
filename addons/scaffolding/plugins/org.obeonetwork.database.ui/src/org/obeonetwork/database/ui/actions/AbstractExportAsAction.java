@@ -133,7 +133,7 @@ public abstract class AbstractExportAsAction extends Action implements IEditorAc
 						Activator.getDefault().getLog().log(status);
 						Display.getDefault().asyncExec(() -> {
 							ErrorDialog.openError(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
-									"Generation result", "Some errors/warnings occured during generation", status);
+									"Generation result", null, status);
 						});
 					} else {
 						Display.getDefault().asyncExec(() -> {

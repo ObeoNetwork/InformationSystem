@@ -54,9 +54,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
-import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PlatformUI;
 import org.obeonetwork.database.ui.Activator;
@@ -373,15 +371,35 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	}
 
 	/**
+	 * Adds a user-facing summary and the configured Acceleo log location to errors
+	 * and warnings, retaining the original diagnostic details and severity.
+	 */
+	private IStatus createGenerationStatus(Diagnostic diagnostic) {
+		if (diagnostic.getSeverity() <= Diagnostic.INFO) {
+			return Status.OK_STATUS;
+		}
+
+		String summary = diagnostic.getSeverity() == Diagnostic.WARNING
+				? "SQL generation completed with warnings."
+				: "SQL generation completed with errors. Generated files may be incomplete.";
+		URI logURI = AcceleoUtil.getlogURI(getTargetURI(target), getOptions().get(AcceleoUtil.LOG_URI_OPTION));
+		String logLocation = logURI.isFile() ? logURI.toFileString() : logURI.toString();
+		String message = summary + "\n\nSee the generation log for details:\n" + logLocation;
+		List<?> diagnosticData = diagnostic.getData();
+		BasicDiagnostic generationDiagnostic = new BasicDiagnostic(diagnostic.getSeverity(), Activator.PLUGIN_ID,
+				diagnostic.getCode(), message, diagnosticData == null ? null : diagnosticData.toArray());
+		generationDiagnostic.addAll(diagnostic);
+		return BasicDiagnostic.toIStatus(generationDiagnostic);
+	}
+
+	/**
 	 * @generated NOT
 	 */
 	@Override
 	protected void afterGeneration(GenerationResult generationResult) {
 		super.afterGeneration(generationResult);
 
-		Diagnostic diagnostic = generationResult.getDiagnostic();
-		generationStatus = diagnostic.getSeverity() > Diagnostic.INFO
-				? BasicDiagnostic.toIStatus(diagnostic) : Status.OK_STATUS;
+		generationStatus = createGenerationStatus(generationResult.getDiagnostic());
 
 		// refresh if the generated files are in the workspace
 		final File targetFolder = new File(target);
