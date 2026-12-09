@@ -94,11 +94,11 @@
      START WITH [sequence.start/][/if][/template]
 
 [template private genMinValue(sequence : database::Sequence)]
-  [if (sequence.minValue.isValidValue() and sequence.minValue.toString().toInteger() <> 1)]
+  [if (sequence.minValue.isValidValue() and sequence.minValue.toString() <> '1')]
      MINVALUE [sequence.minValue/][/if][/template]
 
 [template private genMaxValue(sequence : database::Sequence)]
-  [if (sequence.maxValue.isValidValue() and sequence.maxValue.toString().toInteger() <> -1)]
+  [if (sequence.maxValue.isValidValue() and sequence.maxValue.toString() <> '-1')]
      MAXVALUE [sequence.maxValue/][/if][/template]
 
 [template private genCycle(sequence : database::Sequence)]
