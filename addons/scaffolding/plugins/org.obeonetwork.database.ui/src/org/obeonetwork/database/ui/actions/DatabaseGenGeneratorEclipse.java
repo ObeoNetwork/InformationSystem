@@ -44,6 +44,7 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.Monitor;
 import org.eclipse.emf.common.util.URI;
@@ -77,6 +78,8 @@ import org.osgi.framework.Bundle;
  * @generated
  */
 public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
+
+	private IStatus generationStatus = Status.OK_STATUS;
 
 	/**
 	 * Opens the dialog to select the target folder.
@@ -265,13 +268,25 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
     }
 
 	/**
-	 * @generated
+	 * @generated NOT
 	 */
 	@Override
 	public void generate(Monitor monitor) {
+		generationStatus = Status.OK_STATUS;
 		if (target != null) {
 			super.generate(monitor);
 		}
+	}
+
+	/**
+	 * Returns the status of the latest generation after {@link #generate(Monitor)}
+	 * returns normally. Errors and warnings retain their diagnostic details, while
+	 * informational diagnostics alone are treated as a successful generation.
+	 *
+	 * @return the status of the latest generation
+	 */
+	public IStatus getGenerationStatus() {
+		return generationStatus;
 	}
 
 	/**
@@ -363,6 +378,10 @@ public class DatabaseGenGeneratorEclipse extends DatabaseGenGenerator {
 	@Override
 	protected void afterGeneration(GenerationResult generationResult) {
 		super.afterGeneration(generationResult);
+
+		Diagnostic diagnostic = generationResult.getDiagnostic();
+		generationStatus = diagnostic.getSeverity() > Diagnostic.INFO
+				? BasicDiagnostic.toIStatus(diagnostic) : Status.OK_STATUS;
 
 		// refresh if the generated files are in the workspace
 		final File targetFolder = new File(target);

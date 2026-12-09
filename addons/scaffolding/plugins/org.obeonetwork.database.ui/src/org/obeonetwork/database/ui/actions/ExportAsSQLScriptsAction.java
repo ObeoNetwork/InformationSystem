@@ -14,7 +14,6 @@ import java.io.File;
 import java.io.IOException;
 
 import org.eclipse.core.runtime.IStatus;
-import org.eclipse.core.runtime.Status;
 import org.eclipse.emf.common.util.BasicMonitor;
 import org.eclipse.emf.compare.Comparison;
 import org.eclipse.jface.resource.ImageDescriptor;
@@ -33,7 +32,7 @@ public class ExportAsSQLScriptsAction extends AbstractExportAsAction {
 	protected IStatus doGenerateScripts(Comparison comparison, File targetFolder, boolean createSchemaIfNoneExist) throws IOException {
 		DatabaseGenGeneratorEclipse databaseGen = new DatabaseGenGeneratorEclipse(comparison, targetFolder.getAbsolutePath());
 		databaseGen.generate(new BasicMonitor());
-		return Status.OK_STATUS;
+		return databaseGen.getGenerationStatus();
 	}		
 
 	@Override
