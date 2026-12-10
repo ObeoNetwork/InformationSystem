@@ -84,8 +84,8 @@ public class DatabaseImportWizard extends Wizard implements IImportWizard {
 		}
 		
 		String filename = mainPage.getModelFilePath();
-		boolean importSuccess = DatabaseImportHelper.importDatabaseIntoModel(databaseInfos, filename, mainPage.getReferencedFiles());
-		if (importSuccess) {
+		boolean modelSaved = DatabaseImportHelper.importDatabaseIntoModel(databaseInfos, filename, mainPage.getReferencedFiles());
+		if (modelSaved) {
 			IViewPart explorer = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().findView(ProjectExplorer.VIEW_ID);
 			final IFile generatedFile = ResourcesPlugin.getWorkspace().getRoot().getFile(new Path(filename));
 			if (explorer instanceof ProjectExplorer projectExplorer) {
@@ -139,7 +139,7 @@ public class DatabaseImportWizard extends Wizard implements IImportWizard {
 		} else {
 			MessageDialog.openError(getShell(), "Error while importing database", "The database could not be imported.");
 		}
-		return importSuccess;
+		return modelSaved;
 	}
 	 
 	private void convertToModelingProject(IProject enclosingProject, IProgressMonitor monitor) throws CoreException {

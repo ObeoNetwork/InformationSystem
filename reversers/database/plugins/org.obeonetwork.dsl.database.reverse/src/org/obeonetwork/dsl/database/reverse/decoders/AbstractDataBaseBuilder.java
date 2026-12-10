@@ -74,10 +74,12 @@ public abstract class AbstractDataBaseBuilder implements DataBaseBuilder {
 		return status;
 	}
 
+	/** Collects an error for the caller to handle after the reverse, without logging it here. */
 	protected void reportError(String message, Throwable exception) {
 		status.add(new Status(IStatus.ERROR, DatabaseReverserPlugin.PLUGIN_ID, message, exception));
 	}
 
+	/** Collects a warning without interrupting the reverse or logging it here. */
 	protected void reportWarning(String message, Throwable exception) {
 		status.add(new Status(IStatus.WARNING, DatabaseReverserPlugin.PLUGIN_ID, message, exception));
 	}
