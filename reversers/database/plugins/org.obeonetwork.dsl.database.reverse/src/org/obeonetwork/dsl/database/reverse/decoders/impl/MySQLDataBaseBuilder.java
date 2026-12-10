@@ -23,7 +23,6 @@ import org.obeonetwork.dsl.database.Index;
 import org.obeonetwork.dsl.database.IndexElement;
 import org.obeonetwork.dsl.database.Table;
 import org.obeonetwork.dsl.database.TableContainer;
-import org.obeonetwork.dsl.database.reverse.DatabaseReverserPlugin;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
 import org.obeonetwork.dsl.database.reverse.utils.JdbcUtils;
 import org.obeonetwork.dsl.database.reverse.utils.ProgressListener;
@@ -73,7 +72,7 @@ public class MySQLDataBaseBuilder extends DefaultDataBaseBuilder {
 				return rs.getString("Comment");
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeStatement(pstmt);
 			JdbcUtils.closeResultSet(rs);
@@ -126,7 +125,7 @@ public class MySQLDataBaseBuilder extends DefaultDataBaseBuilder {
 					showView = rs.getString(2);
 				}
 			} catch (Exception ex) {
-				DatabaseReverserPlugin.logError("Error while importing database", ex);
+				reportError("Error while importing database", ex);
 			} finally {
 				JdbcUtils.closeStatement(pstmt);
 				JdbcUtils.closeResultSet(rs);

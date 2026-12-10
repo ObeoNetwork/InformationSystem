@@ -12,6 +12,8 @@ package org.obeonetwork.dsl.database.reverse.decoders;
 
 import java.sql.Connection;
 
+import org.eclipse.core.runtime.IStatus;
+
 import org.obeonetwork.dsl.database.DataBase;
 
 
@@ -24,6 +26,9 @@ public interface DataBaseBuilder {
 	void post();
 	
 	DataBase getDataBase();
+
+	/** Returns the diagnostics collected while building this database. */
+	IStatus getStatus();
 	
 	Connection getConnection();
 	

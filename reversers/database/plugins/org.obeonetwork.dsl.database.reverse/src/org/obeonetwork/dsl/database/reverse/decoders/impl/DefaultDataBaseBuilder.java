@@ -30,7 +30,6 @@ import org.obeonetwork.dsl.database.PrimaryKey;
 import org.obeonetwork.dsl.database.Table;
 import org.obeonetwork.dsl.database.TableContainer;
 import org.obeonetwork.dsl.database.View;
-import org.obeonetwork.dsl.database.reverse.DatabaseReverserPlugin;
 import org.obeonetwork.dsl.database.reverse.decoders.AbstractDataBaseBuilder;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
 import org.obeonetwork.dsl.database.reverse.utils.CreationUtils;
@@ -76,7 +75,7 @@ public class DefaultDataBaseBuilder extends AbstractDataBaseBuilder {
 				buildTable(progressListener, metaData, tableContainer, nativeTypesLibrary, rs);
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeResultSet(rs);
 		}
@@ -196,7 +195,7 @@ public class DefaultDataBaseBuilder extends AbstractDataBaseBuilder {
 				buildPrimaryKey(table, rs, primaryKey);
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeResultSet(rs);
 		}
@@ -221,7 +220,7 @@ public class DefaultDataBaseBuilder extends AbstractDataBaseBuilder {
 				buildColumn(metaData, owner, nativeTypesLibrary, table, rs);
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeResultSet(rs);
 		}
@@ -256,6 +255,10 @@ public class DefaultDataBaseBuilder extends AbstractDataBaseBuilder {
 			typeInstance = createTypeInstance(nativeTypesLibrary, columnType, columnSize, decimalDigits);
 		}
 		column.setType(typeInstance);
+		if (typeInstance.getNativeType() == null) {
+			reportError("Unknown database type '" + columnType + "' for column '"
+					+ owner.getName() + "." + table.getName() + "." + columnName + "'.", null);
+		}
 
 		column.setDefaultValue(getColumnDefaultValue(rs));
 		if (rs.getMetaData().getColumnCount() >= 23) {
@@ -404,7 +407,7 @@ public class DefaultDataBaseBuilder extends AbstractDataBaseBuilder {
 				}
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeResultSet(rs);
 		}

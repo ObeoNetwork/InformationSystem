@@ -116,7 +116,7 @@ public class H2DockerTests extends AbstractDockerTests {
 		dataSource.setJdbcUrl(url);
 		dataSource.setVendor(DatabaseConstants.DB_H2);
 
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);			
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		String modelRefURI = "resources/"+containerName+"/h2_outputRef.database";
 		
 		if (new File(modelRefURI).exists())	{

@@ -128,7 +128,7 @@ public class MariaDBTests extends AbstractTests {
 		dataSource.setJdbcPassword(MARIADB_PASSWORD_DEFAULT);
 		dataSource.setVendor(DatabaseConstants.DB_MARIADB);
 
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		
 		DataBase databaseRef = TestUtils.loadModel(MARIADB_DATABASE_MODEL_REFERENCE_PATH,
 				TypesLibraryUtil.MARIADB_PATHMAP);

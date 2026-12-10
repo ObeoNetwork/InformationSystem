@@ -30,7 +30,6 @@ import org.obeonetwork.dsl.database.PrimaryKey;
 import org.obeonetwork.dsl.database.Sequence;
 import org.obeonetwork.dsl.database.Table;
 import org.obeonetwork.dsl.database.TableContainer;
-import org.obeonetwork.dsl.database.reverse.DatabaseReverserPlugin;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
 import org.obeonetwork.dsl.database.reverse.utils.CreationUtils;
 import org.obeonetwork.dsl.database.reverse.utils.JdbcUtils;
@@ -165,7 +164,7 @@ public class PostGresDataBaseBuilder extends DefaultDataBaseBuilder {
 				}
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeStatement(pstmt);
 			JdbcUtils.closeResultSet(rs);
@@ -197,7 +196,8 @@ public class PostGresDataBaseBuilder extends DefaultDataBaseBuilder {
 		
 		// Do not set the default value for the *SERIAL types
 		Set<String> serialTypesNames = Set.of("SMALLSERIAL", "SERIAL", "BIGSERIAL");
-		if(serialTypesNames.contains(((TypeInstance)column.getType()).getNativeType().getName())) {
+		TypeInstance type = (TypeInstance) column.getType();
+		if (type.getNativeType() != null && serialTypesNames.contains(type.getNativeType().getName())) {
 			column.setDefaultValue("");
 		}
 		
@@ -229,7 +229,7 @@ public class PostGresDataBaseBuilder extends DefaultDataBaseBuilder {
 				constraint.setExpression(expression);
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeStatement(pstmt);
 			JdbcUtils.closeResultSet(rs);
@@ -260,7 +260,7 @@ public class PostGresDataBaseBuilder extends DefaultDataBaseBuilder {
 					viewQuery = rs.getString(1);
 				}
 			} catch (Exception ex) {
-				DatabaseReverserPlugin.logError("Error while importing database", ex);
+				reportError("Error while importing database", ex);
 			} finally {
 				JdbcUtils.closeStatement(pstmt);
 				JdbcUtils.closeResultSet(rs);

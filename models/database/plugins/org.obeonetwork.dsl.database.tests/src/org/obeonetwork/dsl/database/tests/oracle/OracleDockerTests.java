@@ -216,7 +216,7 @@ public class OracleDockerTests extends AbstractDockerTests {
 		dataSource.setJdbcPassword(ORACLE_NORTHWIND_USER_PASSWORD);
 		dataSource.setVendor(DatabaseConstants.DB_ORACLE);
 		
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		
 		DataBase databaseRef = TestUtils.loadModel(ORACLE_DATABASE_MODEL_REFERENCE_PATH, TypesLibraryUtil.ORACLE_PATHMAP);
 		

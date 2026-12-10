@@ -26,7 +26,6 @@ import org.obeonetwork.dsl.database.PrimaryKey;
 import org.obeonetwork.dsl.database.Sequence;
 import org.obeonetwork.dsl.database.Table;
 import org.obeonetwork.dsl.database.TableContainer;
-import org.obeonetwork.dsl.database.reverse.DatabaseReverserPlugin;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
 import org.obeonetwork.dsl.database.reverse.utils.CreationUtils;
 import org.obeonetwork.dsl.database.reverse.utils.JdbcUtils;
@@ -113,7 +112,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 				}
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeStatement(pstmt);
 			JdbcUtils.closeResultSet(rs);
@@ -152,7 +151,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 				}
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logError("Error while importing database", ex);
+			reportError("Error while importing database", ex);
 		} finally {
 			JdbcUtils.closeStatement(pstmt);
 			JdbcUtils.closeResultSet(rs);
@@ -235,7 +234,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 					viewQuery =  rs.getString(1);
 				}
 			} catch (Exception ex) {
-				DatabaseReverserPlugin.logError("Error while importing database", ex);
+				reportError("Error while importing database", ex);
 			} finally {
 				JdbcUtils.closeStatement(pstmt);
 				JdbcUtils.closeResultSet(rs);
@@ -265,7 +264,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 					}
 				}
 			} catch (Exception ex) {
-				DatabaseReverserPlugin.logError("Error while importing database", ex);
+				reportError("Error while importing database", ex);
 			} finally {
 				JdbcUtils.closeStatement(pstmt);
 				JdbcUtils.closeResultSet(rs);
@@ -306,7 +305,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
                 	}
                 }
         } catch(Exception ex) {
-                DatabaseReverserPlugin.logError("Error while importing database", ex);
+                reportError("Error while importing database", ex);
         } finally {
                 JdbcUtils.closeStatement(pstmt);
                 JdbcUtils.closeResultSet(rs);
@@ -333,7 +332,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 					}
 				}
 			} catch (Exception ex) {
-				DatabaseReverserPlugin.logError("Error while importing database", ex);
+				reportError("Error while importing database", ex);
 			} finally {
 				JdbcUtils.closeStatement(pstmt);
 				JdbcUtils.closeResultSet(rs);
@@ -360,7 +359,7 @@ public class OracleDataBaseBuilder extends DefaultDataBaseBuilder {
 				}
 			}
 		} catch (Exception ex) {
-			DatabaseReverserPlugin.logWarning("Error while retrieving index information from Oracle", ex);
+			reportWarning("Error while retrieving index information from Oracle", ex);
 		} finally {
 			JdbcUtils.closeResultSet(rs);
 		}

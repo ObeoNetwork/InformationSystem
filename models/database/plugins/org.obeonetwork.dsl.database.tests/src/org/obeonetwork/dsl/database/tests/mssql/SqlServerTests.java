@@ -70,7 +70,7 @@ public class SqlServerTests extends AbstractTests {
 		dataSource.setJdbcPassword(MSSQL_PASSWORD_DEFAULT);
 		dataSource.setVendor(DatabaseConstants.DB_SQLSERVER);
 		
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		
 		DataBase databaseRef = TestUtils.loadModel(MSSQL_DATABASE_MODEL_REFERENCE_PATH, TypesLibraryUtil.SQLSERVER_PATHMAP);
 		

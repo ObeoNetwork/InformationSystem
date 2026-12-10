@@ -177,7 +177,7 @@ public final class TestUtils {
 		String tableName = "uuid_reverse_test";
 		executeStatement(dataSource, "CREATE TABLE " + tableName + " (id " + nativeTypeName
 				+ " NOT NULL, optional_uuid " + nativeTypeName + " NULL)");
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		assertNotNull("Reverse must produce a database model", database);
 
 		Table uuidTable = null;

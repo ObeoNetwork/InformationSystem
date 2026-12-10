@@ -155,7 +155,7 @@ public class PostgresDockerTests extends AbstractDockerTests {
 		dataSource.setJdbcPassword(POSTGRES_PASSWORD_DEFAULT);
 		dataSource.setVendor(DatabaseConstants.DB_POSTGRES);
 
-		DataBase databaseRev = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);			
+		DataBase databaseRev = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		
 		if(this.containerImage.equals("postgres:9.6-alpine")) {
 			DataBase databaseRef = TestUtils.loadModel("resources/postgres/postgres_9.6-alpine.database", TypesLibraryUtil.POSTGRES9_PATHMAP);	

@@ -21,6 +21,7 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.ui.PlatformUI;
 import org.obeonetwork.dsl.database.DataBase;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
@@ -48,8 +49,22 @@ public class DatabaseImportHelper {
 			MessageDialog.openError(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
 									"Error occured while importing database",
 									"An error occured while importing the database. See Error Log view for more details.");
+			return false;
 		}
 		
+		IStatus status = runnable.getStatus();
+		if (!status.isOK()) {
+			Activator.getDefault().getLog().log(status);
+			String message = runnable.getResult()
+					? "The database was imported with errors or warnings. The model may be incomplete.\n"
+							+ "The model file '" + modelFilename + "' has been saved. See the details below."
+					: "The database could not be imported and saved. See the details below.";
+			ErrorDialog.openError(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
+					"Database import", message, status);
+		} else if (runnable.getResult()) {
+			MessageDialog.openInformation(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
+					"Database imported", "The database has been imported.\nThe model file '" + modelFilename + "' has been created.");
+		}
 		return runnable.getResult();
 	}
 	

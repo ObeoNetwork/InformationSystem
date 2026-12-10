@@ -18,6 +18,9 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.MultiStatus;
+import org.eclipse.core.runtime.Status;
 import org.eclipse.emf.common.EMFPlugin;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -26,6 +29,7 @@ import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import org.obeonetwork.dsl.database.DataBase;
+import org.obeonetwork.dsl.database.reverse.DatabaseReverserPlugin;
 import org.obeonetwork.dsl.database.Schema;
 import org.obeonetwork.dsl.database.TableContainer;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
@@ -48,6 +52,9 @@ public abstract class AbstractDataBaseBuilder implements DataBaseBuilder {
 	
 	protected DatabaseMetaData metaData;
 	
+	private final MultiStatus status = new MultiStatus(DatabaseReverserPlugin.PLUGIN_ID, 0,
+			"Database reverse diagnostics", null);
+
 	private DataBase dataBase;
 	
 	private Connection connection;
@@ -62,6 +69,19 @@ public abstract class AbstractDataBaseBuilder implements DataBaseBuilder {
 		return dataBase;
 	}
 	
+	@Override
+	public IStatus getStatus() {
+		return status;
+	}
+
+	protected void reportError(String message, Throwable exception) {
+		status.add(new Status(IStatus.ERROR, DatabaseReverserPlugin.PLUGIN_ID, message, exception));
+	}
+
+	protected void reportWarning(String message, Throwable exception) {
+		status.add(new Status(IStatus.WARNING, DatabaseReverserPlugin.PLUGIN_ID, message, exception));
+	}
+
 	@Override
 	public Connection getConnection() {
 		return connection;

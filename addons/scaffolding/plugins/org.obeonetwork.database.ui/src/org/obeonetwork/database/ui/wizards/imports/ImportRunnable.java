@@ -19,6 +19,7 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.MultiStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -28,6 +29,7 @@ import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.ui.actions.WorkspaceModifyOperation;
 import org.obeonetwork.dsl.database.DataBase;
 import org.obeonetwork.dsl.database.reverse.DatabaseReverser;
+import org.obeonetwork.dsl.database.reverse.DatabaseReverser.DatabaseReverseResult;
 import org.obeonetwork.dsl.database.reverse.source.DataSource;
 import org.obeonetwork.dsl.database.reverse.utils.ProgressListener;
 import org.obeonetwork.dsl.database.reverse.utils.Queries;
@@ -37,6 +39,7 @@ import org.obeonetwork.database.ui.Activator;
 
 public class ImportRunnable extends WorkspaceModifyOperation {
 	private boolean result = false;
+	private final MultiStatus status = new MultiStatus(Activator.PLUGIN_ID, 0, "Database import diagnostics", null);
 	private DataSource dataSourceInfos;
 	private String modelFilename;
 	private Queries queries;
@@ -73,7 +76,9 @@ public class ImportRunnable extends WorkspaceModifyOperation {
 			}
 		};
 		
-		DataBase database = DatabaseReverser.reverse(dataSourceInfos, queries, progressListener);
+		DatabaseReverseResult reverseResult = DatabaseReverser.reverse(dataSourceInfos, queries, progressListener);
+		status.merge(reverseResult.status());
+		DataBase database = reverseResult.database();
 		
 		if (database != null) {
 			// Store the model into a file
@@ -82,11 +87,11 @@ public class ImportRunnable extends WorkspaceModifyOperation {
 				saveIntoFile(database, modelFilename);
 				result = true;
 			} catch (IOException e) {
-				Activator.getDefault().getLog().log(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "Error while saving database into model file", e));
+				status.add(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "Error while saving database into model file", e));
 			}
 			monitor.worked(1);
 		} else {
-			Activator.getDefault().getLog().log(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "Error while importing database : No database found."));
+			status.add(new Status(IStatus.ERROR, Activator.PLUGIN_ID, "Error while importing database : No database found."));
 		}
 		monitor.done();
 	}
@@ -101,6 +106,11 @@ public class ImportRunnable extends WorkspaceModifyOperation {
 		resource.save(options);
 	}
 	
+	public IStatus getStatus() {
+		return status;
+	}
+
+	/** Whether a model file was saved, even when the reverse reported errors. */
 	public boolean getResult() {
 		return result;
 	}

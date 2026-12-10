@@ -62,7 +62,7 @@ public class H2Tests extends AbstractTests {
 		dataSource.setJdbcUrl(url);
 		dataSource.setVendor(DatabaseConstants.DB_H2);
 
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 
 		DataBase databaseRef = TestUtils.loadModel(H2_DATABASE_MODEL_REFERENCE_PATH, TypesLibraryUtil.H2_PATHMAP);
 

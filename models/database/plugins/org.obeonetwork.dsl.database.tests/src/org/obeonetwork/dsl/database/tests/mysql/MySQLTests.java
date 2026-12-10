@@ -143,7 +143,7 @@ public class MySQLTests extends AbstractTests {
 		dataSource.setJdbcPassword(MYSQL_PASSWORD_DEFAULT);
 		dataSource.setVendor(DatabaseConstants.DB_MYSQL);
 		
-		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null);
+		DataBase database = DatabaseReverser.reverse(dataSource, new MultiDataBaseQueries(), null).database();
 		
 		DataBase databaseRef = TestUtils.loadModel(MYSQL_DATABASE_MODEL_REFERENCE_PATH,
 				TypesLibraryUtil.MYSQL_PATHMAP);
