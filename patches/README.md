@@ -1,5 +1,7 @@
 # ELK 0.9.1 MrTree patch
 
+For the Layered compound sizing patch, see [LAYERED.md](LAYERED.md).
+
 This directory contains a source-built Eclipse feature patch for ISD 6.1.
 It aligns the final segment of ordinary adjacent-level tree edges with the
 DOWN, UP, LEFT or RIGHT layout direction, shortening the segment when space
