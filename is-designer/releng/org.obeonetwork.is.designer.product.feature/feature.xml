@@ -26,6 +26,10 @@
    </copyright>
 
    <includes
+         id="org.obeonetwork.is.designer.elk.mrtree.patch"
+         version="0.0.0"/>
+
+   <includes
          id="org.obeonetwork.is.designer.sirius.jpeg.feature"
          version="0.0.0"/>
 

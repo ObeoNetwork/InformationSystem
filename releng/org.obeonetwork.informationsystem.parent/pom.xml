@@ -28,6 +28,9 @@
 	</properties>
 
 	<modules>
+        <!-- ELK 0.9.1 MrTree routing fix. -->
+        <module>../../patches/plugins/org.eclipse.elk.alg.mrtree</module>
+        <module>../../patches/features/org.obeonetwork.is.designer.elk.mrtree.patch</module>
         <!-- Sirius JPEG fix, built from pinned upstream sources. -->
         <module>../sirius-jpeg/plugins/org.eclipse.sirius.diagram.ui</module>
         <module>../sirius-jpeg/features/org.obeonetwork.is.designer.sirius.jpeg.runtime.patch</module>

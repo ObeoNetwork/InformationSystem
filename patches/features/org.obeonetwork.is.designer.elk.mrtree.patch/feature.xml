@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (c) 2008, 2026 Obeo.
+    All rights reserved. This program and the accompanying materials
+    are made available under the terms of the Eclipse Public License v2.0
+    which accompanies this distribution, and is available at
+    https://www.eclipse.org/legal/epl-2.0/
+
+    Contributors:
+        Obeo - initial API and implementation
+ -->
+<feature
+      id="org.obeonetwork.is.designer.elk.mrtree.patch"
+      label="IS Designer ELK 0.9.1 MrTree routing patch"
+      version="6.1.0.qualifier"
+      provider-name="%providerName"
+      license-feature="org.obeonetwork.is.license"
+      license-feature-version="6.1.0.qualifier">
+
+  <description url="https://www.obeo.fr">
+    Align final MrTree edge segments with the layout direction.
+    ELK 0.9.1 backport: 697658ee7c1826590bc5bb0004f53a0647c5aca7.
+    Remove this patch when upgrading to an ELK version containing the fix
+    https://github.com/eclipse-elk/elk/issues/1278.
+  </description>
+
+   <copyright url="https://www.obeo.fr">
+      %copyright
+   </copyright>
+
+  <requires>
+    <import feature="org.eclipse.elk.algorithms.feature" version="0.9.1" patch="true"/>
+  </requires>
+  <plugin id="org.eclipse.elk.alg.mrtree" version="0.9.1.isd61mrtree1" unpack="false"/>
+</feature>
