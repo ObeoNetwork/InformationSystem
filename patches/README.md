@@ -65,9 +65,10 @@ mvn -B -ntp -f is-designer/releng/org.obeonetwork.is.designer.parent/pom.xml cle
 ```
 
 No prior publication to the integration update site is required for this
-product build. The patch modules refer directly to the existing
-`isrepository.target` file so that it also resolves when their Maven parent
-is outside the product reactor. The `.target` and `.tpd` files need no new
+product build. The plugin refers directly to the existing
+`isrepository.target` file. The feature uses `isdesigner.target` to also resolve
+the shared ISD license when its Maven parent is outside the product reactor.
+The `.target` and `.tpd` files need no new
 remote patch IU.
 
 Do not rebuild the installation being used as the development IDE. Use a
@@ -103,3 +104,8 @@ base. Remove the patch modules from both Maven reactors, the product feature
 and the repository category once the base contains the routing fix. If
 `Tree.melk` changes, regenerate the two option classes with the matching ELK
 metadata generator and retain the upstream license notices.
+
+## Sirius ELK connector patch
+
+See [SIRIUS-ELK.md](SIRIUS-ELK.md) for the second Eclipse feature patch, including
+Sirius Desktop issue #782's self-loop containment fix and the Maven integration.

@@ -28,6 +28,9 @@
 	</properties>
 
 	<modules>
+        <!-- Sirius ELK self-loop containment fix (sirius-desktop#782). -->
+        <module>../../patches/plugins/org.eclipse.sirius.diagram.elk</module>
+        <module>../../patches/features/org.obeonetwork.is.designer.sirius.elk.patch</module>
         <!-- ELK 0.9.1 MrTree routing fix. -->
         <module>../../patches/plugins/org.eclipse.elk.alg.mrtree</module>
         <module>../../patches/features/org.obeonetwork.is.designer.elk.mrtree.patch</module>
