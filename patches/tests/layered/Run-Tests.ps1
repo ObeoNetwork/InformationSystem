@@ -13,6 +13,13 @@ $BundlePath = (Resolve-Path -LiteralPath $BundlePath).Path
 $sourceRoot = "$PSScriptRoot/src"
 $classes = "$PSScriptRoot/target/test-classes"
 New-Item -ItemType Directory -Force -Path $classes | Out-Null
+$models = "$PSScriptRoot/models"
+if (Test-Path -LiteralPath $models) {
+    New-Item -ItemType Directory -Force -Path "$classes/models" | Out-Null
+    Get-ChildItem -LiteralPath $models -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination "$classes/models" -Force
+    }
+}
 $sources = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*Test.java' -File | Sort-Object FullName)
 if ($WidthOnly) { $sources = @($sources | Where-Object Name -eq 'CompoundNodeMinimumSizeTest.java') }
 $testNames = @($sources | ForEach-Object {

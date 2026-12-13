@@ -19,7 +19,7 @@
 	</parent>
 	<groupId>org.obeonetwork</groupId>
 	<artifactId>org.eclipse.elk.alg.layered</artifactId>
-	<version>0.9.1.isd61layered2</version>
+	<version>0.9.1.isd61layered3</version>
 	<packaging>eclipse-plugin</packaging>
 	<name>ELK Layered Layout Algorithm - ISD patch</name>
 

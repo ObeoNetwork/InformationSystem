@@ -7,16 +7,20 @@ coordinates. The fix transposes a local copy of the minimum for UP and DOWN.
 `LGraphAdapters` compensates for the final vertical mirror when stacking labels
 in UP (and LEFT with rotational congruency). `GraphTransformer` copies placement
 enum sets before mirroring so it preserves shared input options such as V_TOP.
+The #1159 backport also skips parent port reordering when the initial model
+order is already optimal and no best sweep has been recorded.
 
 ## Sources and scope
 
 - Base: ELK tag `v0.9.1`, revision `62d5909f96fad541bc101ad52dabaece6b7eab7e`.
 - Width fix: `e28be75ad64073def61f66d00d39cc49c5b8f462`.
 - Label order fix: `962389e237c2981f9e953990fc645d2fb181910c`.
+- Parent port ordering fix: `17d00bfc6f47aa8e1fb2572118071ecc0ba625ed`
+  ([ELK #1159](https://github.com/eclipse-elk/elk/issues/1159)),
+  matching the 0.9.1 backport `6a4be9071893a599c7d497ae16f7167287643fcb`.
 - Full upstream Layered sources, resources and settings are stored under
   `plugins/org.eclipse.elk.alg.layered/`. Only the requested fixes and packaging
-  metadata are changed. Other backports on the sibling ELK branch, including
-  the separate bestSweep fix, are not part of this patch.
+  metadata are changed. The previous width and label fixes are retained.
 - The Eclipse project uses the same Java/PDE builders as the MrTree patch;
   Xtext and Checkstyle builders are unnecessary for these vendored sources.
 - Generated `LayeredOptions` and `LayeredMetaDataProvider` are copied unchanged
@@ -31,15 +35,16 @@ retains Java 11 as its execution environment and bytecode target.
 
 `org.obeonetwork.is.designer.elk.layered.patch` patches exactly
 `org.eclipse.elk.algorithms.feature` **0.9.1** using `patch="true"` and replaces
-its Layered dependency with **0.9.1.isd61layered2**. The existing MrTree feature
+its Layered dependency with **0.9.1.isd61layered3**. The existing MrTree feature
 patch replaces a different bundle in the same base feature.
 
-The two ISD commits can be tested independently:
+The successive ISD changes can be tested independently:
 
 | Stage | Bundle version | Behavior |
 | --- | --- | --- |
 | First commit | 0.9.1.isd61layered1 | Compound width/minimum size fix only |
 | Second commit | 0.9.1.isd61layered2 | Width fix plus label order and placement option preservation |
+| Third commit | 0.9.1.isd61layered3 | Previous fixes plus the #1159 parent port ordering guard |
 
 The plugin and feature are built in both ISD reactors. The product feature
 includes the patch and the design repository publishes it in
@@ -58,17 +63,20 @@ serves as an IDE. Do not overwrite that active installation.
 
 ## Regression checks
 
-The 113 tests are retained under `tests/layered/src/`. The 48 dimension cases cover all
+The 123 tests are retained under `tests/layered/src/`. The 48 dimension cases cover all
 four directions, both direction congruencies, INCLUDE_CHILDREN and
 SEPARATE_CHILDREN, wide titles, root minimums and asymmetric compound minimums.
 The 64 label cases cover order, shared options, five successive layouts and
-edge direction. One additional test covers detached nodes. `-WidthOnly` selects
-the first 48 cases. Layout output fixes compound sizes, so successive tests
+edge direction. One additional test covers detached nodes. Eight external-port
+checks cover four directions, with model ordering and with NONE, over five
+layouts each. Two fixtures retain the full E-BookStore reproductions of #1159.
+`-WidthOnly` selects the first 48 cases. Layout output fixes compound sizes,
+so successive tests
 restore the input sizing options while retaining previous geometry and labels.
 Run against the source-built bundle or the bundle in an assembled product:
 
 ```powershell
-& ./patches/tests/layered/Run-Tests.ps1 -BundlePath ./patches/plugins/org.eclipse.elk.alg.layered/target/org.eclipse.elk.alg.layered-0.9.1.isd61layered2.jar
+& ./patches/tests/layered/Run-Tests.ps1 -BundlePath ./patches/plugins/org.eclipse.elk.alg.layered/target/org.eclipse.elk.alg.layered-0.9.1.isd61layered3.jar
 ```
 
 `-PluginsDirectory` selects another assembled product's plugins directory.
@@ -118,10 +126,53 @@ CreateAccount case keeps UP, measures 119 x 104 and reads
 email/password/name/validate/cancel after both fixes.
 
 In **Help > About > Installation Details > Plug-ins**, check that
-`org.eclipse.elk.alg.layered` is **0.9.1.isd61layered2**. The product uses the
+`org.eclipse.elk.alg.layered` is **0.9.1.isd61layered3** for the current bundle.
+The existing shortcut still launches the earlier `0.9.1.isd61layered2` snapshot;
+the #1159 verification uses a separate build, without replacing that installation.
+The product uses the
 business plugins from the configured integration target, as in the other
 product patch builds; this feature replaces only the Layered engine.
 
+## Parent port ordering (#1159)
+
+With INCLUDE_CHILDREN, an edge from an external node to a nested node creates
+external ports during Layered processing. NODES_AND_EDGES can accept an initial
+order with zero crossings without recording a best sweep. Accessing that absent
+sweep during parent port reordering caused a NullPointerException. The backport
+adds exactly the upstream `getBestSweep() != null` guard to
+`LayerSweepCrossingMinimizer`; it does not change model ordering options.
+
+The portable fixtures under `tests/layered/models/` are EMF/XMI copies of the
+two E-BookStore exports used for reproduction. Their README records provenance
+and checksums. Only the root `noLayout` is set to false, because Sirius adds true
+to freeze an export for visualization. The regression runner copies these models
+to its test classpath and needs no ELKT parser or sibling source checkout.
+
+Negative control: the previous `0.9.1.isd61layered2` bundle runs all 123 cases;
+the four minimal NODES_AND_EDGES cases and both E-BookStore exports reproduce
+the bestSweep NPE (six failures). The original 113 cases and four NONE controls
+pass. The new bundle passes all 123 cases.
+
+Validation of `0.9.1.isd61layered3` (13 December 2026):
+
+- Targeted Maven reactor: **BUILD SUCCESS**, three modules, 1 min 27 s.
+- Full product reactor in an isolated source snapshot: **BUILD SUCCESS**,
+  **14 modules**, 7 min 21 s; four archives generated with JDK 21, Maven 3.9.9,
+  Tycho 5.0.2 and `-Dtycho.localArtifacts=ignore`.
+- All four materialized products register exactly one Layered bundle at
+  `0.9.1.isd61layered3`. The MrTree and Sirius ELK patches remain installed,
+  and the 12 other ELK bundles are byte-identical to the reference installation.
+- **123 Layered + 20 MrTree + 10 Sirius ELK tests pass** against the generated
+  Windows product. No interactive Sirius session was run.
+- `LayerSweepCrossingMinimizer` matches the upstream 0.9.1 backport exactly.
+  The three earlier corrected classes still match their fixes, 260 retained
+  upstream files match v0.9.1, and both generated metadata classes are unchanged.
+  The runtime bytecode remains Java 11 (major 55).
+
+Builds, test logs and provenance reports are under
+`.local/layersweep-patch-build/` in the parent ISD project directory. The earlier
+isolated product and the IDE installation were not replaced. This validation
+does not include the full model/design reactor.
 ## Maintenance
 
 Keep the bundle qualifier identical in its manifest, POM and feature reference.
