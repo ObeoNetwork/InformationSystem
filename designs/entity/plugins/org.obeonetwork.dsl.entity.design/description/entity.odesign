@@ -34,6 +34,11 @@
           <targets>PARENT</targets>
           <value name="DOWN"/>
         </layoutOptions>
+        <layoutOptions xsi:type="description_2:EnumLayoutOption" id="org.eclipse.elk.hierarchyHandling">
+          <targets>NODE</targets>
+          <targets>PARENT</targets>
+          <value name="INCLUDE_CHILDREN"/>
+        </layoutOptions>
         <layoutOptions xsi:type="description_2:EnumLayoutOption" id="org.eclipse.elk.edgeRouting">
           <targets>PARENT</targets>
           <value name="ORTHOGONAL"/>
