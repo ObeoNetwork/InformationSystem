@@ -1603,7 +1603,7 @@
                   <subModelOperations xsi:type="tool_1:SetValue" featureName="multiplicity" valueExpression="ZERO_STAR"/>
                   <subModelOperations xsi:type="tool_1:SetValue" featureName="navigable" valueExpression="true"/>
                 </subModelOperations>
-                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeAllReferencedStructuredTypesFromDiagram()"/>
+                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeRelatedTypesFromManualExternalTypes()"/>
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
@@ -1621,7 +1621,7 @@
                   <subModelOperations xsi:type="tool_1:SetValue" featureName="navigable" valueExpression="true"/>
                   <subModelOperations xsi:type="tool_1:SetValue" featureName="isComposite" valueExpression="true"/>
                 </subModelOperations>
-                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeAllReferencedStructuredTypesFromDiagram()"/>
+                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeRelatedTypesFromManualExternalTypes()"/>
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
@@ -1632,7 +1632,7 @@
             <targetViewVariable name="targetView"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="service:source.createInheritance(target)">
-                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeAllReferencedStructuredTypesFromDiagram()"/>
+                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeRelatedTypesFromManualExternalTypes()"/>
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
@@ -1662,7 +1662,7 @@
                     </subModelOperations>
                   </subModelOperations>
                 </subModelOperations>
-                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeAllReferencedStructuredTypesFromDiagram()"/>
+                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeRelatedTypesFromManualExternalTypes()"/>
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
@@ -1690,7 +1690,7 @@
                     </subModelOperations>
                   </subModelOperations>
                 </subModelOperations>
-                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeAllReferencedStructuredTypesFromDiagram()"/>
+                <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:sourceView.eContainerOrSelf(diagram::DSemanticDiagram).removeRelatedTypesFromManualExternalTypes()"/>
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
@@ -1937,7 +1937,7 @@
         </customization>
       </defaultLayer>
       <additionalLayers name="External Domain Classes" activeByDefault="true">
-        <containerMappings name="ED_ExternalStructuredType_Referenced" detailDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='New%20external%20Entities%20diagram']" navigationDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='Go%20to%20external%20Entities%20diagram']" deletionDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='DEL_ED_ExternalStructuredType_Referenced']" semanticCandidatesExpression="aql:self.getAllReferencedStructuredTypes(diagram) + diagram.getNonReferencedStructuredTypesFromDiagram()" doubleClickDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='DBL_Go%20to%20external%20class%20diagram']" domainClass="graal.DomainClass" childrenPresentation="List">
+        <containerMappings name="ED_ExternalStructuredType_Referenced" detailDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='New%20external%20Entities%20diagram']" navigationDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='Go%20to%20external%20Entities%20diagram']" deletionDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='DEL_ED_ExternalStructuredType_Referenced']" semanticCandidatesExpression="aql:self.getRelatedExternalStructuredTypes(diagram) + diagram.getNonReferencedStructuredTypesFromDiagram()" doubleClickDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='DBL_Go%20to%20external%20class%20diagram']" domainClass="graal.DomainClass" childrenPresentation="List">
           <subNodeMappings name="ED_ExternalAttribute" detailDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='New%20external%20Entities%20diagram']" navigationDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='Go%20to%20external%20Entities%20diagram']" deletionDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@toolSections.5/@ownedTools[name='DEL_Generic']" semanticCandidatesExpression="feature:ownedAttributes" doubleClickDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@additionalLayers[name='External%20Domain%20Classes']/@toolSections.1/@ownedTools[name='DBL_Go%20to%20external%20class%20diagram']" synchronizationLock="true" domainClass="environment.Attribute">
             <style xsi:type="style:SquareDescription" labelExpression="service:self.getEnvironmentLabel()" labelColor="//@userColorsPalettes[name='Palette']/@entries[name='ExternalType_color']" labelAlignment="LEFT">
               <borderColor xsi:type="description:SystemColor" href="environment:/viewpoint#//@systemColors/@entries[name='black']"/>
@@ -2005,7 +2005,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:diagram.removeNonReferencedStructuredTypeFromDiagram(self)"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and newContainer.getAllReferencedStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and newContainer.getRelatedExternalStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>

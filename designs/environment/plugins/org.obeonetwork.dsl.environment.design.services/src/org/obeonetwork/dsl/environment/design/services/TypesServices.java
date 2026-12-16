@@ -373,15 +373,15 @@ public class TypesServices {
 	}
 	
 	public Collection<StructuredType> getAllSelectableExternalStructuredTypes(Namespace namespace, DSemanticDiagram diagram, String typeName) {
-		Collection<StructuredType> notReferencedTypes = getAllNotReferencedStructuredTypes(namespace, diagram);
+		Collection<StructuredType> selectableExternalTypes = getUnrelatedExternalStructuredTypes(namespace, diagram);
 		
 		// Remove already displayed types
 		Set<StructuredType> types = DesignServices.getDisplayedStructuredTypes(diagram);
-		notReferencedTypes.removeAll(types);
+		selectableExternalTypes.removeAll(types);
 		
 		Collection<StructuredType> selectableTypes = new ArrayList<StructuredType>();
 		// Keep only types of the specified typeName
-		for (StructuredType structuredType : notReferencedTypes) {
+		for (StructuredType structuredType : selectableExternalTypes) {
 			if (typeName == null || typeName.isEmpty() || typeName.equals(structuredType.eClass().getName())) {
 				selectableTypes.add(structuredType);
 			}
@@ -390,37 +390,56 @@ public class TypesServices {
 		return selectableTypes;
 	}
 	
-	public Collection<StructuredType> getAllNotReferencedStructuredTypes(Namespace namespace, DSemanticDiagram diagram) {
-		Collection<StructuredType> notReferencedTypes = getAllStructuredTypes(namespace, null);
+	/**
+	 * Returns the available external types that have no direct relationship with
+	 * the displayed types belonging to the given namespace. References and
+	 * inheritance are considered in both directions. An unrelated type may already
+	 * be displayed through manual addition.
+	 *
+	 * @param namespace the namespace whose own types are excluded
+	 * @param diagram the diagram providing the displayed local types
+	 * @return the external types unrelated to the displayed local types
+	 */
+	public Collection<StructuredType> getUnrelatedExternalStructuredTypes(Namespace namespace, DSemanticDiagram diagram) {
+		Collection<StructuredType> unrelatedExternalTypes = getAllStructuredTypes(namespace, null);
 		
-		// We have to remove from this list
-		// the types contained in the current namespace
-		notReferencedTypes.removeAll(namespace.getTypes());
-		// the referenced types
-		notReferencedTypes.removeAll(getAllReferencedStructuredTypes(namespace, diagram));
+		// External types belong to a different namespace.
+		unrelatedExternalTypes.removeAll(namespace.getTypes());
+		// Types linked to displayed local types are handled by the external mapping.
+		unrelatedExternalTypes.removeAll(getRelatedExternalStructuredTypes(namespace, diagram));
 		
-		return notReferencedTypes;
+		return unrelatedExternalTypes;
 	}
 	
-	public static Collection<StructuredType> getAllReferencedStructuredTypes(Namespace namespace, DSemanticDiagram diagram) {
-		Set<StructuredType> types = DesignServices.getDisplayedStructuredTypes(diagram);
-		types.retainAll(namespace.getTypes());
+	/**
+	 * Returns the external types directly related to the displayed types belonging
+	 * to the given namespace, through incoming or outgoing references, supertypes
+	 * or subtypes. Only displayed local types are used as starting points and the
+	 * relationships are not followed transitively.
+	 *
+	 * @param namespace the namespace defining which displayed types are local
+	 * @param diagram the diagram providing the displayed types
+	 * @return the related types outside the given namespace
+	 */
+	public static Collection<StructuredType> getRelatedExternalStructuredTypes(Namespace namespace, DSemanticDiagram diagram) {
+		Set<StructuredType> displayedLocalTypes = DesignServices.getDisplayedStructuredTypes(diagram);
+		displayedLocalTypes.retainAll(namespace.getTypes());
 		
-		Collection<StructuredType> referencedTypes = new HashSet<StructuredType>();
+		Collection<StructuredType> relatedExternalTypes = new HashSet<StructuredType>();
 		
-		for (StructuredType existingType : types) {
+		for (StructuredType existingType : displayedLocalTypes) {
 			if(existingType.getSupertype() != null) {
-				referencedTypes.add(existingType.getSupertype());
+				relatedExternalTypes.add(existingType.getSupertype());
 			}
 			for (Reference reference : existingType.getOwnedReferences()) {
-				referencedTypes.add(reference.getReferencedType());
+				relatedExternalTypes.add(reference.getReferencedType());
 			}
-			referencedTypes.addAll(getAllReferencingStructuredTypes(existingType));
+			relatedExternalTypes.addAll(getAllReferencingStructuredTypes(existingType));
 		}
 		
-		referencedTypes.removeAll(namespace.getTypes());
+		relatedExternalTypes.removeAll(namespace.getTypes());
 		
-		return referencedTypes;
+		return relatedExternalTypes;
 	}
 	
 	private static Collection<StructuredType> getAllReferencingStructuredTypes(StructuredType referencedType) {
@@ -729,13 +748,22 @@ public class TypesServices {
 		return Collections.emptyList();
 	}
 	
-	public static DSemanticDiagram removeAllReferencedStructuredTypesFromDiagram(DSemanticDiagram diagram) {
+	/**
+	 * Removes external types related to displayed local types from the diagram's
+	 * annotation of manually added external types. Their eligibility is then
+	 * provided by the relationship calculation. No graphical view or semantic
+	 * object is deleted.
+	 *
+	 * @param diagram a diagram whose semantic target is a {@link Namespace}
+	 * @return the same diagram
+	 */
+	public static DSemanticDiagram removeRelatedTypesFromManualExternalTypes(DSemanticDiagram diagram) {
 
 		Namespace namespace = (Namespace) diagram.getTarget();
-		Collection<StructuredType> referencedStructuredTypes = getAllReferencedStructuredTypes(namespace, diagram);
+		Collection<StructuredType> relatedExternalTypes = getRelatedExternalStructuredTypes(namespace, diagram);
 		DAnnotation annotation = diagram.getDAnnotation(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
 		if(annotation != null) {
-			annotation.getReferences().removeAll(referencedStructuredTypes);
+			annotation.getReferences().removeAll(relatedExternalTypes);
 		}
 		
 		return diagram;
