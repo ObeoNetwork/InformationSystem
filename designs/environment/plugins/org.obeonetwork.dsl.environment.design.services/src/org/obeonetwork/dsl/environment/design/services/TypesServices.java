@@ -43,7 +43,6 @@ import org.eclipse.sirius.diagram.DEdge;
 import org.eclipse.sirius.diagram.DSemanticDiagram;
 import org.eclipse.sirius.diagram.EdgeTarget;
 import org.eclipse.sirius.tools.api.SiriusPlugin;
-import org.eclipse.sirius.viewpoint.DAnalysis;
 import org.eclipse.sirius.viewpoint.DSemanticDecorator;
 import org.eclipse.sirius.viewpoint.description.DAnnotation;
 import org.eclipse.sirius.viewpoint.description.DescriptionFactory;
@@ -72,7 +71,7 @@ public class TypesServices {
 	
 	
 	/**
-	 * {@link DAnnotation} key used to store the non referenced external structured types in the {@link DAnalysis}
+	 * Key of the diagram annotation storing manually added external structured types.
 	 */
 	private static final String NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY = "NonReferencedExternalStructuredTypes";
 	
@@ -432,7 +431,10 @@ public class TypesServices {
 				relatedExternalTypes.add(existingType.getSupertype());
 			}
 			for (Reference reference : existingType.getOwnedReferences()) {
-				relatedExternalTypes.add(reference.getReferencedType());
+				StructuredType referencedType = reference.getReferencedType();
+				if (referencedType != null) {
+					relatedExternalTypes.add(referencedType);
+				}
 			}
 			relatedExternalTypes.addAll(getAllReferencingStructuredTypes(existingType));
 		}
@@ -465,7 +467,10 @@ public class TypesServices {
 				if (setting.getEObject() instanceof StructuredType && setting.getEStructuralFeature() == EnvironmentPackage.Literals.STRUCTURED_TYPE__SUPERTYPE) {
 					referencingTypes.add((StructuredType)setting.getEObject());
 				}else if (setting.getEObject() instanceof Reference && setting.getEStructuralFeature() == EnvironmentPackage.Literals.REFERENCE__REFERENCED_TYPE) {
-					referencingTypes.add(((Reference)setting.getEObject()).getContainingType());
+					StructuredType containingType = ((Reference)setting.getEObject()).getContainingType();
+					if (containingType != null) {
+						referencingTypes.add(containingType);
+					}
 				}
 			}
 		}
