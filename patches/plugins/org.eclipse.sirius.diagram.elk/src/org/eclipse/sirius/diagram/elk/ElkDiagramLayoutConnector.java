@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2025 Kiel University and others.
+ * Copyright (c) 2009, 2026 Kiel University and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -1945,7 +1945,7 @@ public class ElkDiagramLayoutConnector implements IDiagramLayoutConnector {
         if (graphElement1 instanceof ElkPort) {
             node1 = ((ElkPort) graphElement1).getParent();
         } else if (graphElement1 instanceof ElkNode) {
-            node1 = (ElkNode) graphElement1;
+            node1 = ((ElkNode) graphElement1).getParent();
         } else if (graphElement1 instanceof ElkEdge) {
             node1 = ElkGraphUtil.findBestEdgeContainment((ElkEdge) graphElement1);
         }
@@ -1953,7 +1953,7 @@ public class ElkDiagramLayoutConnector implements IDiagramLayoutConnector {
         if (graphElement2 instanceof ElkPort) {
             node2 = ((ElkPort) graphElement2).getParent();
         } else if (graphElement2 instanceof ElkNode) {
-            node2 = (ElkNode) graphElement2;
+            node2 = ((ElkNode) graphElement2).getParent();
         } else if (graphElement2 instanceof ElkEdge) {
             node2 = ElkGraphUtil.findBestEdgeContainment((ElkEdge) graphElement2);
         }
