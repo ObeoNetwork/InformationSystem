@@ -11,7 +11,7 @@
  -->
 <feature
       id="org.obeonetwork.is.designer.elk.layered.patch"
-      label="IS Designer ELK 0.9.1 Layered container sizing patch"
+      label="IS Designer ELK 0.9.1 Layered sizing and label order patch"
       version="6.1.0.qualifier"
       provider-name="%providerName"
       license-feature="org.obeonetwork.is.license"
@@ -20,6 +20,7 @@
   <description url="https://www.obeo.fr">
     Preserve compound node minimum dimensions in vertical layouts.
     ELK 0.9.1 fix: e28be75ad64073def61f66d00d39cc49c5b8f462.
+    Preserve node label reading order: 962389e237c2981f9e953990fc645d2fb181910c.
     Remove this patch when upgrading to an ELK version containing the fix.
   </description>
 
@@ -30,5 +31,5 @@
   <requires>
     <import feature="org.eclipse.elk.algorithms.feature" version="0.9.1" patch="true"/>
   </requires>
-  <plugin id="org.eclipse.elk.alg.layered" version="0.9.1.isd61layered1" unpack="false"/>
+  <plugin id="org.eclipse.elk.alg.layered" version="0.9.1.isd61layered2" unpack="false"/>
 </feature>
