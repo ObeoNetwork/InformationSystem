@@ -96,14 +96,14 @@
                 <firstModelOperations xsi:type="tool_1:SetValue" featureName="name" valueExpression="var:arg0"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Component" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(soa::Component)) or (partialView and element.eContainer()=newContainer)" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Component" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(soa::Component)) or (partialView and element.eContainer()=newContainer)" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
               <newViewContainer name="newContainerView"/>
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:Switch">
-                  <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                  <cases conditionExpression="aql:not newContainerView.isPartialView()">
                     <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:element">
                       <subModelOperations xsi:type="tool_1:MoveElement" newContainerExpression="var:newSemanticContainer" featureName="ownedComponents"/>
                     </subModelOperations>
@@ -116,7 +116,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Service" precondition="aql:newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and self.oclIsKindOf(soa::Service)" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='SOA%20Diagram']/@defaultLayer/@containerMappings[name='SOAD_Component']/@borderedNodeMappings[name='SOAD_Service_Provided'] //@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='SOA%20Diagram']/@defaultLayer/@containerMappings[name='SOAD_Component']/@borderedNodeMappings[name='SOAD_Service_Required']" dragSource="BOTH">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Service" precondition="aql:not newViewContainer.isPartialView() and self.oclIsKindOf(soa::Service)" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='SOA%20Diagram']/@defaultLayer/@containerMappings[name='SOAD_Component']/@borderedNodeMappings[name='SOAD_Service_Provided'] //@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='SOA%20Diagram']/@defaultLayer/@containerMappings[name='SOAD_Component']/@borderedNodeMappings[name='SOAD_Service_Required']" dragSource="BOTH">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -162,7 +162,7 @@
               </initialOperation>
               <edgeView name="edgeView"/>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOADiagram_directContent" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOADiagram_directContent" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -199,7 +199,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOAD_Referenced_External_Component" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOAD_Referenced_External_Component" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -209,7 +209,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOAD_NonReferenced_External_Component" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_SOAD_NonReferenced_External_Component" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -219,7 +219,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_SOAD_Referenced_External_Component" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.oclIsKindOf(soa::Component) and newContainer.eContainerOrSelf(soa::System).allReferencedExternalComponents()->includes(element)" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_SOAD_Referenced_External_Component" precondition="aql:newViewContainer.isPartialView() and element.oclIsKindOf(soa::Component) and newContainer.eContainerOrSelf(soa::System).allReferencedExternalComponents()->includes(element)" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -310,7 +310,7 @@
             </initialOperation>
           </ownedTools>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="CCD_DAD_Service" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(soa::Service)) or (partialView and element.eContainer()=newContainer)" dragSource="BOTH">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="CCD_DAD_Service" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(soa::Service)) or (partialView and element.eContainer()=newContainer)" dragSource="BOTH">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -318,7 +318,7 @@
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:element">
                   <subModelOperations xsi:type="tool_1:Switch">
-                    <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                    <cases conditionExpression="aql:not newContainerView.isPartialView()">
                       <subModelOperations xsi:type="tool_1:MoveElement" newContainerExpression="var:newSemanticContainer" featureName="ownedServices"/>
                     </cases>
                     <default>
@@ -331,7 +331,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool_1:OperationAction" name="CCD_ACT_AddContainedServices" label="Add contained services" precondition="aql:not diagram.synchronized and self.oclIsKindOf(soa::Component)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+            <ownedTools xsi:type="tool_1:OperationAction" name="CCD_ACT_AddContainedServices" label="Add contained services" precondition="aql:views->first().isPartialView() and self.oclIsKindOf(soa::Component)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
               <view name="views"/>
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -341,7 +341,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="CCD_DEL_Unsynchronizables" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="CCD_DEL_Unsynchronizables" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -413,14 +413,14 @@
             </ownedTools>
           </subSections>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Operation" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(soa::Operation)) or (partialView and element.ancestors()->includes(newContainer))" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='Component%20Contract%20Diagram']/@defaultLayer/@containerMappings[name='Cc_ServiceInterface_CM']/@subContainerMappings[name='Cc_Operation_CM']" dragSource="BOTH">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Operation" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(soa::Operation)) or (partialView and element.ancestors()->includes(newContainer))" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='Component%20Contract%20Diagram']/@defaultLayer/@containerMappings[name='Cc_ServiceInterface_CM']/@subContainerMappings[name='Cc_Operation_CM']" dragSource="BOTH">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
               <newViewContainer name="newContainerView"/>
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:Switch">
-                  <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                  <cases conditionExpression="aql:not newContainerView.isPartialView()">
                     <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:newSemanticContainer">
                       <subModelOperations xsi:type="tool_1:If" conditionExpression="aql:self.oclAsType(soa::Service).ownedInterface=null">
                         <subModelOperations xsi:type="tool_1:CreateInstance" typeName="soa.Interface" referenceName="ownedInterface">
@@ -440,7 +440,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool_1:OperationAction" name="CCD_ACT_AddContainedOperations" label="Add contained operations" precondition="aql:not diagram.synchronized and self.oclIsKindOf(soa::Service)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+            <ownedTools xsi:type="tool_1:OperationAction" name="CCD_ACT_AddContainedOperations" label="Add contained operations" precondition="aql:views->first().isPartialView() and self.oclIsKindOf(soa::Service)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
               <view name="views"/>
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -450,7 +450,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="CCD_DEL_Synchronized" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="CCD_DEL_Synchronized" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -572,7 +572,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Namespace" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Namespaces%20Hierarchy']/@defaultLayer/@containerMappings[name='ND_Namespace']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Namespace" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Namespaces%20Hierarchy']/@defaultLayer/@containerMappings[name='ND_Namespace']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -598,7 +598,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:self"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::NamespacesContainer) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::NamespacesContainer) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -608,7 +608,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ND_Namespace" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ND_Namespace" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -760,7 +760,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Namespace" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='ED_Namespace']" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Namespace" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='ED_Namespace']" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -980,7 +980,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:self"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_DD_DTO" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::DTO)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='DD_DTO']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_DD_DTO" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::DTO)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='DD_DTO']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -991,7 +991,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Enumeration" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Enumeration)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='ED_Enumeration']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Enumeration" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Enumeration)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='SOA%20Views']/@ownedRepresentations[name='DTO%20Diagram']/@defaultLayer/@containerMappings[name='ED_Enumeration']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1024,7 +1024,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_Generic" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_Generic" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1034,7 +1034,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_Inheritance" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_Inheritance" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1044,7 +1044,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_BidiReference" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_BidiReference" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element">
               <subVariables xsi:type="tool_1:SelectModelElementVariable" name="selectedElements" candidatesExpression="aql:self->asSequence()->including(self.oppositeOf)" multiple="true" message="Select references to be deleted"/>
             </element>
@@ -1134,7 +1134,7 @@
             </initialOperation>
             <edgeView name="edgeView"/>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::Namespace) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::Namespace) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -1144,7 +1144,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced DTOs" precondition="aql:self.oclIsKindOf(environment::DTO) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced DTOs" precondition="aql:self.oclIsKindOf(environment::DTO) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="aql:views" iteratorName="view">
@@ -1237,7 +1237,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_ExternalStructuredType_Referenced" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and diagram.getNonReferencedStructuredTypesFromDiagram()->includes(self)">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_ExternalStructuredType_Referenced" precondition="aql:not containerView.isPartialView() and containerView.eContainerOrSelf(diagram::DSemanticDiagram).getNonReferencedStructuredTypesFromDiagram()->includes(self)">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1245,7 +1245,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:diagram.removeNonReferencedStructuredTypeFromDiagram(self)"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in not diagram.synchronized and newContainer.getAllReferencedStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and newContainer.getAllReferencedStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>

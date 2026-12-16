@@ -31,7 +31,7 @@
             <containerViewVariable name="containerView"/>
             <representationNameVariable name="diagramName"/>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_AbstractTask" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (element.oclIsKindOf(graal::Task) or element.oclIsKindOf(graal::TasksGroup)) and (not partialView or (partialView and element.eContainer()=newContainer))" forceRefresh="true" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_AbstractTask" precondition="aql:let partialView = newViewContainer.isPartialView() in (element.oclIsKindOf(graal::Task) or element.oclIsKindOf(graal::TasksGroup)) and (not partialView or (partialView and element.eContainer()=newContainer))" forceRefresh="true" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -39,7 +39,7 @@
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:element">
                 <subModelOperations xsi:type="tool_1:Switch">
-                  <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                  <cases conditionExpression="aql:not newContainerView.isPartialView()">
                     <subModelOperations xsi:type="tool_1:MoveElement" newContainerExpression="var:newSemanticContainer" featureName="tasks"/>
                   </cases>
                   <default>
@@ -62,7 +62,7 @@
         </toolSections>
       </defaultLayer>
     </ownedRepresentations>
-    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Reused%20Description']/@defaultLayer/@toolSections.0/@ownedTools[name='DAD_AbstractTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_System'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@additionalLayers[name='Actors']/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_Actor']" name="Tasks Graph" titleExpression="Tasks Graph" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Tasks Graph')->select(rd | rd.representation.synchronized)->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
+    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Reused%20Description']/@defaultLayer/@toolSections.0/@ownedTools[name='DAD_AbstractTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_System'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@additionalLayers[name='Actors']/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_Actor']" name="Tasks Graph" titleExpression="Tasks Graph" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Tasks Graph')->select(rd | not rd.representation.isPartialView())->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
       <metamodel href="platform:/plugin/org.obeonetwork.graal/model/graal.ecore#/"/>
       <layout xsi:type="description_1:CompositeLayout" padding="20"/>
       <defaultLayer name="Default">
@@ -166,7 +166,7 @@
             </menuItemDescription>
           </ownedTools>
           <subSections name="Usability tools" reusedTools="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Reused%20Description']/@defaultLayer/@toolSections.0/@ownedTools[name='DAD_AbstractTask']">
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Task" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Task" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -174,7 +174,7 @@
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="service:element.deleteTask()"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_TasksGroup" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_TasksGroup" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -182,7 +182,7 @@
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="service:element.deleteTasksGroup()"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_System" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_System" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -190,7 +190,7 @@
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="service:element.deleteSystem"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_TaskUse" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_TaskUse" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -247,7 +247,7 @@
                 <firstModelOperations xsi:type="tool:Navigation" createIfNotExistent="true" diagramDescription="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_System" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in element.oclIsKindOf(graal::System) and (not partialView or (partialView and element.eContainer()=newContainer))" forceRefresh="true" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_System" precondition="aql:let partialView = newViewContainer.isPartialView() in element.oclIsKindOf(graal::System) and (not partialView or (partialView and element.eContainer()=newContainer))" forceRefresh="true" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -255,7 +255,7 @@
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:element">
                   <subModelOperations xsi:type="tool_1:Switch">
-                    <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                    <cases conditionExpression="aql:not newContainerView.isPartialView()">
                       <subModelOperations xsi:type="tool_1:MoveElement" newContainerExpression="var:newSemanticContainer" featureName="subSystems"/>
                     </cases>
                     <default>
@@ -311,7 +311,7 @@
             </initialOperation>
           </ownedTools>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Edge_AbstractTaskToActor" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Edge_AbstractTaskToActor" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -323,7 +323,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Actor" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="TG_Delete_Actor" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -356,7 +356,7 @@
               </initialOperation>
               <edgeView name="edgeView"/>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Actor" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and newContainer.getVisibleActors()->includes(element)" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Actor" precondition="aql:newViewContainer.isPartialView() and newContainer.getVisibleActors()->includes(element)" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -372,7 +372,7 @@
       </additionalLayers>
       <backgroundColor xsi:type="description:ComputedColor" href="../../org.obeonetwork.dsl.environment.design/description/environment.odesign#//@userColorsPalettes[name='Palette']/@entries[name='UnsynchronizableDiagramBackground']"/>
     </ownedRepresentations>
-    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_ExistingTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_Node'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_Loop'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_createView_fromModel']" name="Actions Plan" titleExpression="aql:self.name + ' Actions Plan'" domainClass="graal.Task" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Actions Plan')->select(rd | rd.representation.synchronized)->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')" rootExpression="">
+    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_ExistingTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_Node'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_Loop'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@toolSections.4/@ownedTools[name='DAD_createView_fromModel']" name="Actions Plan" titleExpression="aql:self.name + ' Actions Plan'" domainClass="graal.Task" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Actions Plan')->select(rd | not rd.representation.isPartialView())->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')" rootExpression="">
       <metamodel href="platform:/plugin/org.obeonetwork.graal/model/graal.ecore#/"/>
       <layout xsi:type="description_1:CompositeLayout" padding="15" direction="LeftToRight"/>
       <diagramInitialisation>
@@ -705,7 +705,7 @@
           </ownedTools>
         </toolSections>
         <toolSections name="Usability tools">
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="TaskReference" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="TaskReference" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -721,7 +721,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="Node" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="Node" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -732,7 +732,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="Loop" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="Loop" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -792,7 +792,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ExistingTask" precondition="aql:self.oclIsKindOf(graal::Task) and newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ExistingTask" precondition="aql:self.oclIsKindOf(graal::Task) and not newViewContainer.isPartialView()" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -837,7 +837,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_createView_fromModel" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AbortNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AppliAction'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AppliEvent'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_FinalNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_InitialNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@containerMappings[name='AP_Loop'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_Operator'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_TaskReference'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_UserAction'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_UserView']" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_createView_fromModel" precondition="aql:newViewContainer.isPartialView() and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AbortNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AppliAction'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_AppliEvent'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_FinalNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_InitialNode'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@containerMappings[name='AP_Loop'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_Operator'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_TaskReference'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_UserAction'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actions%20Plan']/@defaultLayer/@nodeMappings[name='AP_UserView']" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -886,7 +886,7 @@
       </defaultLayer>
       <backgroundColor xsi:type="description:ComputedColor" href="../../org.obeonetwork.dsl.environment.design/description/environment.odesign#//@userColorsPalettes[name='Palette']/@entries[name='UnsynchronizableDiagramBackground']"/>
     </ownedRepresentations>
-    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actors%20Graph']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_createView_fromModel']" name="Actors Graph" titleExpression="Actors Graph" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Actors Graph')->select(rd | rd.representation.synchronized)->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
+    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actors%20Graph']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_createView_fromModel']" name="Actors Graph" titleExpression="Actors Graph" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Actors Graph')->select(rd | not rd.representation.isPartialView())->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
       <metamodel href="platform:/plugin/org.obeonetwork.graal/model/graal.ecore#/"/>
       <layout xsi:type="description_1:CompositeLayout" direction="bottomToTop"/>
       <defaultLayer name="Default">
@@ -923,7 +923,7 @@
             </initialOperation>
           </ownedTools>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="Inherits" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="Inherits" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -931,7 +931,7 @@
                 <firstModelOperations xsi:type="tool_1:Unset" featureName="superActor" elementExpression="aql:element.oclAsType(graal::Actor).superActor"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_createView_fromModel" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actors%20Graph']/@defaultLayer/@nodeMappings[name='AG_Actor']" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_createView_fromModel" precondition="aql:newViewContainer.isPartialView() and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Actors%20Graph']/@defaultLayer/@nodeMappings[name='AG_Actor']" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -942,7 +942,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_AG_Actor" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_AG_Actor" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -957,7 +957,7 @@
       </defaultLayer>
       <backgroundColor xsi:type="description:ComputedColor" href="../../org.obeonetwork.dsl.environment.design/description/environment.odesign#//@userColorsPalettes[name='Palette']/@entries[name='UnsynchronizableDiagramBackground']"/>
     </ownedRepresentations>
-    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Reused%20Description']/@defaultLayer/@toolSections.0/@ownedTools[name='DAD_AbstractTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@additionalLayers[name='Actors']/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_Actor']" name="TasksGroup Graph" titleExpression="aql:self.name + ' Tasks Graph'" domainClass="graal::TasksGroup" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'TasksGroup Graph')->select(rd | rd.representation.synchronized)->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
+    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Reused%20Description']/@defaultLayer/@toolSections.0/@ownedTools[name='DAD_AbstractTask'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@additionalLayers[name='Actors']/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='DAD_Actor']" name="TasksGroup Graph" titleExpression="aql:self.name + ' Tasks Graph'" domainClass="graal::TasksGroup" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'TasksGroup Graph')->select(rd | not rd.representation.isPartialView())->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
       <metamodel href="platform:/plugin/org.obeonetwork.graal/model/graal.ecore#/"/>
       <layout xsi:type="description_1:CompositeLayout"/>
       <defaultLayer name="Default" reusedMappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@defaultLayer/@nodeMappings[name='TG_Task'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@defaultLayer/@nodeMappings[name='TG_TasksGroup'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Tasks%20Graph']/@defaultLayer/@edgeMappings[name='TG_Use']">
@@ -972,7 +972,7 @@
       </additionalLayers>
       <backgroundColor xsi:type="description:ComputedColor" href="../../org.obeonetwork.dsl.environment.design/description/environment.odesign#//@userColorsPalettes[name='Palette']/@entries[name='UnsynchronizableDiagramBackground']"/>
     </ownedRepresentations>
-    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@additionalLayers[name='Actors']/@toolSections.0/@ownedTools[name='UCM_DND_Actor'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='UCM_DND_UseCase']" name="Use Cases Main View" titleExpression="Use Cases Main View" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Use Cases Main View')->select(rd | rd.representation.synchronized)->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
+    <ownedRepresentations xsi:type="description_1:DiagramDescription" dropDescriptions="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@additionalLayers[name='Actors']/@toolSections.0/@ownedTools[name='UCM_DND_Actor'] //@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@defaultLayer/@toolSections.0/@subSections[name='Usability%20tools']/@ownedTools[name='UCM_DND_UseCase']" name="Use Cases Main View" titleExpression="Use Cases Main View" domainClass="graal::System" preconditionExpression="aql:self.eInverse(viewpoint::DRepresentationDescriptor)->select(rd | rd.eContainer()&lt;>null)->select(rd | rd.description.name = 'Use Cases Main View')->select(rd | not rd.representation.isPartialView())->isEmpty() or self.safeTestStringVariable('isPartialViewActionCreationInProgress', 'true')">
       <metamodel href="platform:/plugin/org.obeonetwork.graal/model/graal.ecore#/"/>
       <layout xsi:type="description_1:CompositeLayout" direction="bottomToTop"/>
       <defaultLayer name="Default">
@@ -1047,7 +1047,7 @@
             <representationNameVariable name="tableName"/>
           </ownedTools>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Extend" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Extend" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -1057,7 +1057,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Include" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Include" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -1070,7 +1070,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Element" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCM_Delete_Element" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -1080,7 +1080,7 @@
                 </firstModelOperations>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="UCM_DND_UseCase" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.oclIsKindOf(graal::UseCase) and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@defaultLayer/@nodeMappings[name='UCM_UseCase']" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="UCM_DND_UseCase" precondition="aql:newViewContainer.isPartialView() and element.oclIsKindOf(graal::UseCase) and element.eContainer()=newContainer" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@defaultLayer/@nodeMappings[name='UCM_UseCase']" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
@@ -1107,7 +1107,7 @@
           </style>
         </edgeMappings>
         <toolSections name="Usability">
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="UCM_DND_Actor" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and newContainer.useCases.getVisibleActors()->includes(element)" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@additionalLayers[name='Actors']/@nodeMappings[name='UCM_Actor']" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="UCM_DND_Actor" precondition="aql:newViewContainer.isPartialView() and newContainer.useCases.getVisibleActors()->includes(element)" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Use%20Cases%20Main%20View']/@additionalLayers[name='Actors']/@nodeMappings[name='UCM_Actor']" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1200,7 +1200,7 @@
             </menuItemDescription>
           </ownedTools>
           <subSections name="Usability tools">
-            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCD_Delete_TasksGroup" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+            <ownedTools xsi:type="tool:DeleteElementDescription" name="UCD_Delete_TasksGroup" precondition="aql:not containerView.isPartialView()">
               <element name="element"/>
               <elementView name="elementView"/>
               <containerView name="containerView"/>
@@ -1208,14 +1208,14 @@
                 <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:element.oclAsType(graal::TasksGroup).deleteTasksGroup()"/>
               </initialOperation>
             </ownedTools>
-            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Task" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (element.oclIsKindOf(graal::Task) or element.oclIsKindOf(graal::TasksGroup)) and (not partialView or (partialView and newContainer.tasks->includes(element)))" dragSource="PROJECT_EXPLORER">
+            <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Task" precondition="aql:let partialView = newViewContainer.isPartialView() in (element.oclIsKindOf(graal::Task) or element.oclIsKindOf(graal::TasksGroup)) and (not partialView or (partialView and newContainer.tasks->includes(element)))" dragSource="PROJECT_EXPLORER">
               <oldContainer name="oldSemanticContainer"/>
               <newContainer name="newSemanticContainer"/>
               <element name="element"/>
               <newViewContainer name="newContainerView"/>
               <initialOperation>
                 <firstModelOperations xsi:type="tool_1:Switch">
-                  <cases conditionExpression="aql:newContainerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+                  <cases conditionExpression="aql:not newContainerView.isPartialView()">
                     <subModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:newSemanticContainer">
                       <subModelOperations xsi:type="tool_1:SetValue" featureName="tasks" valueExpression="var:element"/>
                     </subModelOperations>
@@ -1333,7 +1333,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Namespace" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Namespaces%20Hierarchy']/@defaultLayer/@containerMappings[name='ND_Namespace']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_Namespace" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Namespaces%20Hierarchy']/@defaultLayer/@containerMappings[name='ND_Namespace']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1359,7 +1359,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:self"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::NamespacesContainer) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::NamespacesContainer) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -1369,7 +1369,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ND_Namespace" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ND_Namespace" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1521,7 +1521,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Namespace" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_Namespace']" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Namespace" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Namespace)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_Namespace']" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1727,7 +1727,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="var:self"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_DomainClass" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(graal::DomainClass)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_DomainClass']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_DomainClass" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(graal::DomainClass)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_DomainClass']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1738,7 +1738,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Enumeration" precondition="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(environment::Enumeration)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_Enumeration']" dragSource="BOTH">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_Enumeration" precondition="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(environment::Enumeration)) or (partialView and element.eContainer()=newContainer)" forceRefresh="true" mappings="//@ownedViewpoints[name='Graal%20Methodology']/@ownedRepresentations[name='Domain%20Classes%20Diagram']/@defaultLayer/@containerMappings[name='ED_Enumeration']" dragSource="BOTH">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -1771,7 +1771,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_Generic" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_Generic" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1781,7 +1781,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_Inheritance" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_Inheritance" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1791,7 +1791,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_BidiReference" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized" forceRefresh="true">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_BidiReference" precondition="aql:not containerView.isPartialView()" forceRefresh="true">
             <element name="element">
               <subVariables xsi:type="tool_1:SelectModelElementVariable" name="selectedElements" candidatesExpression="aql:self->asSequence()->including(self.oppositeOf)" multiple="true" message="Select references to be deleted"/>
             </element>
@@ -1881,7 +1881,7 @@
             </initialOperation>
             <edgeView name="edgeView"/>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::Namespace) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddContainedNamespace" label="Add contained Namespaces" precondition="aql:self.oclIsKindOf(environment::Namespace) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -1891,7 +1891,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced domain classes" precondition="aql:self.oclIsKindOf(graal::DomainClass) and not diagram.synchronized" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced domain classes" precondition="aql:self.oclIsKindOf(graal::DomainClass) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="aql:views" iteratorName="view">
@@ -1984,7 +1984,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_ExternalStructuredType_Referenced" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and diagram.getNonReferencedStructuredTypesFromDiagram()->includes(self)">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_ED_ExternalStructuredType_Referenced" precondition="aql:not containerView.isPartialView() and containerView.eContainerOrSelf(diagram::DSemanticDiagram).getNonReferencedStructuredTypesFromDiagram()->includes(self)">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -1992,7 +1992,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:diagram.removeNonReferencedStructuredTypeFromDiagram(self)"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in not diagram.synchronized and newContainer.getAllReferencedStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DAD_ED_ExternalStructuredType_Referenced" precondition="aql:let diagram=newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and newContainer.getAllReferencedStructuredTypes(diagram)->includes(element)" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>

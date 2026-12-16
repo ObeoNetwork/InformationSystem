@@ -302,7 +302,7 @@
               <firstModelOperations xsi:type="tool_1:ChangeContext" browseExpression="aql:element.openViewContainerSelectionDialog()"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FlowDiagram_content" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.eContainer()=newContainer and Sequence{flow::InitialState, flow::FinalState, flow::AbortState, flow::ViewState, flow::ActionState, flow::AsyncEventState, flow::SubflowState, flow::DecisionState}->intersection(element.eClass().eAllSuperTypes->including(element.eClass()))->notEmpty()" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FlowDiagram_content" precondition="aql:newViewContainer.isPartialView() and element.eContainer()=newContainer and Sequence{flow::InitialState, flow::FinalState, flow::AbortState, flow::ViewState, flow::ActionState, flow::AsyncEventState, flow::SubflowState, flow::DecisionState}->intersection(element.eClass().eAllSuperTypes->including(element.eClass()))->notEmpty()" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -341,7 +341,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="FLD_DEL_Flow_contents" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="FLD_DEL_Flow_contents" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -397,7 +397,7 @@
               <firstModelOperations xsi:type="tool:Navigation" createIfNotExistent="true" diagramDescription="//@ownedViewpoints[name='Cinematic%20Views']/@ownedRepresentations[name='View%20Container%20Mockup']"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="FLD_DEL_Synchronized" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="FLD_DEL_Synchronized" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -451,7 +451,7 @@
               <firstModelOperations xsi:type="tool_1:SetValue" featureName="name" valueExpression="var:arg0"/>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FLD_FlowEvents" precondition="aql:let diagram = newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in not diagram.synchronized and element = diagram.target" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FLD_FlowEvents" precondition="aql:let diagram = newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and element = diagram.target" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -542,7 +542,7 @@
           </ownedTools>
         </toolSections>
         <toolSections name="Usability" reusedTools="//@ownedViewpoints[name='Cinematic%20Views']/@ownedRepresentations[name='Reused%20Description']/@toolSection/@ownedTools[name='MNU_AssociateToolkit'] //@ownedViewpoints[name='Cinematic%20Views']/@ownedRepresentations[name='Flow%20Diagram']/@defaultLayer/@toolSections.2/@ownedTools[name='FLD_DEL_Flow_contents']">
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_DissociateViewStateAndViewContainer" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_DissociateViewStateAndViewContainer" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -595,7 +595,7 @@
             <containerVariable name="container"/>
             <representationNameVariable name="treeName"/>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FLD_ViewContainer" precondition="aql:let diagram = newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in not diagram.synchronized and diagram.target.oclAsType(flow::Flow).getStatesViewContainers()->includes(element)" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_FLD_ViewContainer" precondition="aql:let diagram = newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram) in diagram.isPartialView() and diagram.target.oclAsType(flow::Flow).getStatesViewContainers()->includes(element)" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -606,7 +606,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_FLD_ViewContainer" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="DEL_FLD_ViewContainer" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>
@@ -776,7 +776,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_AbstractPackage_content" precondition="aql:not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized and element.eContainer()=newContainer and Sequence{cinematic::AbstractPackage, view::ViewContainer, flow::Flow}->intersection(element.eClass().eAllSuperTypes->including(element.eClass()))->notEmpty()" mappings="//@ownedViewpoints[name='Cinematic%20Views']/@ownedRepresentations[name='Package%20Diagram']/@defaultLayer/@containerMappings[name='PAD_Package']" dragSource="PROJECT_EXPLORER">
+          <ownedTools xsi:type="tool:ContainerDropDescription" name="DND_AbstractPackage_content" precondition="aql:newViewContainer.isPartialView() and element.eContainer()=newContainer and Sequence{cinematic::AbstractPackage, view::ViewContainer, flow::Flow}->intersection(element.eClass().eAllSuperTypes->including(element.eClass()))->notEmpty()" mappings="//@ownedViewpoints[name='Cinematic%20Views']/@ownedRepresentations[name='Package%20Diagram']/@defaultLayer/@containerMappings[name='PAD_Package']" dragSource="PROJECT_EXPLORER">
             <oldContainer name="oldSemanticContainer"/>
             <newContainer name="newSemanticContainer"/>
             <element name="element"/>
@@ -800,7 +800,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddDirectPackageContents" label="Add direct contents" precondition="aql:not diagram.synchronized and self.oclIsKindOf(cinematic::AbstractPackage)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddDirectPackageContents" label="Add direct contents" precondition="aql:views->first().isPartialView() and self.oclIsKindOf(cinematic::AbstractPackage)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">
@@ -823,7 +823,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:DeleteElementDescription" name="PAD_DEL_PackageDiagram_node" precondition="aql:containerView.eContainerOrSelf(diagram::DSemanticDiagram).synchronized">
+          <ownedTools xsi:type="tool:DeleteElementDescription" name="PAD_DEL_PackageDiagram_node" precondition="aql:not containerView.isPartialView()">
             <element name="element"/>
             <elementView name="elementView"/>
             <containerView name="containerView"/>

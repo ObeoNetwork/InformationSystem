@@ -85,11 +85,11 @@
         </children>
         <children id="dragdrop.structuredtype">
           <stringValues id="id" value="DAD_ED_Entity"/>
-          <stringValues id="precondition" value="aql:let partialView = not newViewContainer.eContainerOrSelf(diagram::DSemanticDiagram).synchronized in (not partialView and element.oclIsKindOf(entity::Entity)) or (partialView and element.eContainer()=newContainer)"/>
+          <stringValues id="precondition" value="aql:let partialView = newViewContainer.isPartialView() in (not partialView and element.oclIsKindOf(entity::Entity)) or (partialView and element.eContainer()=newContainer)"/>
         </children>
         <children id="addReferencedStructuredTypes">
           <stringValues id="label" value="Add referenced entities"/>
-          <stringValues id="precondition" value="aql:self.oclIsKindOf(entity::Entity) and not diagram.synchronized"/>
+          <stringValues id="precondition" value="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()"/>
         </children>
       </children>
     </children>
