@@ -91,6 +91,10 @@
           <stringValues id="label" value="Add referenced entities"/>
           <stringValues id="precondition" value="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()"/>
         </children>
+        <children id="addReferencingStructuredTypes">
+          <stringValues id="label" value="Add referencing entities"/>
+          <stringValues id="precondition" value="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()"/>
+        </children>
       </children>
     </children>
     <stringValues id="label" value="Entities Diagram"/>

@@ -283,7 +283,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="DB_ACT_AddReferencedTables" label="Add referenced tables" precondition="aql:views->first().isPartialView() and self.oclIsKindOf(database::Table)" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="DB_ACT_AddReferencedTables" label="Add referenced tables" precondition="aql:views->first().isPartialView() and self.oclIsKindOf(database::Table)" icon="/org.obeonetwork.dsl.database.design/icons/full/tool16/AddReferencedTables.png">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="var:views" iteratorName="view">

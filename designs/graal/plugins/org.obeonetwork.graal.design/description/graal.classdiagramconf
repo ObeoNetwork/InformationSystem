@@ -84,6 +84,10 @@
           <stringValues id="label" value="Add referenced domain classes"/>
           <stringValues id="precondition" value="aql:self.oclIsKindOf(graal::DomainClass) and views->first().isPartialView()"/>
         </children>
+        <children id="addReferencingStructuredTypes">
+          <stringValues id="label" value="Add referencing domain classes"/>
+          <stringValues id="precondition" value="aql:self.oclIsKindOf(graal::DomainClass) and views->first().isPartialView()"/>
+        </children>
       </children>
     </children>
     <stringValues id="label" value="Domain Classes Diagram"/>

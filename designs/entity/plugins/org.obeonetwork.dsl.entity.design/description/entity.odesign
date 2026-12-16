@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<description:Group xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:description="http://www.eclipse.org/sirius/description/1.1.0" xmlns:description_1="http://www.eclipse.org/sirius/table/description/1.1.0" xmlns:description_2="http://www.eclipse.org/sirius/diagram/description/1.1.0" xmlns:properties="http://www.eclipse.org/sirius/properties/1.0.0" xmlns:style="http://www.eclipse.org/sirius/diagram/description/style/1.1.0" xmlns:tool="http://www.eclipse.org/sirius/description/tool/1.1.0" xmlns:tool_1="http://www.eclipse.org/sirius/diagram/description/tool/1.1.0" documentation="Copyright (c) 2008, 2026 Obeo.&#xD;&#xA;All rights reserved. This program and the accompanying materials&#xD;&#xA;are made available under the terms of the Eclipse Public License v2.0&#xD;&#xA;which accompanies this distribution, and is available at&#xD;&#xA;https://www.eclipse.org/legal/epl-2.0/&#xD;&#xA;&#xD;&#xA;Contributors:&#xD;&#xA;   Obeo - initial API and implementation" name="Entity" version="12.0.0.2017041100">
+<description:Group xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:description="http://www.eclipse.org/sirius/description/1.1.0" xmlns:description_1="http://www.eclipse.org/sirius/table/description/1.1.0" xmlns:description_2="http://www.eclipse.org/sirius/diagram/description/1.1.0" xmlns:properties="http://www.eclipse.org/sirius/properties/1.0.0" xmlns:style="http://www.eclipse.org/sirius/diagram/description/style/1.1.0" xmlns:tool="http://www.eclipse.org/sirius/description/tool/1.1.0" xmlns:tool_1="http://www.eclipse.org/sirius/diagram/description/tool/1.1.0" documentation="Copyright (c) 2008, 2026 Obeo.&#xD;&#xA;All rights reserved. This program and the accompanying materials&#xD;&#xA;are made available under the terms of the Eclipse Public License v2.0&#xD;&#xA;which accompanies this distribution, and is available at&#xD;&#xA;https://www.eclipse.org/legal/epl-2.0/&#xD;&#xA;&#xD;&#xA;Contributors:&#xD;&#xA;   Obeo - initial API and implementation" name="Entity" version="15.4.0.202401051836">
   <ownedViewpoints endUserDocumentation="The &lt;b>Entity Views&lt;/b> viewpoint provides three representations : &#xD;&#xA;&lt;ul>&#xD;&#xA;&lt;li>&lt;b>Entities Diagram&lt;/b> : a diagram allowing to represent and edit the Entities of a Namespace,&lt;/li>&#xD;&#xA;&lt;li>&lt;b>Entities Namespaces Hierarchy&lt;/b> : a diagram allowing to represent and edit the Namespace hierarchy of an Entity model,&lt;/li>&#xD;&#xA;&lt;li>&lt;b>Entity Table&lt;/b> : a table showing the Entities of an Entity model with their number of attributes, estimated volumetry and historized setting.&lt;/li>&#xD;&#xA;&lt;/ul>&#xA;" name="Entity Views" modelFileExtension="entity ois">
     <ownedRepresentations xsi:type="description_1:EditionTableDescription" name="Entity Table" domainClass="entity.Root">
       <metamodel href="http://www.obeonetwork.org/dsl/environment/3.0.0#/"/>
@@ -660,7 +660,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced entities" precondition="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool:OperationAction" name="ACT_AddReferencedStructuredTypes" label="Add referenced entities" precondition="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/AddReferencedType.png">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool:For" expression="aql:views" iteratorName="view">
@@ -668,6 +668,19 @@
                   <subModelOperations xsi:type="tool:For" expression="aql:structuredType.ownedReferences.referencedType->including(structuredType.supertype)" iteratorName="referencedStructuredType">
                     <subModelOperations xsi:type="tool_1:CreateView" mapping="//@ownedViewpoints[name='Entity%20Views']/@ownedRepresentations[name='Entities%20Diagram']/@defaultLayer/@containerMappings[name='ED_Entity']" containerViewExpression="aql:view.eContainer()"/>
                     <subModelOperations xsi:type="tool_1:CreateView" mapping="//@ownedViewpoints[name='Entity%20Views']/@ownedRepresentations[name='Entities%20Diagram']/@additionalLayers[name='External%20Entities']/@containerMappings[name='ED_ExternalStructuredType_Referenced']" containerViewExpression="aql:view.eContainer()"/>
+                  </subModelOperations>
+                </subModelOperations>
+              </firstModelOperations>
+            </initialOperation>
+          </ownedTools>
+          <ownedTools xsi:type="tool:OperationAction" name="ACT_AddReferencingStructuredTypes" label="Add referencing entities" precondition="aql:self.oclIsKindOf(entity::Entity) and views->first().isPartialView()" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/AddReferencingType.png">
+            <view name="views"/>
+            <initialOperation>
+              <firstModelOperations xsi:type="tool:For" expression="aql:views" iteratorName="view">
+                <subModelOperations xsi:type="tool:Let" variableName="structuredType" valueExpression="aql:view.target">
+                  <subModelOperations xsi:type="tool:For" expression="aql:structuredType.eInverse('referencedType')->filter(environment::Reference).containingType + structuredType.eInverse('supertype')" iteratorName="referencingStructuredType">
+                    <subModelOperations xsi:type="tool_1:CreateView" mapping="//@ownedViewpoints[name='Entity%20Views']/@ownedRepresentations[name='Entities%20Diagram']/@defaultLayer/@containerMappings[name='ED_Entity']" containerViewExpression="aql:view.eContainer()" variableName="newEntityView"/>
+                    <subModelOperations xsi:type="tool_1:CreateView" mapping="//@ownedViewpoints[name='Entity%20Views']/@ownedRepresentations[name='Entities%20Diagram']/@additionalLayers[name='External%20Entities']/@containerMappings[name='ED_ExternalStructuredType_Referenced']" containerViewExpression="aql:view.eContainer()" variableName="newExternalStructuredTypeView"/>
                   </subModelOperations>
                 </subModelOperations>
               </firstModelOperations>
@@ -813,7 +826,7 @@
     <metamodels href="http://www.obeonetwork.org/dsl/entity/3.0.0#/"/>
     <categories name="Entity Category">
       <pages name="Entity Page {tabOrder=100}" labelExpression="Entity" domainClass="entity::Entity" semanticCandidateExpression="var:self">
-        <groups href="../../../plugin/org.obeonetwork.dsl.environment.properties/description/environment-properties.odesign#//@extensions.0/@categories.0/@groups.0"/>
+        <groups href="platform:/plugin/org.obeonetwork.dsl.environment.properties/description/environment-properties.odesign#//@extensions.0/@categories.0/@groups.0"/>
       </pages>
       <pages name="Persistence Page {tabOrder=200}" labelExpression="Persistence" domainClass="entity::Entity" semanticCandidateExpression="var:self" groups="//@extensions.0/@categories.0/@groups.0"/>
       <pages name="Root Page {tabOrder=100}" labelExpression="Root" domainClass="entity::Root" semanticCandidateExpression="var:self" groups="//@extensions.0/@categories.0/@groups.1"/>

@@ -640,7 +640,7 @@
               </firstModelOperations>
             </initialOperation>
           </ownedTools>
-          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="{ClassDiagram.section.usability.addReferencedStructuredTypes.label}" precondition="{ClassDiagram.section.usability.addReferencedStructuredTypes.precondition}" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/search.gif">
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencedStructuredTypes" label="{ClassDiagram.section.usability.addReferencedStructuredTypes.label}" precondition="{ClassDiagram.section.usability.addReferencedStructuredTypes.precondition}" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/AddReferencedType.png">
             <view name="views"/>
             <initialOperation>
               <firstModelOperations xsi:type="tool_1:For" expression="aql:views" iteratorName="view">
@@ -648,6 +648,19 @@
                   <subModelOperations xsi:type="tool_1:For" expression="aql:structuredType.ownedReferences.referencedType->including(structuredType.supertype)" iteratorName="referencedStructuredType">
                     <subModelOperations xsi:type="tool:CreateView" mapping="//@ownedViewpoints[name='StructuredTypesDiagramTemplate']/@ownedRepresentations[name='{ClassDiagram.id}']/@defaultLayer/@containerMappings[name='{ClassDiagram.StructuredTypeMapping.id}']" containerViewExpression="aql:view.eContainer()"/>
                     <subModelOperations xsi:type="tool:CreateView" mapping="//@ownedViewpoints[name='StructuredTypesDiagramTemplate']/@ownedRepresentations[name='{ClassDiagram.id}']/@additionalLayers[name='{ClassDiagram.ExternalTypesLayer.label}']/@containerMappings[name='ED_ExternalStructuredType_Referenced']" containerViewExpression="aql:view.eContainer()"/>
+                  </subModelOperations>
+                </subModelOperations>
+              </firstModelOperations>
+            </initialOperation>
+          </ownedTools>
+          <ownedTools xsi:type="tool_1:OperationAction" name="ACT_AddReferencingStructuredTypes" label="{ClassDiagram.section.usability.addReferencingStructuredTypes.label}" precondition="{ClassDiagram.section.usability.addReferencingStructuredTypes.precondition}" icon="/org.obeonetwork.dsl.environment.design/icons/full/tool/AddReferencingType.png">
+            <view name="views"/>
+            <initialOperation>
+              <firstModelOperations xsi:type="tool_1:For" expression="aql:views" iteratorName="view">
+                <subModelOperations xsi:type="tool_1:Let" variableName="structuredType" valueExpression="aql:view.target">
+                  <subModelOperations xsi:type="tool_1:For" expression="aql:structuredType.eInverse('referencedType')->filter(environment::Reference).containingType + structuredType.eInverse('supertype')" iteratorName="referencingStructuredType">
+                    <subModelOperations xsi:type="tool:CreateView" mapping="//@ownedViewpoints[name='StructuredTypesDiagramTemplate']/@ownedRepresentations[name='{ClassDiagram.id}']/@defaultLayer/@containerMappings[name='{ClassDiagram.StructuredTypeMapping.id}']" containerViewExpression="aql:view.eContainer()" variableName="newStructuredTypeView"/>
+                    <subModelOperations xsi:type="tool:CreateView" mapping="//@ownedViewpoints[name='StructuredTypesDiagramTemplate']/@ownedRepresentations[name='{ClassDiagram.id}']/@additionalLayers[name='{ClassDiagram.ExternalTypesLayer.label}']/@containerMappings[name='ED_ExternalStructuredType_Referenced']" containerViewExpression="aql:view.eContainer()" variableName="newExternalStructuredTypeView"/>
                   </subModelOperations>
                 </subModelOperations>
               </firstModelOperations>
