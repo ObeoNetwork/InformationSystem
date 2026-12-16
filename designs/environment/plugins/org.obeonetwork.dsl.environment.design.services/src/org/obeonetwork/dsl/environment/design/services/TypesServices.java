@@ -72,8 +72,9 @@ public class TypesServices {
 	
 	/**
 	 * Key of the diagram annotation storing manually added external structured types.
+	 * Keep the persisted value unchanged so existing diagrams retain their additions.
 	 */
-	private static final String NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY = "NonReferencedExternalStructuredTypes";
+	private static final String MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY = "NonReferencedExternalStructuredTypes";
 	
 	private static final String ENTITY = "Entity";
 	private static final String DTO = "DTO";
@@ -424,19 +425,19 @@ public class TypesServices {
 		Set<StructuredType> displayedLocalTypes = DesignServices.getDisplayedStructuredTypes(diagram);
 		displayedLocalTypes.retainAll(namespace.getTypes());
 		
-		Collection<StructuredType> relatedExternalTypes = new HashSet<StructuredType>();
+		Collection<StructuredType> relatedExternalTypes = new HashSet<>();
 		
-		for (StructuredType existingType : displayedLocalTypes) {
-			if(existingType.getSupertype() != null) {
-				relatedExternalTypes.add(existingType.getSupertype());
+		for (StructuredType displayedLocalType : displayedLocalTypes) {
+			if (displayedLocalType.getSupertype() != null) {
+				relatedExternalTypes.add(displayedLocalType.getSupertype());
 			}
-			for (Reference reference : existingType.getOwnedReferences()) {
+			for (Reference reference : displayedLocalType.getOwnedReferences()) {
 				StructuredType referencedType = reference.getReferencedType();
 				if (referencedType != null) {
 					relatedExternalTypes.add(referencedType);
 				}
 			}
-			relatedExternalTypes.addAll(getAllReferencingStructuredTypes(existingType));
+			relatedExternalTypes.addAll(getReferencingStructuredTypes(displayedLocalType));
 		}
 		
 		relatedExternalTypes.removeAll(namespace.getTypes());
@@ -444,40 +445,44 @@ public class TypesServices {
 		return relatedExternalTypes;
 	}
 	
-	private static Collection<StructuredType> getAllReferencingStructuredTypes(StructuredType referencedType) {
-		Collection<StructuredType> referencingTypes = new HashSet<StructuredType>();
+	/**
+	 * Finds direct subtypes and owners of references targeting the given type.
+	 * Uses the session's semantic cross-referencer when available, otherwise
+	 * searches the resource set. A type outside both scopes has no known usages.
+	 */
+	private static Collection<StructuredType> getReferencingStructuredTypes(StructuredType referencedType) {
+		Collection<StructuredType> referencingTypes = new HashSet<>();
 		
 		Session session = new EObjectQuery(referencedType).getSession();
+		ECrossReferenceAdapter semanticCrossReferencer = session != null ? session.getSemanticCrossReferencer() : null;
 		Collection<Setting> inverseReferences = null;
-		ECrossReferenceAdapter xReferencer = null;
-		if (session != null) {
-			xReferencer = session.getSemanticCrossReferencer();
+		if (semanticCrossReferencer != null) {
+			inverseReferences = semanticCrossReferencer.getInverseReferences(referencedType);
+		} else if (referencedType.eResource() != null && referencedType.eResource().getResourceSet() != null) {
+			inverseReferences = UsageCrossReferencer.find(referencedType, referencedType.eResource().getResourceSet());
 		}
 		
-		if (xReferencer != null) {
-			inverseReferences = xReferencer.getInverseReferences(referencedType);
-		} else {
-			if (referencedType.eResource() != null && referencedType.eResource().getResourceSet() != null) {
-				inverseReferences = UsageCrossReferencer.find(referencedType, referencedType.eResource().getResourceSet());
-			}
+		if (inverseReferences == null) {
+			return referencingTypes;
 		}
 		
-		if (inverseReferences != null) {
-			for (Setting setting : inverseReferences) {
-				if (setting.getEObject() instanceof StructuredType && setting.getEStructuralFeature() == EnvironmentPackage.Literals.STRUCTURED_TYPE__SUPERTYPE) {
-					referencingTypes.add((StructuredType)setting.getEObject());
-				}else if (setting.getEObject() instanceof Reference && setting.getEStructuralFeature() == EnvironmentPackage.Literals.REFERENCE__REFERENCED_TYPE) {
-					StructuredType containingType = ((Reference)setting.getEObject()).getContainingType();
-					if (containingType != null) {
-						referencingTypes.add(containingType);
-					}
+		for (Setting inverseReference : inverseReferences) {
+			EObject referencingObject = inverseReference.getEObject();
+			if (referencingObject instanceof StructuredType subtype
+					&& inverseReference.getEStructuralFeature() == EnvironmentPackage.Literals.STRUCTURED_TYPE__SUPERTYPE) {
+				referencingTypes.add(subtype);
+			} else if (referencingObject instanceof Reference reference
+					&& inverseReference.getEStructuralFeature() == EnvironmentPackage.Literals.REFERENCE__REFERENCED_TYPE) {
+				StructuredType containingType = reference.getContainingType();
+				if (containingType != null) {
+					referencingTypes.add(containingType);
 				}
 			}
 		}
 		
 		return referencingTypes;
 	}
-	
+
 	public Collection<StructuredType> openCreateEntitiesFromDTOsWizard(Namespace namespace) {
 		return openCreateTypesFromOthersWizard(namespace, ENTITY, DTO);
 	}
@@ -717,37 +722,54 @@ public class TypesServices {
 					.collect(toList());
 	}
 	
-	public static StructuredType addNonReferencedStructuredTypeToDiagram(DSemanticDiagram diagram, StructuredType structuredType) {
+	/**
+	 * Records a manual external-type addition in the diagram annotation, creating
+	 * the annotation if necessary and avoiding duplicate entries. This method does
+	 * not create a graphical view or a semantic object.
+	 *
+	 * @return the supplied structured type
+	 */
+	public static StructuredType addManualExternalStructuredType(DSemanticDiagram diagram, StructuredType structuredType) {
 		
-		DAnnotation annotation = diagram.getDAnnotation(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
-		if(annotation == null) {
-			annotation = DescriptionFactory.eINSTANCE.createDAnnotation();
-			annotation.setSource(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
-			diagram.getEAnnotations().add(annotation);
+		DAnnotation manualTypesAnnotation = diagram.getDAnnotation(MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY);
+		if (manualTypesAnnotation == null) {
+			manualTypesAnnotation = DescriptionFactory.eINSTANCE.createDAnnotation();
+			manualTypesAnnotation.setSource(MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY);
+			diagram.getEAnnotations().add(manualTypesAnnotation);
 		}
 		
-		if(!annotation.getReferences().contains(structuredType)) {
-			annotation.getReferences().add(structuredType);
-		}
-		
-		return structuredType;
-	}
-	
-	public static StructuredType removeNonReferencedStructuredTypeFromDiagram(DSemanticDiagram diagram, StructuredType structuredType) {
-		
-		DAnnotation annotation = diagram.getDAnnotation(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
-		if(annotation != null) {
-			annotation.getReferences().remove(structuredType);
+		if (!manualTypesAnnotation.getReferences().contains(structuredType)) {
+			manualTypesAnnotation.getReferences().add(structuredType);
 		}
 		
 		return structuredType;
 	}
 	
-	public static List<StructuredType> getNonReferencedStructuredTypesFromDiagram(DSemanticDiagram diagram) {
+	/**
+	 * Removes a manual external-type addition from the diagram annotation when
+	 * present. No graphical view or semantic object is deleted.
+	 *
+	 * @return the supplied structured type
+	 */
+	public static StructuredType removeManualExternalStructuredType(DSemanticDiagram diagram, StructuredType structuredType) {
 		
-		DAnnotation annotation = diagram.getDAnnotation(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
-		if(annotation != null) {
-			return annotation.getReferences().stream().filter(StructuredType.class::isInstance).map(StructuredType.class::cast).toList();
+		DAnnotation manualTypesAnnotation = diagram.getDAnnotation(MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY);
+		if (manualTypesAnnotation != null) {
+			manualTypesAnnotation.getReferences().remove(structuredType);
+		}
+		
+		return structuredType;
+	}
+	
+	/**
+	 * Returns an unmodifiable snapshot of the structured types recorded in the
+	 * diagram's manual-addition annotation, or an empty list if it is absent.
+	 */
+	public static List<StructuredType> getManualExternalStructuredTypes(DSemanticDiagram diagram) {
+		
+		DAnnotation manualTypesAnnotation = diagram.getDAnnotation(MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY);
+		if (manualTypesAnnotation != null) {
+			return manualTypesAnnotation.getReferences().stream().filter(StructuredType.class::isInstance).map(StructuredType.class::cast).toList();
 		}
 		
 		return Collections.emptyList();
@@ -766,9 +788,9 @@ public class TypesServices {
 
 		Namespace namespace = (Namespace) diagram.getTarget();
 		Collection<StructuredType> relatedExternalTypes = getRelatedExternalStructuredTypes(namespace, diagram);
-		DAnnotation annotation = diagram.getDAnnotation(NON_REFERENCED_EXTERNAL_STRUCTURED_TYPES_KEY);
-		if(annotation != null) {
-			annotation.getReferences().removeAll(relatedExternalTypes);
+		DAnnotation manualTypesAnnotation = diagram.getDAnnotation(MANUALLY_ADDED_EXTERNAL_TYPES_ANNOTATION_KEY);
+		if (manualTypesAnnotation != null) {
+			manualTypesAnnotation.getReferences().removeAll(relatedExternalTypes);
 		}
 		
 		return diagram;
