@@ -33,12 +33,32 @@ import org.obeonetwork.dsl.environment.NamespacesContainer;
 import org.obeonetwork.dsl.environment.Reference;
 import org.obeonetwork.dsl.environment.StructuredType;
 import org.obeonetwork.dsl.environment.Type;
+import org.obeonetwork.utils.common.EObjectUtils;
 import org.obeonetwork.utils.common.StreamUtils;
 
 public class DesignServices {
 
 	private static final RGBValues UNSYNCHRONIZED_DIAGRAM_BACKGROUND = RGBValues.create(255, 239, 219);
 	
+	/**
+	 * A partial view is a diagram whose automatic synchronization is disabled.
+	 * @return false when the diagram is null
+	 */
+	public static boolean isPartialView(DSemanticDiagram diagram) {
+		return diagram != null && !diagram.isSynchronized();
+	}
+
+	/**
+	 * Tests the diagram containing a graphical element, including the diagram itself.
+	 * This follows graphical containment rather than the semantic target, which may
+	 * be displayed in several diagrams. Returns false for null elements or elements
+	 * outside a semantic diagram.
+	 */
+	public static boolean isPartialView(DSemanticDecorator view) {
+		DSemanticDiagram diagram = EObjectUtils.getContainerOrSelf(view, DSemanticDiagram.class);
+		return isPartialView(diagram);
+	}
+
 	public static int getUnsynchronizableDiagramBackgroundRed(DSemanticDiagram diagram) {
 		return (diagram.isSynchronized())? 255 : UNSYNCHRONIZED_DIAGRAM_BACKGROUND.getRed();
 	}
