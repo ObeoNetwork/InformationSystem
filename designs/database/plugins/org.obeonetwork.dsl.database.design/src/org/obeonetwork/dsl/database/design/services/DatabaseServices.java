@@ -64,7 +64,7 @@ import org.obeonetwork.dsl.database.spec.ViewSpec;
 import org.obeonetwork.dsl.database.util.DatabaseSwitch;
 import org.obeonetwork.dsl.database.view.parser.ParsedColumn;
 import org.obeonetwork.dsl.database.view.parser.ParsedTable;
-import org.obeonetwork.dsl.database.view.parser.ViewContentProvider;
+import org.obeonetwork.dsl.database.view.parser.ViewQueryParser;
 import org.obeonetwork.dsl.technicalid.util.CopierUtils;
 import org.obeonetwork.dsl.typeslibrary.Type;
 import org.obeonetwork.dsl.typeslibrary.TypeInstance;
@@ -498,12 +498,11 @@ public class DatabaseServices {
 		}
 
 		// Parse new query
-		ViewContentProvider viewContentProvider = new ViewContentProvider();
-		String query = Optional.ofNullable(view.getQuery()).orElse("");
-		viewContentProvider.parseViewQuery(query);
+		String sqlQuery = Optional.ofNullable(view.getQuery()).orElse("");
+		ViewQueryParser queryParser = ViewQueryParser.parse(sqlQuery);
 
-		rebuildViewTables(view, viewContentProvider.getTables());
-		rebuildViewColumns(view, viewContentProvider.getColumns());
+		rebuildViewTables(view, queryParser.getTables());
+		rebuildViewColumns(view, queryParser.getColumns());
 
 		validateOpenDiagramsShowingView(view);
 
@@ -541,16 +540,16 @@ public class DatabaseServices {
 	private static void associateViewColumnWithTable(View view, ViewColumn viewColumn, ParsedColumn parsedColumn) {
 		if (!StringUtils.isNullOrWhite(parsedColumn.getTableQualifier())) {
 			Optional<ViewTable> matchingViewTable = view.getTables().stream()
-					.filter(t -> parsedColumn.getTableQualifier().equalsIgnoreCase(t.getName()) ||
-							parsedColumn.getTableQualifier().equalsIgnoreCase(t.getAlias()))
+					.filter(candidateViewTable -> parsedColumn.getTableQualifier().equalsIgnoreCase(candidateViewTable.getName()) ||
+							parsedColumn.getTableQualifier().equalsIgnoreCase(candidateViewTable.getAlias()))
 					.findFirst();
 			if (matchingViewTable.isPresent()) {
 				viewColumn.setFrom(matchingViewTable.get());
 			}
 		} else {
-			ViewTable viewTable = inferSourceViewTable(viewColumn);
-			if (viewTable != null) {
-				viewColumn.setFrom(viewTable);
+			ViewTable sourceViewTable = inferSourceViewTable(viewColumn);
+			if (sourceViewTable != null) {
+				viewColumn.setFrom(sourceViewTable);
 			}
 		}
 	}
@@ -565,26 +564,26 @@ public class DatabaseServices {
 		View view = EObjectUtils.getContainer(viewColumn, View.class);
 
 		// Restrict the search to the known source, or keep the view's table order.
-		List<ViewTable> viewTables = new ArrayList<>();
+		List<ViewTable> candidateViewTables = new ArrayList<>();
 
 		if (viewColumn.getFrom() != null) {
-			viewTables.add(viewColumn.getFrom());
+			candidateViewTables.add(viewColumn.getFrom());
 		} else {
-			viewTables.addAll(view.getTables());
+			candidateViewTables.addAll(view.getTables());
 		}
 
-		Column column = viewTables.stream()
+		Column resolvedColumn = candidateViewTables.stream()
 				.map(DatabaseServices::resolveViewTable)
 				.filter(Objects::nonNull)
-				.flatMap(table -> table.getColumns().stream())
-				.filter(candidate -> viewColumn.getName().equalsIgnoreCase(candidate.getName()))
+				.flatMap(resolvedTable -> resolvedTable.getColumns().stream())
+				.filter(candidateColumn -> viewColumn.getName().equalsIgnoreCase(candidateColumn.getName()))
 				.findFirst().orElse(null);
 
 		// Map the resolved column owner back to the transient table of the view.
-		if (column != null) {
-			Table table = column.getOwner();
+		if (resolvedColumn != null) {
+			Table owningTable = resolvedColumn.getOwner();
 			return view.getTables().stream()
-					.filter(vt -> vt.getName().equalsIgnoreCase(table.getName())).findFirst().orElse(null);
+					.filter(candidateViewTable -> candidateViewTable.getName().equalsIgnoreCase(owningTable.getName())).findFirst().orElse(null);
 		}
 
 		return null;
@@ -592,14 +591,14 @@ public class DatabaseServices {
 
 	/** Refreshes validation markers in each open diagram displaying the view. */
 	private static void validateOpenDiagramsShowingView(View view) {
-		List<DDiagramEditor> openDDiagramEditorsShowingView = EclipseUtils.getOpenDDiagramEditors().stream()
-				.filter(dde -> dde.getRepresentation().getOwnedRepresentationElements()
-						.stream().flatMap(re -> re.getSemanticElements().stream())
-						.anyMatch(e -> e == view))
+		List<DDiagramEditor> openEditorsShowingView = EclipseUtils.getOpenDDiagramEditors().stream()
+				.filter(editor -> editor.getRepresentation().getOwnedRepresentationElements()
+						.stream().flatMap(diagramElement -> diagramElement.getSemanticElements().stream())
+						.anyMatch(semanticElement -> semanticElement == view))
 				.collect(toList());
 
-		for(DDiagramEditor dDiagramEditor : openDDiagramEditorsShowingView) {
-			SiriusUIUtils.validateDDiagramEditor(dDiagramEditor);
+		for (DDiagramEditor editor : openEditorsShowingView) {
+			SiriusUIUtils.validateDDiagramEditor(editor);
 		}
 	}
 
