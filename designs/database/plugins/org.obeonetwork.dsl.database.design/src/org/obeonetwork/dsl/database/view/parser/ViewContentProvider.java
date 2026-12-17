@@ -21,43 +21,37 @@ import net.sf.jsqlparser.statement.select.Select;
 
 public class ViewContentProvider {
 
-	private List<TblObject> tables;
-	private List<ColObject> columns;
-	/**
-	 * Constructor;
-	 */
-	 public ViewContentProvider (){
-		 tables = new ArrayList<TblObject>();
-		 columns = new ArrayList<ColObject>();
-	 }
+	private List<ParsedTable> tables = new ArrayList<>();
+	private List<ParsedColumn> columns = new ArrayList<>();
 
 	/**
-	 * Parse the query to find tables and columns used for the view.
-	 * @param query
+	 * Replaces the parsed content when the query is a successfully parsed SELECT.
+	 * Other statements and parsing failures leave the previous content unchanged.
+	 * A new provider therefore exposes empty lists in those cases.
+	 *
+	 * @param query the SQL query to inspect
 	 */
-	public void parseViewQuery(String query){
-		Statement statement;
-		CCJSqlParserManager pm = new CCJSqlParserManager();
+	public void parseViewQuery(String query) {
+		CCJSqlParserManager parser = new CCJSqlParserManager();
 		try {
-			statement = pm.parse(new StringReader(query));
-			if (statement instanceof Select) {
-				Select selectStatement = (Select)statement;
+			Statement statement = parser.parse(new StringReader(query));
+			if (statement instanceof Select selectStatement) {
 				ViewContentFinder viewContentFinder = new ViewContentFinder();
 				viewContentFinder.parseView(selectStatement);
 
 				tables = viewContentFinder.getTables();
-				columns= viewContentFinder.getColumns();
+				columns = viewContentFinder.getColumns();
 			}
 		} catch (JSQLParserException e) {
-			// nothing to do
+			// Preserve the current parsed content when the query cannot be parsed.
 		}
 	}
 	
-	public List<TblObject> getTables(){
+	public List<ParsedTable> getTables() {
 		return tables;
 	}
 	
-	public  List<ColObject> getColumns(){
+	public List<ParsedColumn> getColumns() {
 		return columns;
 	}
 	

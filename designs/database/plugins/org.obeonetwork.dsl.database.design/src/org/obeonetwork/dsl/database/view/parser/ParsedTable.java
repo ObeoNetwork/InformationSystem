@@ -10,26 +10,26 @@
  *******************************************************************************/
 package org.obeonetwork.dsl.database.view.parser;
 
-public class TblObject {
+/** A table name and its optional SQL alias extracted from a view query. */
+public class ParsedTable {
 
-	private String name;
-	private String alias;
+	private final String name;
+	private final String alias;
 
-	TblObject(String name, String alias){
+	ParsedTable(String name, String alias) {
 		this.name = name;
 		this.alias = alias;
 	}
 
-	TblObject(String name){
-		this.name = name;
-		this.alias = "";
+	ParsedTable(String name) {
+		this(name, "");
 	}
 
-	public String getName(){
+	public String getName() {
 		return name;
 	}
 
-	public String getAlias(){
+	public String getAlias() {
 		return alias;
 	}
 

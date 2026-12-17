@@ -18,7 +18,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -63,8 +62,8 @@ import org.obeonetwork.dsl.database.ViewElement;
 import org.obeonetwork.dsl.database.ViewTable;
 import org.obeonetwork.dsl.database.spec.ViewSpec;
 import org.obeonetwork.dsl.database.util.DatabaseSwitch;
-import org.obeonetwork.dsl.database.view.parser.ColObject;
-import org.obeonetwork.dsl.database.view.parser.TblObject;
+import org.obeonetwork.dsl.database.view.parser.ParsedColumn;
+import org.obeonetwork.dsl.database.view.parser.ParsedTable;
 import org.obeonetwork.dsl.database.view.parser.ViewContentProvider;
 import org.obeonetwork.dsl.technicalid.util.CopierUtils;
 import org.obeonetwork.dsl.typeslibrary.Type;
@@ -482,6 +481,13 @@ public class DatabaseServices {
 		}
 	}
 	
+	/**
+	 * Rebuilds the transient tables and columns from the SQL query, then refreshes
+	 * validation in open diagrams displaying the view. Tables are attached before
+	 * columns so source-table inference can use the view's containment context.
+	 *
+	 * @return the supplied view
+	 */
 	public static View updateViewContent(View view) {
 		// Clear view content
 		if (view.getColumns() != null) {
@@ -490,99 +496,113 @@ public class DatabaseServices {
 		if (view.getTables() != null) {
 			view.getTables().clear();
 		}
-		
+
 		// Parse new query
 		ViewContentProvider viewContentProvider = new ViewContentProvider();
 		String query = Optional.ofNullable(view.getQuery()).orElse("");
 		viewContentProvider.parseViewQuery(query);
 
-		// Update tables
-		List<TblObject> parsedTables = viewContentProvider.getTables();
+		rebuildViewTables(view, viewContentProvider.getTables());
+		rebuildViewColumns(view, viewContentProvider.getColumns());
+
+		validateOpenDiagramsShowingView(view);
+
+		return view;
+	}
+
+	private static void rebuildViewTables(View view, List<ParsedTable> parsedTables) {
 		if (parsedTables != null) {
-			for (TblObject parsedTable : parsedTables) {
+			for (ParsedTable parsedTable : parsedTables) {
 				ViewTable viewTable = DatabaseFactory.eINSTANCE.createViewTable();
 				viewTable.setName(parsedTable.getName());
 				viewTable.setAlias(parsedTable.getAlias());
 				view.getTables().add(viewTable);
 			}
 		}
-		
-		// Update columns
-		List<ColObject> parsedColumns = viewContentProvider.getColumns();
+	}
+
+	private static void rebuildViewColumns(View view, List<ParsedColumn> parsedColumns) {
 		if (parsedColumns != null) {
-			for (ColObject parsedColumn : parsedColumns) {
+			for (ParsedColumn parsedColumn : parsedColumns) {
 				ViewColumn viewColumn = DatabaseFactory.eINSTANCE.createViewColumn();
 				viewColumn.setName(parsedColumn.getName());
 				viewColumn.setAlias(parsedColumn.getAlias());
 				view.getColumns().add(viewColumn);
-				
-				if(!StringUtils.isNullOrWhite(parsedColumn.getTable())) {
-					Optional<ViewTable> fromTableOpt = view.getTables().stream()
-							.filter(t -> parsedColumn.getTable().equalsIgnoreCase(t.getName()) || 
-									parsedColumn.getTable().equalsIgnoreCase(t.getAlias()))
-							.findFirst();
-					if(fromTableOpt.isPresent()) {
-						viewColumn.setFrom(fromTableOpt.get());
-					}
-				} else {
-					ViewTable viewTable = computeViewTableFromViewColumn(viewColumn);
-					if(viewTable != null) {
-						viewColumn.setFrom(viewTable);
-					}
-				}
+
+				associateViewColumnWithTable(view, viewColumn, parsedColumn);
 			}
 		}
-		
-		validateViewQuery(view);
-		
-		return view;
 	}
-	
-	private static ViewTable computeViewTableFromViewColumn(ViewColumn viewColumn) {
-		
+
+	/**
+	 * Uses an explicit table name or alias when present. Otherwise, infers the
+	 * source table from the first matching column in the view's table order.
+	 */
+	private static void associateViewColumnWithTable(View view, ViewColumn viewColumn, ParsedColumn parsedColumn) {
+		if (!StringUtils.isNullOrWhite(parsedColumn.getTableQualifier())) {
+			Optional<ViewTable> matchingViewTable = view.getTables().stream()
+					.filter(t -> parsedColumn.getTableQualifier().equalsIgnoreCase(t.getName()) ||
+							parsedColumn.getTableQualifier().equalsIgnoreCase(t.getAlias()))
+					.findFirst();
+			if (matchingViewTable.isPresent()) {
+				viewColumn.setFrom(matchingViewTable.get());
+			}
+		} else {
+			ViewTable viewTable = inferSourceViewTable(viewColumn);
+			if (viewTable != null) {
+				viewColumn.setFrom(viewTable);
+			}
+		}
+	}
+
+	/**
+	 * Resolves the column against the candidate tables and returns the first view
+	 * table matching its owner's name. Ambiguities retain the existing first-match
+	 * behavior.
+	 */
+	private static ViewTable inferSourceViewTable(ViewColumn viewColumn) {
+
 		View view = EObjectUtils.getContainer(viewColumn, View.class);
-		
-		// First collect the view tables to look the column in
+
+		// Restrict the search to the known source, or keep the view's table order.
 		List<ViewTable> viewTables = new ArrayList<>();
-		
-		if(viewColumn.getFrom() != null) {
-			// The "from" table is specified then we must find the column in it
+
+		if (viewColumn.getFrom() != null) {
 			viewTables.add(viewColumn.getFrom());
 		} else {
-			// The "from" table is not specified then we must find the column in one of the ViewTables
 			viewTables.addAll(view.getTables());
 		}
-		
-		// Now that we know the tables where to look the column in, look for it
+
 		Column column = viewTables.stream()
-		.map(DatabaseServices::findTable)
-		.filter(Objects::nonNull)
-		.flatMap(t -> t.getColumns().stream())
-		.filter(c -> viewColumn.getName().equalsIgnoreCase(c.getName()))
-		.findFirst().orElse(null);
-		
-		// And finally crawl to the View Table
-		if(column != null) {
+				.map(DatabaseServices::resolveViewTable)
+				.filter(Objects::nonNull)
+				.flatMap(table -> table.getColumns().stream())
+				.filter(candidate -> viewColumn.getName().equalsIgnoreCase(candidate.getName()))
+				.findFirst().orElse(null);
+
+		// Map the resolved column owner back to the transient table of the view.
+		if (column != null) {
 			Table table = column.getOwner();
 			return view.getTables().stream()
 					.filter(vt -> vt.getName().equalsIgnoreCase(table.getName())).findFirst().orElse(null);
 		}
-		
+
 		return null;
 	}
-	
-	private static void validateViewQuery(View view) {
+
+	/** Refreshes validation markers in each open diagram displaying the view. */
+	private static void validateOpenDiagramsShowingView(View view) {
 		List<DDiagramEditor> openDDiagramEditorsShowingView = EclipseUtils.getOpenDDiagramEditors().stream()
 				.filter(dde -> dde.getRepresentation().getOwnedRepresentationElements()
 						.stream().flatMap(re -> re.getSemanticElements().stream())
 						.anyMatch(e -> e == view))
 				.collect(toList());
-		
+
 		for(DDiagramEditor dDiagramEditor : openDDiagramEditorsShowingView) {
 			SiriusUIUtils.validateDDiagramEditor(dDiagramEditor);
 		}
 	}
-	
+
 	public boolean isMldElement(AbstractTable element) {
 		DataBase dataBase = EObjectUtils.getContainerOrSelf(element, DataBase.class);
 		boolean isMldElement = dataBase.getUsedLibraries().stream()
@@ -608,7 +628,11 @@ public class DatabaseServices {
 		return viewElements;
 	}
 	
-	private static Table findTable(ViewTable viewTable) {
+	/**
+	 * Looks up a parsed table by name in the table container owning the view.
+	 * The current lookup is case-insensitive and restricted to that container.
+	 */
+	private static Table resolveViewTable(ViewTable viewTable) {
 		TableContainer tableContainer = EObjectUtils.getContainer(viewTable, TableContainer.class);
 		return tableContainer.getTables().stream()
 				.filter(Table.class::isInstance).map(Table.class::cast)
@@ -616,12 +640,12 @@ public class DatabaseServices {
 				.findFirst().orElse(null);
 	}
 	
-	private static Column findColumn(ViewColumn viewColumn) {
+	private static Column resolveViewColumn(ViewColumn viewColumn) {
 		if(viewColumn.getFrom() == null) {
 			return null;
  		}
  		
-		Table table = findTable(viewColumn.getFrom());
+		Table table = resolveViewTable(viewColumn.getFrom());
 		if(table == null) {
 			return null;
 		}
@@ -633,7 +657,7 @@ public class DatabaseServices {
 
 	public boolean isQueryValid(View view) {
 		
-		if(view.getTables().stream().anyMatch(t -> findTable(t) == null)) {
+		if(view.getTables().stream().anyMatch(t -> resolveViewTable(t) == null)) {
 			return false;
 		}
 		
@@ -641,7 +665,7 @@ public class DatabaseServices {
 			return false;
 		}
 		
-		if(view.getColumns().stream().anyMatch(c -> !c.getName().equals("*") && findColumn(c) == null)) {
+		if(view.getColumns().stream().anyMatch(c -> !c.getName().equals("*") && resolveViewColumn(c) == null)) {
 			return false;
 		}
 		
@@ -681,7 +705,7 @@ public class DatabaseServices {
 		StringBuilder message = new StringBuilder();
 		
 		List<ViewTable> tablesNotFound = view.getTables().stream()
-				.filter(t -> findTable(t) == null)
+				.filter(t -> resolveViewTable(t) == null)
 				.collect(toList());
 		tablesNotFound.forEach(t -> message.append(String.format("Table %s doesn't exist.\n", t.getName())));
 
@@ -694,7 +718,7 @@ public class DatabaseServices {
 		.filter(c -> !c.getName().equals("*")
 				&& !columnsFromNoTable.contains(c)
 				&& !tablesNotFound.contains(c.getFrom())
-				&& findColumn(c) == null)
+				&& resolveViewColumn(c) == null)
 		.forEach(c -> message.append(String.format("Column %s of table %s doesn't exist.\n", c.getName(), c.getFrom().getName())));
 
 		if(message.length() > 0) {

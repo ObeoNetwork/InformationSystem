@@ -74,8 +74,8 @@ import net.sf.jsqlparser.statement.select.Union;
 
 public class ViewContentFinder implements SelectVisitor, FromItemVisitor, ExpressionVisitor, ItemsListVisitor, SelectItemVisitor {
 	
-	private List<TblObject> visitedTables = new ArrayList<TblObject>();
-	private List<ColObject> visitedColumns = new ArrayList<ColObject>();
+	private final List<ParsedTable> visitedTables = new ArrayList<>();
+	private final List<ParsedColumn> visitedColumns = new ArrayList<>();
 
 	private String lastVisitedColumnAlias = "";
 
@@ -83,10 +83,10 @@ public class ViewContentFinder implements SelectVisitor, FromItemVisitor, Expres
 		select.getSelectBody().accept(this);
 	}
 
-	public List<TblObject> getTables(){
+	public List<ParsedTable> getTables(){
 		return visitedTables;
 	}
-	public  List<ColObject> getColumns() {
+	public  List<ParsedColumn> getColumns() {
 		return visitedColumns;
 	}
 
@@ -119,7 +119,7 @@ public class ViewContentFinder implements SelectVisitor, FromItemVisitor, Expres
 
 	// FromItemVisitor methods
 	public void visit(Table table) {
-		visitedTables.add(new TblObject(table.getName(), table.getAlias()));
+		visitedTables.add(new ParsedTable(table.getName(), table.getAlias()));
 	}
 
 	public void visit(SubSelect subSelect) {
@@ -147,8 +147,8 @@ public class ViewContentFinder implements SelectVisitor, FromItemVisitor, Expres
 				parameters += ", " + param.toString();
 			}
 		}
-		ColObject col = new ColObject(function.getName() + "("+parameters+")", "", lastVisitedColumnAlias);
-		visitedColumns.add(col);
+		ParsedColumn parsedColumn = new ParsedColumn(function.getName() + "("+parameters+")", "", lastVisitedColumnAlias);
+		visitedColumns.add(parsedColumn);
 	}
 
 	public void visit(InverseExpression inverseExpression) {
@@ -260,39 +260,39 @@ public class ViewContentFinder implements SelectVisitor, FromItemVisitor, Expres
 		if (lastVisitedColumnAlias == null) {
 			lastVisitedColumnAlias = "";
 		}
-		String tableName = null;
-		// Check table is not already parsed. Table name may be an alias.
-		if(tableColumn.getTable() != null && tableColumn.getTable().getName() != null) {
-			Table table = tableColumn.getTable();
-			tableName = tableColumn.getTable().getName();
-			boolean alreadyPresentTable = visitedTables.stream()
-					.anyMatch(tbl -> tbl.getAlias() != null && tbl.getAlias().equals(table.getName()) ||
-							tbl.getName().equals(table.getName()));
-			if (!alreadyPresentTable) {
-				visitedTables.add(new TblObject(table.getName(), table.getAlias()));
-			}
+		String tableQualifier = null;
+		if (tableColumn.getTable() != null && tableColumn.getTable().getName() != null) {
+			tableQualifier = tableColumn.getTable().getName();
+			registerTableQualifier(tableColumn.getTable());
 		}
 		
-		ColObject col = new ColObject(
+		ParsedColumn parsedColumn = new ParsedColumn(
 				tableColumn.getColumnName(),
-				tableName,
+				tableQualifier,
 				lastVisitedColumnAlias);
-		visitedColumns.add(col);
+		visitedColumns.add(parsedColumn);
 	}
 
 	public void visit(AllTableColumns allTableColumns) {
-		ColObject col = new ColObject("*", allTableColumns.getTable().getName(), lastVisitedColumnAlias);
-		if(allTableColumns.getTable() != null && allTableColumns.getTable().getName() != null) {
-			Table table = allTableColumns.getTable();
-			// Check table is not already parsed. Table name may be an alias.
-			boolean alreadyPresentTable = visitedTables.stream()
-					.anyMatch(tbl -> tbl.getAlias() != null && tbl.getAlias().equals(table.getName()) ||
-					tbl.getName().equals(table.getName()));
-			if (!alreadyPresentTable){
-				visitedTables.add(new TblObject(table.getName(), table.getAlias()));
-			}
+		ParsedColumn parsedColumn = new ParsedColumn("*", allTableColumns.getTable().getName(), lastVisitedColumnAlias);
+		registerTableQualifier(allTableColumns.getTable());
+		visitedColumns.add(parsedColumn);
+	}
+
+	/**
+	 * Registers a table qualifier found in a selected column unless it already
+	 * matches a visited table name or alias. Comparisons are case-sensitive.
+	 */
+	private void registerTableQualifier(Table table) {
+		if (table == null || table.getName() == null) {
+			return;
 		}
-		visitedColumns.add(col);
+		boolean alreadyRegistered = visitedTables.stream()
+				.anyMatch(visitedTable -> (visitedTable.getAlias() != null && visitedTable.getAlias().equals(table.getName()))
+						|| visitedTable.getName().equals(table.getName()));
+		if (!alreadyRegistered) {
+			visitedTables.add(new ParsedTable(table.getName(), table.getAlias()));
+		}
 	}
 
 	public void visit(CaseExpression caseExpression) {
@@ -350,8 +350,8 @@ public class ViewContentFinder implements SelectVisitor, FromItemVisitor, Expres
 
 	// SelectItemVisitor methods
 	public void visit(AllColumns arg0) {
-		ColObject col = new ColObject("*","", lastVisitedColumnAlias);
-		visitedColumns.add(col);
+		ParsedColumn parsedColumn = new ParsedColumn("*","", lastVisitedColumnAlias);
+		visitedColumns.add(parsedColumn);
 	}
 
 	public void visit(SelectExpressionItem selectExpressionItem) {
