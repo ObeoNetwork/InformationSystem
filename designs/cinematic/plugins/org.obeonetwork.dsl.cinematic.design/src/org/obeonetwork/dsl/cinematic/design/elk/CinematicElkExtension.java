@@ -14,13 +14,26 @@
  * ************************************************************************* */
 package org.obeonetwork.dsl.cinematic.design.elk;
 
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_ABORT_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_ACTION_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_ASYNC_EVENT_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_DECISION_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_FINAL_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_FLOW_EVENTS_ID;
 import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_INITIAL_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_SUBFLOW_STATE_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_VIEW_CONTAINER_ID;
+import static org.obeonetwork.dsl.cinematic.design.ICinematicViewpoint.FLOW_DIAGRAM_VIEW_STATE_ID;
 
 import java.util.stream.Stream;
 
 import org.eclipse.elk.alg.layered.options.LayerConstraint;
 import org.eclipse.elk.alg.layered.options.LayeredMetaDataProvider;
+import org.eclipse.elk.core.options.CoreOptions;
+import org.eclipse.elk.core.options.SizeConstraint;
 import org.eclipse.elk.core.service.LayoutMapping;
+import org.eclipse.elk.graph.ElkEdge;
 import org.eclipse.elk.graph.ElkNode;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.gef.GraphicalEditPart;
@@ -65,6 +78,10 @@ public class CinematicElkExtension implements IELKLayoutExtension {
 				.filter(node -> getSemanticTarget(node, layoutMapping) instanceof FinalState);
 		finalStateNodes.forEach(node -> node.setProperty(
 				LayeredMetaDataProvider.LAYERING_LAYER_CONSTRAINT, LayerConstraint.LAST_SEPARATE));
+		// Set a fixed size for some elements of this diagram to keep the size before and after the ELK layout
+		final Stream<ElkNode> fixedSizeNodes = ElkUtils
+				.streamAllNodes(layoutMapping.getLayoutGraph(), node -> ElkUtils.isMappingNamed(node, layoutMapping, FLOW_DIAGRAM_ABORT_STATE_ID, FLOW_DIAGRAM_ACTION_STATE_ID, FLOW_DIAGRAM_ASYNC_EVENT_STATE_ID, FLOW_DIAGRAM_DECISION_STATE_ID, FLOW_DIAGRAM_FINAL_STATE_ID, FLOW_DIAGRAM_FINAL_STATE_ID, FLOW_DIAGRAM_FLOW_EVENTS_ID, FLOW_DIAGRAM_INITIAL_STATE_ID, FLOW_DIAGRAM_SUBFLOW_STATE_ID, FLOW_DIAGRAM_VIEW_CONTAINER_ID, FLOW_DIAGRAM_VIEW_STATE_ID));
+		fixedSizeNodes.forEach(node -> node.setProperty(CoreOptions.NODE_SIZE_CONSTRAINTS, SizeConstraint.fixed()));
 	}
 
 	/**
