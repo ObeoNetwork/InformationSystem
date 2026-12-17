@@ -10,19 +10,35 @@
  *******************************************************************************/
 package org.obeonetwork.dsl.database.view.parser;
 
-/** A table name and its optional SQL alias extracted from a view query. */
+import org.obeonetwork.utils.common.StringUtils;
+
+/** A table name, optional schema and SQL alias extracted from a view query. */
 public class ParsedTable {
 
+	private final String schemaName;
 	private final String name;
 	private final String alias;
 
-	ParsedTable(String name, String alias) {
+	ParsedTable(String schemaName, String name, String alias) {
+		this.schemaName = schemaName;
 		this.name = name;
 		this.alias = alias;
 	}
 
+	ParsedTable(String name, String alias) {
+		this(null, name, alias);
+	}
+
 	ParsedTable(String name) {
 		this(name, "");
+	}
+
+	public String getSchemaName() {
+		return schemaName;
+	}
+
+	public String getQualifiedName() {
+		return StringUtils.isNullOrWhite(schemaName) ? name : schemaName + "." + name;
 	}
 
 	public String getName() {

@@ -54,6 +54,7 @@ import org.obeonetwork.dsl.database.Index;
 import org.obeonetwork.dsl.database.IndexElement;
 import org.obeonetwork.dsl.database.NamedElement;
 import org.obeonetwork.dsl.database.Sequence;
+import org.obeonetwork.dsl.database.Schema;
 import org.obeonetwork.dsl.database.Table;
 import org.obeonetwork.dsl.database.TableContainer;
 import org.obeonetwork.dsl.database.View;
@@ -513,7 +514,7 @@ public class DatabaseServices {
 		if (parsedTables != null) {
 			for (ParsedTable parsedTable : parsedTables) {
 				ViewTable viewTable = DatabaseFactory.eINSTANCE.createViewTable();
-				viewTable.setName(parsedTable.getName());
+				viewTable.setName(parsedTable.getQualifiedName());
 				viewTable.setAlias(parsedTable.getAlias());
 				view.getTables().add(viewTable);
 			}
@@ -556,8 +557,8 @@ public class DatabaseServices {
 
 	/**
 	 * Resolves the column against the candidate tables and returns the first view
-	 * table matching its owner's name. Ambiguities retain the existing first-match
-	 * behavior.
+	 * table resolving to its owner. Comparing model objects keeps homonymous
+	 * tables from different schemas distinct. Ambiguous columns retain the first match.
 	 */
 	private static ViewTable inferSourceViewTable(ViewColumn viewColumn) {
 
@@ -583,7 +584,7 @@ public class DatabaseServices {
 		if (resolvedColumn != null) {
 			Table owningTable = resolvedColumn.getOwner();
 			return view.getTables().stream()
-					.filter(candidateViewTable -> candidateViewTable.getName().equalsIgnoreCase(owningTable.getName())).findFirst().orElse(null);
+					.filter(candidateViewTable -> resolveViewTable(candidateViewTable) == owningTable).findFirst().orElse(null);
 		}
 
 		return null;
@@ -628,17 +629,36 @@ public class DatabaseServices {
 	}
 	
 	/**
-	 * Looks up a parsed table by name in the table container owning the view.
-	 * The current lookup is case-insensitive and restricted to that container.
+	 * Resolves an unqualified name in the view's table container, or a qualified
+	 * SCHEMA.TABLE name among the schemas of the same database. Unknown schemas
+	 * and tables return null, leaving validation responsible for the warning.
 	 */
 	private static Table resolveViewTable(ViewTable viewTable) {
 		TableContainer tableContainer = EObjectUtils.getContainer(viewTable, TableContainer.class);
-		return tableContainer.getTables().stream()
-				.filter(Table.class::isInstance).map(Table.class::cast)
-				.filter(t -> viewTable.getName().equalsIgnoreCase(t.getName()))
-				.findFirst().orElse(null);
+		String tableName = viewTable.getName();
+		if (!tableName.contains(".")) {
+			return tableContainer.getTables().stream()
+					.filter(Table.class::isInstance).map(Table.class::cast)
+					.filter(table -> tableName.equalsIgnoreCase(table.getName()))
+					.findFirst().orElse(null);
+		}
+
+		DataBase database = EObjectUtils.getContainerOrSelf(tableContainer, DataBase.class);
+		if (database == null) {
+			return null;
+		}
+		for (Schema schema : database.getSchemas()) {
+			Optional<Table> matchingTable = schema.getTables().stream()
+					.filter(Table.class::isInstance).map(Table.class::cast)
+					.filter(table -> tableName.equalsIgnoreCase(schema.getName() + "." + table.getName()))
+					.findFirst();
+			if (matchingTable.isPresent()) {
+				return matchingTable.get();
+			}
+		}
+		return null;
 	}
-	
+
 	private static Column resolveViewColumn(ViewColumn viewColumn) {
 		if(viewColumn.getFrom() == null) {
 			return null;

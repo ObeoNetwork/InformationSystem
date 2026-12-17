@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.obeonetwork.utils.common.StringUtils;
+
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.AllComparisonExpression;
 import net.sf.jsqlparser.expression.AnyComparisonExpression;
@@ -147,7 +149,7 @@ public class ViewQueryParser implements SelectVisitor, FromItemVisitor, Expressi
 
 	// FromItemVisitor methods
 	public void visit(Table table) {
-		parsedTables.add(new ParsedTable(table.getName(), table.getAlias()));
+		parsedTables.add(new ParsedTable(table.getSchemaName(), table.getName(), table.getAlias()));
 	}
 
 	public void visit(SubSelect subSelect) {
@@ -288,11 +290,7 @@ public class ViewQueryParser implements SelectVisitor, FromItemVisitor, Expressi
 		if (currentColumnAlias == null) {
 			currentColumnAlias = "";
 		}
-		String tableQualifier = null;
-		if (tableColumn.getTable() != null && tableColumn.getTable().getName() != null) {
-			tableQualifier = tableColumn.getTable().getName();
-			registerTableQualifier(tableColumn.getTable());
-		}
+		String tableQualifier = resolveColumnTableQualifier(tableColumn.getTable());
 
 		ParsedColumn parsedColumn = new ParsedColumn(
 				tableColumn.getColumnName(),
@@ -302,25 +300,46 @@ public class ViewQueryParser implements SelectVisitor, FromItemVisitor, Expressi
 	}
 
 	public void visit(AllTableColumns allTableColumns) {
-		ParsedColumn parsedColumn = new ParsedColumn("*", allTableColumns.getTable().getName(), currentColumnAlias);
-		registerTableQualifier(allTableColumns.getTable());
+		String tableQualifier = resolveColumnTableQualifier(allTableColumns.getTable());
+		ParsedColumn parsedColumn = new ParsedColumn("*", tableQualifier, currentColumnAlias);
 		parsedColumns.add(parsedColumn);
 	}
 
 	/**
-	 * Registers a table qualifier found in a selected column unless it already
-	 * matches a visited table name or alias. Comparisons are case-sensitive.
+	 * Resolves the qualifier of a selected column against the tables collected from
+	 * FROM and JOIN. In {@code SELECT p.id FROM S1.T p}, {@code table.getName()}
+	 * is {@code p}, which matches a collected table's alias, rather than an alias
+	 * obtained from {@code table.getAlias()}.
+	 * <p>
+	 * Returns a matching alias unchanged so separate occurrences of the same table
+	 * in a self-join remain distinguishable. Otherwise, returns the qualified name
+	 * of the matched table. A short name can match a table declared with a schema,
+	 * while a qualified name only matches that schema and table. Comparisons are
+	 * case-sensitive and ambiguous short names retain the first match.
+	 * <p>
+	 * Registers the table when no declaration matches, so validation can report it.
+	 *
+	 * @param table the SQL table qualifier attached to the selected column
+	 * @return the matching alias or qualified table name, or null if no qualifier
+	 *         name is provided
 	 */
-	private void registerTableQualifier(Table table) {
+	private String resolveColumnTableQualifier(Table table) {
 		if (table == null || table.getName() == null) {
-			return;
+			return null;
 		}
-		boolean alreadyRegistered = parsedTables.stream()
-				.anyMatch(parsedTable -> (parsedTable.getAlias() != null && parsedTable.getAlias().equals(table.getName()))
-						|| parsedTable.getName().equals(table.getName()));
-		if (!alreadyRegistered) {
-			parsedTables.add(new ParsedTable(table.getName(), table.getAlias()));
+		ParsedTable qualifier = new ParsedTable(table.getSchemaName(), table.getName(), table.getAlias());
+		boolean hasSchema = !StringUtils.isNullOrWhite(qualifier.getSchemaName());
+		for (ParsedTable parsedTable : parsedTables) {
+			if (!hasSchema && qualifier.getName().equals(parsedTable.getAlias())) {
+				return qualifier.getName();
+			}
+			if (parsedTable.getQualifiedName().equals(qualifier.getQualifiedName())
+					|| (!hasSchema && parsedTable.getName().equals(qualifier.getName()))) {
+				return parsedTable.getQualifiedName();
+			}
 		}
+		parsedTables.add(qualifier);
+		return qualifier.getQualifiedName();
 	}
 
 	public void visit(CaseExpression caseExpression) {
