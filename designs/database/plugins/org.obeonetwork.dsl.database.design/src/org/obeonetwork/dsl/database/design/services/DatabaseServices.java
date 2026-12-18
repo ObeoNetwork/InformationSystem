@@ -616,9 +616,12 @@ public class DatabaseServices {
 	}
 	
 	/**
-	 * Resolves an unqualified name in the view's table container, or a qualified
-	 * SCHEMA.TABLE name among the schemas of the same database. Unknown schemas
-	 * and tables return null, leaving validation responsible for the warning.
+	 * Finds the model table referenced by a view table.
+	 * An unqualified name is searched in the view's table container.
+	 * A SCHEMA.TABLE name is searched in the schemas of the same database.
+	 *
+	 * @param viewTable a table extracted from the view's SQL query
+	 * @return the matching model table, or null if it cannot be found
 	 */
 	private static Table resolveViewTable(ViewTable viewTable) {
 		TableContainer tableContainer = EObjectUtils.getContainer(viewTable, TableContainer.class);
