@@ -46,39 +46,39 @@ public class ViewQueryChangeTrigger implements ModelChangeTrigger{
 
 	@Override
 	public Option<Command> localChangesAboutToCommit(Collection<Notification> notifications) {
-		List<Notification> queryChangeNotifications = notifications.stream().filter(IS_QUERY_CHANGE).collect(Collectors.toList());
-		for(Notification notification: queryChangeNotifications) {
-			final View view = (View) notification.getNotifier();
-			final String query = view.getQuery();
-			final Session session = SessionManager.INSTANCE.getSession(view);
-			final TransactionalEditingDomain domain = session.getTransactionalEditingDomain();
+		List<View> changedViews = notifications.stream()
+				.filter(IS_QUERY_CHANGE)
+				.map(notification -> (View) notification.getNotifier())
+				.distinct()
+				.collect(Collectors.toList());
+		if (changedViews.isEmpty()) {
+			return Options.newNone();
+		}
 
-			if (!StringUtils.isNullOrWhite(query)) {
-				final Command command = new RecordingCommand(domain) {
+		Session session = SessionManager.INSTANCE.getSession(changedViews.get(0));
+		TransactionalEditingDomain ted = session.getTransactionalEditingDomain();
+		Command command = new RecordingCommand(ted) {
+			@Override
+			protected void doExecute() {
+				for (View view : changedViews) {
+					updateViewContent(view);
+				}
+			}
+		};
+		return Options.newSome(command);
+	}
 
-					@Override
-					protected void doExecute() {
-						DatabaseServices.updateViewContent(view);
-					}
-				};
-				return Options.newSome(command);
-			} else {
-				final Command command = new RecordingCommand(domain) {
-
-					@Override
-					protected void doExecute() {
-						if (view.getColumns() != null){
-							view.getColumns().clear();
-						}
-						if (view.getTables() != null) {
-							view.getTables().clear();
-						}
-					}
-				};
-				return Options.newSome(command);
+	private static void updateViewContent(View view) {
+		if (!StringUtils.isNullOrWhite(view.getQuery())) {
+			DatabaseServices.updateViewContent(view);
+		} else {
+			if (view.getColumns() != null) {
+				view.getColumns().clear();
+			}
+			if (view.getTables() != null) {
+				view.getTables().clear();
 			}
 		}
-		return Options.newNone();
 	}
 
 	@Override
@@ -87,22 +87,10 @@ public class ViewQueryChangeTrigger implements ModelChangeTrigger{
 	}
 
 
-	/**
-	 * Filter Query modification notifications.
-	 */
-	public static final Predicate<Notification> IS_QUERY_CHANGE = new Predicate<Notification>() {
+	/** Filters actual changes to the view's SQL query. */
+	public static final Predicate<Notification> IS_QUERY_CHANGE = notification ->
+			!notification.isTouch()
+			&& notification.getEventType() == Notification.SET
+			&& notification.getFeature() == DatabasePackage.Literals.VIEW__QUERY;
 
-		/**
-		 * {@inheritDoc}
-		 */
-		@Override
-		public boolean test(Notification input) {
-			if (input.isTouch())
-				return false;
-			if (input.getEventType() == Notification.ADD || input.getEventType() == Notification.ADD_MANY || input.getEventType() == Notification.SET) {
-				return input.getFeature() == DatabasePackage.Literals.VIEW__QUERY;
-			}
-			return false;
-		}
-	};
 }
