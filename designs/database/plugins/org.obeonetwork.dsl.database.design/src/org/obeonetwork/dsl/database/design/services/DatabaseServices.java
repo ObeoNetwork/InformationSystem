@@ -490,6 +490,19 @@ public class DatabaseServices {
 	 * @return the supplied view
 	 */
 	public static View updateViewContent(View view) {
+		rebuildViewContent(view);
+		validateOpenDiagramsShowingView(view);
+		return view;
+	}
+
+	/**
+	 * Rebuilds the transient tables and columns from the SQL query without
+	 * refreshing diagram validation. The caller owns the write command when the
+	 * view belongs to a transactional editing domain.
+	 *
+	 * @return the supplied view
+	 */
+	public static View rebuildViewContent(View view) {
 		// Clear view content
 		if (view.getColumns() != null) {
 			view.getColumns().clear();
@@ -504,8 +517,6 @@ public class DatabaseServices {
 
 		rebuildViewTables(view, queryParser.getTables());
 		rebuildViewColumns(view, queryParser.getColumns());
-
-		validateOpenDiagramsShowingView(view);
 
 		return view;
 	}
