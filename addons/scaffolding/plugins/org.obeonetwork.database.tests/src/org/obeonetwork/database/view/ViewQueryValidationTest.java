@@ -10,9 +10,12 @@
  *******************************************************************************/
 package org.obeonetwork.database.view;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -82,6 +85,34 @@ public class ViewQueryValidationTest {
         assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
         assertSame(view.getTables().get(0), view.getColumns().get(0).getFrom());
         assertSame(view.getTables().get(1), view.getColumns().get(1).getFrom());
+    }
+
+    @Test
+    public void resolvesMixedQualifiersInAQueryWithSeveralJoins() {
+        createTable(schema2, "T", "id", "code_s2");
+        createTable(schema1, "Adresse", "id", "ville", "code_postal");
+        setQuery("""
+                SELECT employe.code_s1 AS employee_code,
+                       responsable.code_s1 AS manager_code,
+                       distant.code_s2 AS external_code,
+                       S1.Adresse.ville AS city,
+                       code_postal AS postal_code
+                FROM S1.T employe
+                LEFT JOIN S1.T responsable ON employe.id = responsable.id
+                JOIN S2.T distant ON employe.id = distant.id
+                LEFT JOIN S1.Adresse ON employe.id = S1.Adresse.id
+                WHERE distant.code_s2 IS NOT NULL
+                  AND (S1.Adresse.code_postal = '75001' OR responsable.id IS NULL)
+                ORDER BY employe.code_s1, distant.code_s2
+                """);
+
+        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertEquals(4, view.getTables().size());
+        assertEquals(List.of("employee_code", "manager_code", "external_code", "city", "postal_code"),
+                view.getColumns().stream().map(column -> column.getAlias()).toList());
+        assertEquals(List.of(view.getTables().get(0), view.getTables().get(1), view.getTables().get(2),
+                view.getTables().get(3), view.getTables().get(3)),
+                view.getColumns().stream().map(column -> column.getFrom()).toList());
     }
 
     @Test
