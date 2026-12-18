@@ -19,7 +19,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -522,26 +521,22 @@ public class DatabaseServices {
 	}
 
 	private static void rebuildViewTables(View view, List<ParsedTable> parsedTables) {
-		if (parsedTables != null) {
-			for (ParsedTable parsedTable : parsedTables) {
-				ViewTable viewTable = DatabaseFactory.eINSTANCE.createViewTable();
-				viewTable.setName(parsedTable.getQualifiedName());
-				viewTable.setAlias(parsedTable.getAlias());
-				view.getTables().add(viewTable);
-			}
+		for (ParsedTable parsedTable : parsedTables) {
+			ViewTable viewTable = DatabaseFactory.eINSTANCE.createViewTable();
+			viewTable.setName(parsedTable.getQualifiedName());
+			viewTable.setAlias(parsedTable.getAlias());
+			view.getTables().add(viewTable);
 		}
 	}
 
 	private static void rebuildViewColumns(View view, List<ParsedColumn> parsedColumns) {
-		if (parsedColumns != null) {
-			for (ParsedColumn parsedColumn : parsedColumns) {
-				ViewColumn viewColumn = DatabaseFactory.eINSTANCE.createViewColumn();
-				viewColumn.setName(parsedColumn.getName());
-				viewColumn.setAlias(parsedColumn.getAlias());
-				view.getColumns().add(viewColumn);
+		for (ParsedColumn parsedColumn : parsedColumns) {
+			ViewColumn viewColumn = DatabaseFactory.eINSTANCE.createViewColumn();
+			viewColumn.setName(parsedColumn.getName());
+			viewColumn.setAlias(parsedColumn.getAlias());
+			view.getColumns().add(viewColumn);
 
-				associateViewColumnWithTable(view, viewColumn, parsedColumn);
-			}
+			associateViewColumnWithTable(view, viewColumn, parsedColumn);
 		}
 	}
 
@@ -567,38 +562,19 @@ public class DatabaseServices {
 	}
 
 	/**
-	 * Resolves the column against the candidate tables and returns the first view
-	 * table resolving to its owner. Comparing model objects keeps homonymous
-	 * tables from different schemas distinct. Ambiguous columns retain the first match.
+	 * Infers the source from the first view table containing a column with the
+	 * requested name. The order of tables in the view determines the result when
+	 * several tables contain a matching column.
 	 */
 	private static ViewTable inferSourceViewTable(ViewColumn viewColumn) {
-
 		View view = EObjectUtils.getContainer(viewColumn, View.class);
-
-		// Restrict the search to the known source, or keep the view's table order.
-		List<ViewTable> candidateViewTables = new ArrayList<>();
-
-		if (viewColumn.getFrom() != null) {
-			candidateViewTables.add(viewColumn.getFrom());
-		} else {
-			candidateViewTables.addAll(view.getTables());
-		}
-
-		Column resolvedColumn = candidateViewTables.stream()
-				.map(DatabaseServices::resolveViewTable)
-				.filter(Objects::nonNull)
-				.flatMap(resolvedTable -> resolvedTable.getColumns().stream())
-				.filter(candidateColumn -> viewColumn.getName().equalsIgnoreCase(candidateColumn.getName()))
+		return view.getTables().stream()
+				.filter(viewTable -> {
+					Table table = resolveViewTable(viewTable);
+					return table != null && table.getColumns().stream()
+							.anyMatch(column -> viewColumn.getName().equalsIgnoreCase(column.getName()));
+				})
 				.findFirst().orElse(null);
-
-		// Map the resolved column owner back to the transient table of the view.
-		if (resolvedColumn != null) {
-			Table owningTable = resolvedColumn.getOwner();
-			return view.getTables().stream()
-					.filter(candidateViewTable -> resolveViewTable(candidateViewTable) == owningTable).findFirst().orElse(null);
-		}
-
-		return null;
 	}
 
 	/** Refreshes validation markers in each open diagram displaying the view. */
