@@ -29,7 +29,6 @@ import org.obeonetwork.dsl.database.design.services.DatabaseServices;
 
 public class ViewQueryValidationTest {
 
-    private final DatabaseServices services = new DatabaseServices();
     private Schema schema1;
     private Schema schema2;
     private View view;
@@ -48,41 +47,41 @@ public class ViewQueryValidationTest {
     @Test
     public void resolvesQualifiedTablesButKeepsUnqualifiedNamesLocal() {
         setQuery("SELECT * FROM S1.T");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
 
         setQuery("SELECT * FROM T");
-        assertFalse(services.isQueryValid(view));
-        assertTrue(services.queryValidationMessage(view).contains("Table T doesn't exist."));
+        assertFalse(DatabaseServices.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view).contains("Table T doesn't exist."));
 
         schema1.getTables().add(view);
         setQuery("SELECT * FROM T");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
     }
 
     @Test
     public void resolvesColumnsOfHomonymousTablesWithAliasesAndQualifiedNames() {
         createTable(schema2, "T", "id", "code_s2");
         setQuery("SELECT a.code_s1, b.code_s2 FROM S1.T a JOIN S2.T b ON a.id = b.id");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
 
         setQuery("SELECT a.code_s2 FROM S1.T a JOIN S2.T b ON a.id = b.id");
-        assertFalse(services.isQueryValid(view));
-        assertTrue(services.queryValidationMessage(view).contains("Column code_s2 of table S1.T doesn't exist."));
+        assertFalse(DatabaseServices.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view).contains("Column code_s2 of table S1.T doesn't exist."));
 
         setQuery("SELECT S1.T.code_s1, S2.T.code_s2 FROM S1.T JOIN S2.T ON S1.T.id = S2.T.id");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
 
         // The unqualified column only exists in S2.T. Its owner must not be
         // confused with the first table in the query, S1.T.
         setQuery("SELECT code_s2 FROM S1.T JOIN S2.T ON S1.T.id = S2.T.id");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
         assertSame(view.getTables().get(1), view.getColumns().get(0).getFrom());
     }
 
     @Test
     public void keepsSelfJoinOccurrencesDistinct() {
         setQuery("SELECT a.id, b.code_s1 FROM S1.T a JOIN S1.T b ON a.id = b.id");
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
         assertSame(view.getTables().get(0), view.getColumns().get(0).getFrom());
         assertSame(view.getTables().get(1), view.getColumns().get(1).getFrom());
     }
@@ -106,7 +105,7 @@ public class ViewQueryValidationTest {
                 ORDER BY employe.code_s1, distant.code_s2
                 """);
 
-        assertTrue(services.queryValidationMessage(view), services.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view), DatabaseServices.isQueryValid(view));
         assertEquals(4, view.getTables().size());
         assertEquals(List.of("employee_code", "manager_code", "external_code", "city", "postal_code"),
                 view.getColumns().stream().map(column -> column.getAlias()).toList());
@@ -118,12 +117,12 @@ public class ViewQueryValidationTest {
     @Test
     public void reportsUnknownSchemasAndTables() {
         setQuery("SELECT * FROM INCONNU.T");
-        assertFalse(services.isQueryValid(view));
-        assertTrue(services.queryValidationMessage(view).contains("Table INCONNU.T doesn't exist."));
+        assertFalse(DatabaseServices.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view).contains("Table INCONNU.T doesn't exist."));
 
         setQuery("SELECT * FROM S1.TABLE_INCONNUE");
-        assertFalse(services.isQueryValid(view));
-        assertTrue(services.queryValidationMessage(view).contains("Table S1.TABLE_INCONNUE doesn't exist."));
+        assertFalse(DatabaseServices.isQueryValid(view));
+        assertTrue(DatabaseServices.queryValidationMessage(view).contains("Table S1.TABLE_INCONNUE doesn't exist."));
     }
 
     private void setQuery(String sqlQuery) {

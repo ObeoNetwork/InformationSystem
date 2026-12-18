@@ -87,7 +87,7 @@ public class DatabaseServices {
 	 * @param tableContainer
 	 * @return foreignKeys
 	 */
-	public List<ForeignKey> getForeignKeys(TableContainer tableContainer, DSemanticDiagram diagram){
+	public static List<ForeignKey> getForeignKeys(TableContainer tableContainer, DSemanticDiagram diagram){
 		List<ForeignKey> foreignKeys = new ArrayList<ForeignKey>();
 		List<AbstractTable> tables = tableContainer.getTables();
 		for (AbstractTable abstractTable : tables) {
@@ -108,7 +108,7 @@ public class DatabaseServices {
 	}
 	
 	
-	public ForeignKey createForeignKey(Table source, Table target) {
+	public static ForeignKey createForeignKey(Table source, Table target) {
 		ForeignKey fk = DatabaseFactory.eINSTANCE.createForeignKey();
 		source.getForeignKeys().add(fk);
 		
@@ -117,7 +117,7 @@ public class DatabaseServices {
 	}
 
 
-	public ForeignKey setForeignKeyTarget(ForeignKey fk, Table target) {
+	public static ForeignKey setForeignKeyTarget(ForeignKey fk, Table target) {
 		fk.setTarget(target);
 		Table source = fk.getSourceTable();
 		if (target.getPrimaryKey() != null) {
@@ -151,7 +151,7 @@ public class DatabaseServices {
 	 * @param tableContainer the target container in which the table will be pasted
 	 * @param copiedTable    the table to paste (may be modified in-place)
 	 */
-	public void pasteTableToTableContainer(TableContainer tableContainer, Table copiedTable) {
+	public static void pasteTableToTableContainer(TableContainer tableContainer, Table copiedTable) {
 		databaseGenericPaste(tableContainer, copiedTable);
 		if (isTableFromOtherDatabaseType(copiedTable,  tableContainer)) {
 			
@@ -191,7 +191,7 @@ public class DatabaseServices {
 	 * @param container
 	 * @param copiedElement
 	 */
-	private void databaseGenericPaste(DatabaseElement container, DatabaseElement copiedElement) {
+	private static void databaseGenericPaste(DatabaseElement container, DatabaseElement copiedElement) {
 		EReference containementRef = container.eClass().getEAllStructuralFeatures().stream()
 				.filter(EReference.class::isInstance)
 				.map(EReference.class::cast)
@@ -210,14 +210,14 @@ public class DatabaseServices {
 	 * @param table
 	 * @param copiedColumn
 	 */
-	public void pasteColumnToTable(Table table, Column copiedColumn) {
+	public static void pasteColumnToTable(Table table, Column copiedColumn) {
 		databaseGenericPaste(table, copiedColumn);
 		if (isColumnFromOtherDatabaseType(copiedColumn, table)) {
 				((TypeInstance) copiedColumn.getType()).setNativeType(null);
 		}
 	}
 	
-	private Column getOrCreateColumn(Table table, Column referenceColumn) {
+	private static Column getOrCreateColumn(Table table, Column referenceColumn) {
 		
 		// Check if a column with the same name already exists
 		if (referenceColumn.getName() != null) {
@@ -242,7 +242,7 @@ public class DatabaseServices {
 	 * @param diagram DSemanticDiagram diagram used to check for already displayed tables
 	 * @return List of tables
 	 */
-	public List<Table> allSelectableExternalTables (TableContainer context, DSemanticDiagram diagram){
+	public static List<Table> allSelectableExternalTables (TableContainer context, DSemanticDiagram diagram){
 		// Retrieve all non Referenced External Tables
 				List<Table> allNonReferencedExternalTables = allNonReferencedExternalTables(context);
 				List<Table> tablesInDiagram = new ArrayList<Table>();
@@ -265,7 +265,7 @@ public class DatabaseServices {
 	 * @param diagram DSemanticDiagram diagram used to check for already displayed tables and database type
 	 * @return List of tables
 	 */
-	public List<Table> allMatchingExternalTables(TableContainer context, DSemanticDiagram diagram) {
+	public static List<Table> allMatchingExternalTables(TableContainer context, DSemanticDiagram diagram) {
 		// Retrieve all non Referenced External Tables
 		final List<Table> allSelectableExternalTables = allSelectableExternalTables(context, diagram);
 		// Get the used lib type from the container database
@@ -287,7 +287,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Tables
 	 */
-	public List<Table> allNonReferencedExternalTables(TableContainer context) {
+	public static List<Table> allNonReferencedExternalTables(TableContainer context) {
 		// Retrieve all external Tables
 		List<Table> allExternalTables = allExternalTables(context);
 		// Remove all referenced Tables present in all Externals Tables
@@ -300,7 +300,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Tables
 	 */
-	public List<Table> allReferencedExternalTables(TableContainer context) {
+	public static List<Table> allReferencedExternalTables(TableContainer context) {
 		// Retrieve all external Tables
 		List<Table> allReferencedTables = allReferencedTables(context);
 		// Remove all referenced Tables present in all Externals Tables
@@ -313,7 +313,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Tables
 	 */
-	public List<Table> allExternalTables(TableContainer context) {
+	public static List<Table> allExternalTables(TableContainer context) {
 		// Retrieve all Tables
 		List<Table> allTables = allTables(context);
 		// Remove all tables from DataBase present in all tables
@@ -326,7 +326,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Tables
 	 */
-	public List<Table> allReferencedTables(TableContainer context) {
+	public static List<Table> allReferencedTables(TableContainer context) {
 		// Retrieve all tables
 		List<AbstractTable> abstractTables = context.getTables();
 		List<Table> tables = new ArrayList<Table>();
@@ -359,7 +359,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Tables
 	 */
-	public List<Table> allTables(TableContainer context) {
+	public static List<Table> allTables(TableContainer context) {
 		EcoreServices ecoreServices = new EcoreServices();
 		// Retrieve all roots from context
 		Collection<EObject> allRoots = ecoreServices.allRoots(context);
@@ -380,7 +380,7 @@ public class DatabaseServices {
 	 * @param context the Table Container 
 	 * @return list of Table Container 
 	 */
-	public List<Sequence> allSequencesList(TableContainer tableContainer){
+	public static List<Sequence> allSequencesList(TableContainer tableContainer){
 		List<Sequence> list = new ArrayList<Sequence>(tableContainer.getSequences());
 		Collections.sort(list, new Comparator<Sequence>() {
 			@Override
@@ -402,7 +402,7 @@ public class DatabaseServices {
 	 * @param tableContainer
 	 * @return
 	 */
-	public TableContainer tableContainerWithSequences(TableContainer tableContainer){
+	public static TableContainer tableContainerWithSequences(TableContainer tableContainer){
 		if (!tableContainer.getSequences().isEmpty()) {
 			return tableContainer;
 		} else {
@@ -418,7 +418,7 @@ public class DatabaseServices {
 	 * @param elementView element mapping
 	 * @return true if element is a TableContainer and correspond to the diagram semantic element
 	 */
-	public boolean sequenceCreationPreCondition(EObject element, DDiagramElement elementView){
+	public static boolean sequenceCreationPreCondition(EObject element, DDiagramElement elementView){
 		DDiagram diagram = elementView.getParentDiagram();
 		// Check if element select for creation is the diagram semantic element
 		// to avoid to create  Sequence in schema in datatbase diagram
@@ -435,7 +435,7 @@ public class DatabaseServices {
 	 * @param elementView element mapping diagram
 	 * @return true if diagram semantic element is a TableContainer
 	 */
-	public boolean sequenceCreationPreCondition(EObject element, DDiagram elementView){
+	public static boolean sequenceCreationPreCondition(EObject element, DDiagram elementView){
 		if (element instanceof TableContainer){
 			return true;
 		}
@@ -447,7 +447,7 @@ public class DatabaseServices {
 	 * @param tableContainer
 	 * @return list of views or empty list.
 	 */
-	public List<View> getViews(TableContainer tableContainer){
+	public static List<View> getViews(TableContainer tableContainer){
 		List<AbstractTable> tables = tableContainer.getTables();
 		List<View> result = new ArrayList<View>();
 		
@@ -467,7 +467,7 @@ public class DatabaseServices {
 	 * They need to be be computed at the opening of the diagram.
 	 * @param view to initialize.
 	 */
-	private void initializeViewContent(View view) {
+	private static void initializeViewContent(View view) {
 		/* The tables and the columns references are transient. 
 		 * Initializing the transient reference is a workaround 
 		 * to avoid some diagram refresh problems.
@@ -614,7 +614,7 @@ public class DatabaseServices {
 		}
 	}
 
-	public boolean isMldElement(AbstractTable element) {
+	public static boolean isMldElement(AbstractTable element) {
 		DataBase dataBase = EObjectUtils.getContainerOrSelf(element, DataBase.class);
 		boolean isMldElement = dataBase.getUsedLibraries().stream()
 				.map(lib -> lib.eResource().getURI())
@@ -622,7 +622,7 @@ public class DatabaseServices {
 		return isMldElement;
 	}	
 	
-	public List<ViewElement> getViewElementsOrderedForDatabaseDiagram(View view) {
+	public static List<ViewElement> getViewElementsOrderedForDatabaseDiagram(View view) {
 		List<ViewElement> viewElements = new ArrayList<>();
 		
 		view.getColumns().stream()
@@ -685,7 +685,7 @@ public class DatabaseServices {
 				.findFirst().orElse(null);
 	}
 
-	public boolean isQueryValid(View view) {
+	public static boolean isQueryValid(View view) {
 		
 		if(view.getTables().stream().anyMatch(t -> resolveViewTable(t) == null)) {
 			return false;
@@ -708,7 +708,7 @@ public class DatabaseServices {
 	 * @return <code>true</code> if table comes from a different database type than the given container,
 	 *  <code>false </code> by default if table's column doesn't contain enough information.
 	 */
-	private boolean isTableFromOtherDatabaseType(Table table, NamedElement container) {
+	private static boolean isTableFromOtherDatabaseType(Table table, NamedElement container) {
 		if(!table.getColumns().isEmpty()) {
 			Column column = table.getColumns().get(0);
 			return isColumnFromOtherDatabaseType(column, container);
@@ -722,7 +722,7 @@ public class DatabaseServices {
 	 * @return <code>true</code> if column comes from a different database type than the given container,
 	 *  <code>false</code> by default if column doesn't contain enough information.
 	 */
-	private boolean isColumnFromOtherDatabaseType(Column column, NamedElement container) {
+	private static boolean isColumnFromOtherDatabaseType(Column column, NamedElement container) {
 		Type columnType = column.getType();
 		if (columnType instanceof TypeInstance typeInstance) {
 			DataBase dataBase = EObjectUtils.getContainerOrSelf(container, DataBase.class);
@@ -731,7 +731,7 @@ public class DatabaseServices {
 		return false;
 	}
 
-	public String queryValidationMessage(View view) {
+	public static String queryValidationMessage(View view) {
 		StringBuilder message = new StringBuilder();
 		
 		List<ViewTable> tablesNotFound = view.getTables().stream()
@@ -758,7 +758,7 @@ public class DatabaseServices {
 		return message.toString();
 	}
 
-	public void deleteDatabaseElement(EObject databaseElement) {
+	public static void deleteDatabaseElement(EObject databaseElement) {
 		new DatabaseSwitch<Boolean>() {
 
 			@Override
@@ -836,7 +836,7 @@ public class DatabaseServices {
 		return Collections.emptyList();
 	}
 	
-	public DSemanticDiagram removeAllReferencedTablesFromDiagram(DSemanticDiagram diagram) {
+	public static DSemanticDiagram removeAllReferencedTablesFromDiagram(DSemanticDiagram diagram) {
 
 		TableContainer tableContainer = (TableContainer) diagram.getTarget();
 		List<Table> referencedTables = allReferencedExternalTables(tableContainer);
