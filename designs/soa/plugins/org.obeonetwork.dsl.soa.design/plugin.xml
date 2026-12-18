@@ -35,8 +35,15 @@
   <extension
         point="org.obeonetwork.dsl.soa.design.mediaTypes">
 		<identifier name="application/x-executable"></identifier>
+		<identifier name="application/octet-stream"></identifier>
+		<identifier name="application/java-archive"></identifier>
+		<identifier name="application/xhtml+xml"></identifier>
+		<identifier name="application/x-7z-compressed"></identifier>
+		<identifier name="application/x-rar-compressed"></identifier>
+		<identifier name="application/vnd.rar"></identifier>
+		<identifier name="application/rtf"></identifier>
+		<identifier name="text/javascript"></identifier>
 		<identifier name="application/graphql"></identifier>
-		<identifier name="application/javascript"></identifier>
 		<identifier name="application/json"></identifier>
 		<identifier name="application/ld+json"></identifier>
 		<identifier name="application/msword (.doc)"></identifier>
