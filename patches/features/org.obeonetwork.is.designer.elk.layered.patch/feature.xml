@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (c) 2008, 2026 Obeo.
+    All rights reserved. This program and the accompanying materials
+    are made available under the terms of the Eclipse Public License v2.0
+    which accompanies this distribution, and is available at
+    https://www.eclipse.org/legal/epl-2.0/
+
+    Contributors:
+        Obeo - initial API and implementation
+ -->
+<feature
+      id="org.obeonetwork.is.designer.elk.layered.patch"
+      label="IS Designer ELK 0.9.1 Layered sizing, label order and port ordering patch"
+      version="6.1.0.qualifier"
+      provider-name="%providerName"
+      license-feature="org.obeonetwork.is.license"
+      license-feature-version="6.1.0.qualifier">
+
+  <description url="https://www.obeo.fr">
+    Preserve compound node minimum dimensions in vertical layouts.
+    ELK 0.9.1 fix: e28be75ad64073def61f66d00d39cc49c5b8f462.
+    Preserve node label reading order: 962389e237c2981f9e953990fc645d2fb181910c.
+    Avoid the bestSweep NPE when the initial model order is already optimal.
+    ELK #1159 fix: 17d00bfc6f47aa8e1fb2572118071ecc0ba625ed.
+    https://github.com/eclipse-elk/elk/issues/1159
+    Remove this patch when upgrading to an ELK version containing these fixes.
+  </description>
+
+   <copyright url="https://www.obeo.fr">
+      %copyright
+   </copyright>
+
+  <requires>
+    <import feature="org.eclipse.elk.algorithms.feature" version="0.9.1" patch="true"/>
+  </requires>
+  <plugin id="org.eclipse.elk.alg.layered" version="0.9.1.isd61layered3" unpack="false"/>
+</feature>

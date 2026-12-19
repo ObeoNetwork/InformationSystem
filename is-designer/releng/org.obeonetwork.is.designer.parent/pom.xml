@@ -25,7 +25,17 @@
 	<packaging>pom</packaging>
 	<name>org.obeonetwork.is.designer.parent</name>
 
-	<modules>	
+	<modules>
+        <!-- Build the Layered patch locally as part of the product assembly. -->
+        <module>../../../patches/plugins/org.eclipse.elk.alg.layered</module>
+        <module>../../../patches/features/org.obeonetwork.is.designer.elk.layered.patch</module>
+        <!-- Build the Sirius ELK patch locally as part of the product assembly. -->
+        <module>../../../patches/plugins/org.eclipse.sirius.diagram.elk</module>
+        <module>../../../patches/features/org.obeonetwork.is.designer.sirius.elk.patch</module>
+        <!-- Build the ELK patch locally as part of the product assembly. -->
+        <module>../../../patches/plugins/org.eclipse.elk.alg.mrtree</module>
+        <module>../../../patches/features/org.obeonetwork.is.designer.elk.mrtree.patch</module>
+        
 		<module>../../branding/features/org.obeonetwork.is.designer.branding.feature</module>
 		<module>../../branding/features/org.obeonetwork.is.designer.ui.feature</module>
 		<module>../../branding/plugins/org.obeonetwork.is.designer.branding</module>

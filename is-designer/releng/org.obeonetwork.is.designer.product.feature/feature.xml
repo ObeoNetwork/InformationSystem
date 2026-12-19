@@ -26,6 +26,18 @@
    </copyright>
 
    <includes
+         id="org.obeonetwork.is.designer.elk.layered.patch"
+         version="0.0.0"/>
+
+   <includes
+         id="org.obeonetwork.is.designer.sirius.elk.patch"
+         version="0.0.0"/>
+
+   <includes
+         id="org.obeonetwork.is.designer.elk.mrtree.patch"
+         version="0.0.0"/>
+
+   <includes
          id="org.obeonetwork.is.designer.sirius.jpeg.feature"
          version="0.0.0"/>
 

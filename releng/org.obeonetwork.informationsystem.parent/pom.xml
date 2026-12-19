@@ -28,6 +28,15 @@
 	</properties>
 
 	<modules>
+        <!-- ELK 0.9.1 Layered compound node dimensions. -->
+        <module>../../patches/plugins/org.eclipse.elk.alg.layered</module>
+        <module>../../patches/features/org.obeonetwork.is.designer.elk.layered.patch</module>
+        <!-- Sirius ELK self-loop containment fix (sirius-desktop#782). -->
+        <module>../../patches/plugins/org.eclipse.sirius.diagram.elk</module>
+        <module>../../patches/features/org.obeonetwork.is.designer.sirius.elk.patch</module>
+        <!-- ELK 0.9.1 MrTree routing fix. -->
+        <module>../../patches/plugins/org.eclipse.elk.alg.mrtree</module>
+        <module>../../patches/features/org.obeonetwork.is.designer.elk.mrtree.patch</module>
         <!-- Sirius JPEG fix, built from pinned upstream sources. -->
         <module>../sirius-jpeg/plugins/org.eclipse.sirius.diagram.ui</module>
         <module>../sirius-jpeg/features/org.obeonetwork.is.designer.sirius.jpeg.runtime.patch</module>

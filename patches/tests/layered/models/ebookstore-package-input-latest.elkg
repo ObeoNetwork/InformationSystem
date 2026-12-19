@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<graph:ElkNode xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:graph="http://www.eclipse.org/elk/ElkGraph" identifier="E_BookStore_Package_Diagram_graph" height="771.0" width="1766.0">
+  <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+  <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+  <properties key="org.eclipse.elk.algorithm" value="org.eclipse.elk.layered"/>
+  <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+  <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+  <properties key="org.eclipse.elk.direction" value="UP"/>
+  <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+  <properties key="org.eclipse.elk.spacing.nodeNode" value="40.0"/>
+  <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+  <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+  <properties key="org.eclipse.elk.edgeRouting" value="POLYLINE"/>
+  <properties key="org.eclipse.elk.noLayout" value="false"/>
+  <children identifier="Checkout" height="286.0" width="582.0" x="365.0" y="20.0">
+    <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+    <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+    <properties key="org.eclipse.elk.nodeSize.minimum" value="(35.0,25.0)"/>
+    <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+    <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+    <properties key="org.eclipse.elk.direction" value="UP"/>
+    <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+    <properties key="org.eclipse.elk.spacing.nodeNode" value="40.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+    <properties key="org.eclipse.elk.edgeRouting" value="POLYLINE"/>
+    <labels identifier="L1" height="17.0" width="77.0" x="1.0" y="5.0" text="Checkout">
+      <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_LEFT, V_TOP, INSIDE]"/>
+    </labels>
+    <children identifier="Login" height="104.0" width="112.0" x="303.0" y="34.0" incomingEdges="//@children.0/@containedEdges.0">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(35.0,42.0)"/>
+      <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+      <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+      <properties key="org.eclipse.elk.direction" value="UP"/>
+      <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+      <properties key="org.eclipse.elk.spacing.nodeNode" value="0.0"/>
+      <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+      <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+      <properties key="org.eclipse.elk.padding" value="[top=7.0,left=5.0,bottom=1.0,right=5.0]"/>
+      <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+      <labels identifier="L2" height="17.0" width="54.0" x="30.0" y="5.0" text="Login">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+      </labels>
+      <children identifier="Compartment" height="78.0" width="112.0" x="1.0" y="27.0">
+        <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+        <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+        <properties key="org.eclipse.elk.nodeSize.minimum" value="(11.0,12.0)"/>
+        <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+        <labels identifier="L3" height="14.0" width="44.0" x="4.0" y="2.0" text="email">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L4" height="16.0" width="66.0" x="4.0" y="16.0" text="password">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L5" height="15.0" width="57.0" x="4.0" y="32.0" text="validate">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L6" height="15.0" width="50.0" x="4.0" y="47.0" text="cancel">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L7" height="14.0" width="96.0" x="4.0" y="62.0" text="forgotPassword">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+      </children>
+    </children>
+    <children identifier="PaymentForm" height="102.0" width="113.0" x="457.0" y="36.0" incomingEdges="//@children.0/@containedEdges.1">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(35.0,42.0)"/>
+      <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+      <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+      <properties key="org.eclipse.elk.direction" value="UP"/>
+      <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+      <properties key="org.eclipse.elk.spacing.nodeNode" value="0.0"/>
+      <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+      <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+      <properties key="org.eclipse.elk.padding" value="[top=7.0,left=5.0,bottom=1.0,right=5.0]"/>
+      <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+      <labels identifier="L8" height="17.0" width="105.0" x="5.0" y="5.0" text="PaymentForm">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+      </labels>
+      <children identifier="Compartment_g6997" height="76.0" width="113.0" x="1.0" y="27.0">
+        <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+        <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+        <properties key="org.eclipse.elk.nodeSize.minimum" value="(11.0,12.0)"/>
+        <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+        <labels identifier="L9" height="14.0" width="77.0" x="4.0" y="2.0" text="cardNumber">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L10" height="14.0" width="60.0" x="4.0" y="16.0" text="endDate">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L11" height="14.0" width="88.0" x="4.0" y="30.0" text="validationDate">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L12" height="15.0" width="57.0" x="4.0" y="44.0" text="validate">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+        <labels identifier="L13" height="15.0" width="50.0" x="4.0" y="59.0" text="cancel">
+          <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+        </labels>
+      </children>
+    </children>
+    <children identifier="Checkout_g8376" height="64.0" width="144.0" x="287.0" y="210.0" outgoingEdges="//@children.0/@containedEdges.0 //@children.0/@containedEdges.1 //@children.0/@containedEdges.2" incomingEdges="//@containedEdges.0">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(150.0,70.0)"/>
+      <labels identifier="L14" height="17.0" width="77.0" x="34.0" y="5.0" text="Checkout">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+      </labels>
+    </children>
+    <children identifier="Payment_on_partner_site" height="64.0" width="167.0" x="94.0" y="74.0" incomingEdges="//@children.0/@containedEdges.2">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(150.0,70.0)"/>
+      <labels identifier="L15" height="17.0" width="169.0" x="11.0" y="5.0" text="Payment on partner site">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+      </labels>
+    </children>
+    <containedEdges identifier="E5" sources="//@children.0/@children.2" targets="//@children.0/@children.0">
+      <sections startX="360.0" startY="210.0" endX="360.0" endY="140.0" identifier="ES5"/>
+    </containedEdges>
+    <containedEdges identifier="E6" sources="//@children.0/@children.2" targets="//@children.0/@children.1">
+      <sections startX="398.0" startY="210.0" endX="515.0" endY="140.0" identifier="ES6"/>
+    </containedEdges>
+    <containedEdges identifier="E7" sources="//@children.0/@children.2" targets="//@children.0/@children.3">
+      <sections startX="323.0" startY="210.0" endX="179.0" endY="140.0" identifier="ES7"/>
+    </containedEdges>
+  </children>
+  <children identifier="HomePage" height="92.0" width="105.0" x="989.0" y="214.0" incomingEdges="//@containedEdges.1">
+    <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+    <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+    <properties key="org.eclipse.elk.nodeSize.minimum" value="(35.0,42.0)"/>
+    <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+    <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+    <properties key="org.eclipse.elk.direction" value="UP"/>
+    <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+    <properties key="org.eclipse.elk.spacing.nodeNode" value="0.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+    <properties key="org.eclipse.elk.padding" value="[top=7.0,left=5.0,bottom=1.0,right=5.0]"/>
+    <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+    <labels identifier="L16" height="17.0" width="87.0" x="10.0" y="5.0" text="HomePage">
+      <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+    </labels>
+    <children identifier="Compartment_g3619" height="66.0" width="105.0" x="1.0" y="27.0">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(11.0,12.0)"/>
+      <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+      <labels identifier="L17" height="16.0" width="78.0" x="4.0" y="2.0" text="SearchForm">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L18" height="16.0" width="47.0" x="4.0" y="18.0" text="Books">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L19" height="16.0" width="84.0" x="4.0" y="34.0" text="ShoppingCart">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L20" height="14.0" width="89.0" x="4.0" y="50.0" text="createAccount">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+    </children>
+  </children>
+  <children identifier="CreateAccount" height="104.0" width="117.0" x="685.0" y="520.0" incomingEdges="//@containedEdges.2">
+    <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+    <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+    <properties key="org.eclipse.elk.nodeSize.minimum" value="(35.0,42.0)"/>
+    <properties key="org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers" value="60.0"/>
+    <properties key="org.eclipse.elk.layered.considerModelOrder.strategy" value="NODES_AND_EDGES"/>
+    <properties key="org.eclipse.elk.direction" value="UP"/>
+    <properties key="org.eclipse.elk.layered.nodePlacement.strategy" value="NETWORK_SIMPLEX"/>
+    <properties key="org.eclipse.elk.spacing.nodeNode" value="0.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeNode" value="15.0"/>
+    <properties key="org.eclipse.elk.spacing.edgeEdge" value="12.0"/>
+    <properties key="org.eclipse.elk.padding" value="[top=7.0,left=5.0,bottom=1.0,right=5.0]"/>
+    <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+    <labels identifier="L21" height="17.0" width="109.0" x="5.0" y="5.0" text="CreateAccount">
+      <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+    </labels>
+    <children identifier="Compartment_g3426" height="78.0" width="117.0" x="1.0" y="27.0">
+      <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+      <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+      <properties key="org.eclipse.elk.nodeSize.minimum" value="(11.0,12.0)"/>
+      <properties key="org.eclipse.elk.nodeLabels.padding" value="[top=0.0,left=0.0,bottom=0.0,right=0.0]"/>
+      <labels identifier="L22" height="14.0" width="44.0" x="4.0" y="2.0" text="email">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L23" height="16.0" width="66.0" x="4.0" y="16.0" text="password">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L24" height="14.0" width="45.0" x="4.0" y="32.0" text="name">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L25" height="15.0" width="57.0" x="4.0" y="46.0" text="validate">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+      <labels identifier="L26" height="15.0" width="50.0" x="4.0" y="61.0" text="cancel">
+        <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_CENTER, INSIDE]"/>
+      </labels>
+    </children>
+  </children>
+  <children identifier="Main" height="64.0" width="144.0" x="194.0" y="422.0" outgoingEdges="//@containedEdges.0 //@containedEdges.1 //@containedEdges.2 //@containedEdges.3">
+    <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+    <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+    <properties key="org.eclipse.elk.nodeSize.minimum" value="(148.0,68.0)"/>
+    <labels identifier="L27" height="17.0" width="50.0" x="48.0" y="5.0" text="Main">
+      <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+    </labels>
+  </children>
+  <children identifier="Flow2" height="64.0" width="144.0" x="179.0" y="242.0" incomingEdges="//@containedEdges.3">
+    <properties key="org.eclipse.elk.nodeSize.constraints" value="[PORTS, NODE_LABELS, MINIMUM_SIZE]"/>
+    <properties key="org.eclipse.elk.hierarchyHandling" value="INCLUDE_CHILDREN"/>
+    <properties key="org.eclipse.elk.nodeSize.minimum" value="(148.0,68.0)"/>
+    <labels identifier="L28" height="17.0" width="56.0" x="45.0" y="5.0" text="Flow2">
+      <properties key="org.eclipse.elk.nodeLabels.placement" value="[H_CENTER, V_TOP, INSIDE]"/>
+    </labels>
+  </children>
+  <containedEdges identifier="E1" sources="//@children.3" targets="//@children.0/@children.2">
+    <sections startX="284.0" startY="422.0" endX="725.0" endY="296.0" identifier="ES1">
+      <bendPoints x="725.0" y="313.0"/>
+    </sections>
+  </containedEdges>
+  <containedEdges identifier="E2" sources="//@children.3" targets="//@children.1">
+    <sections startX="314.0" startY="422.0" endX="1043.0" endY="308.0" identifier="ES2">
+      <bendPoints x="1043.0" y="313.0"/>
+    </sections>
+  </containedEdges>
+  <containedEdges identifier="E3" sources="//@children.3" targets="//@children.2">
+    <sections startX="222.0" startY="422.0" endX="685.0" endY="598.0" identifier="ES3">
+      <bendPoints x="80.0" y="313.0"/>
+    </sections>
+  </containedEdges>
+  <containedEdges identifier="E4" sources="//@children.3" targets="//@children.4">
+    <sections startX="252.0" startY="422.0" endX="252.0" endY="308.0" identifier="ES4"/>
+  </containedEdges>
+</graph:ElkNode>

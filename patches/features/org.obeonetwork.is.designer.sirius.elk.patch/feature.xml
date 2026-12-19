@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (c) 2008, 2026 Obeo.
+    All rights reserved. This program and the accompanying materials
+    are made available under the terms of the Eclipse Public License v2.0
+    which accompanies this distribution, and is available at
+    https://www.eclipse.org/legal/epl-2.0/
+
+    Contributors:
+        Obeo - initial API and implementation
+ -->
+<feature
+      id="org.obeonetwork.is.designer.sirius.elk.patch"
+      label="IS Designer Sirius 7.5.0 ELK self-loop patch"
+      version="6.1.0.qualifier"
+      provider-name="%providerName"
+      license-feature="org.obeonetwork.is.license"
+      license-feature-version="6.1.0.qualifier">
+
+  <description url="https://www.obeo.fr">
+    Use the source node's parent as the ELK edge container for self-loops.
+    Sirius Desktop fix: 95f6968a2e43b1a9f38366f455b167ff53f5f802.
+    Remove this patch when upgrading to a Sirius version containing the fix
+    https://github.com/eclipse-sirius/sirius-desktop/issues/782.
+  </description>
+
+   <copyright url="https://www.obeo.fr">
+      %copyright
+   </copyright>
+
+  <requires>
+    <import feature="org.eclipse.sirius.diagram.elk.feature" version="7.5.0.202601281512" patch="true"/>
+  </requires>
+  <plugin id="org.eclipse.sirius.diagram.elk" version="7.5.0.isd61elk1" unpack="false"/>
+</feature>

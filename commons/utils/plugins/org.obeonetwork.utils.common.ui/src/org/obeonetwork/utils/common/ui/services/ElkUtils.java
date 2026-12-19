@@ -14,6 +14,7 @@
  * ************************************************************************* */
 package org.obeonetwork.utils.common.ui.services;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -39,9 +40,14 @@ import org.eclipse.elk.graph.ElkPort;
 import org.eclipse.elk.graph.util.ElkGraphUtil;
 import org.eclipse.emf.common.util.ECollections;
 import org.eclipse.gmf.runtime.diagram.ui.editparts.DiagramEditPart;
+import org.eclipse.gmf.runtime.diagram.ui.editparts.IGraphicalEditPart;
 import org.eclipse.gmf.runtime.notation.Diagram;
 import org.eclipse.sirius.diagram.DDiagram;
+import org.eclipse.sirius.diagram.DDiagramElement;
+import org.eclipse.sirius.diagram.description.DiagramElementMapping;
 import org.eclipse.sirius.diagram.elk.ElkDiagramLayoutConnector;
+import org.eclipse.sirius.diagram.ui.edit.api.part.IAbstractDiagramNodeEditPart;
+import org.eclipse.sirius.diagram.ui.edit.api.part.IDiagramEdgeEditPart;
 import org.eclipse.sirius.ext.gmf.runtime.editparts.GraphicalHelper;
 
 /**
@@ -372,4 +378,49 @@ public final class ElkUtils {
 		Diagram gmfDiagram = diagramEditPart.getDiagramView();
 		return gmfDiagram.getElement() instanceof DDiagram ? (DDiagram) gmfDiagram.getElement() : null;
 	}
+	
+    /**
+     * Returns true if element represents an Sirius view mapped by a description with provided name.
+     * 
+     * @param elkElement element to test
+     * @param mappingNames names of mapping
+     * @return true if mapping name is the one of the provided
+     */
+    public static boolean isMappingNamed(ElkGraphElement elkElement, LayoutMapping layoutMapping, String... mappingNames) {
+        DiagramElementMapping mapping = getElementMapping(elkElement, layoutMapping);
+        return mapping != null && Arrays.asList(mappingNames).contains(mapping.getName());
+    }
+    
+	/**
+     * Returns the mapping of Sirius view of the elk element.
+     * 
+     * @param elkElement graph element
+     * @return {@link DiagramElementMapping} or null for virtual element
+     */
+	public static DiagramElementMapping getElementMapping(ElkGraphElement elkElement, LayoutMapping layoutMapping) {
+        DDiagramElement view = getDiagramElement(elkElement, layoutMapping);
+        return view != null ? view.getDiagramElementMapping() : null;
+    }
+    
+    
+    /**
+     * Returns the Sirius view of the elk element.
+     * 
+     * @param elkElement graph element
+     * @return {@link DDiagramElement} or null for virtual element
+     */
+   public static DDiagramElement getDiagramElement(ElkGraphElement elkElement, LayoutMapping layoutMapping) {
+        Object widget = layoutMapping.getGraphMap().get(elkElement);
+        if (widget instanceof IGraphicalEditPart editPart 
+                && isSiriusPart(editPart)
+                && editPart.resolveSemanticElement() instanceof DDiagramElement element) {
+            return element;
+        }
+        return null;
+   }
+   
+   protected static boolean isSiriusPart(IGraphicalEditPart editPart) {
+       return editPart instanceof IAbstractDiagramNodeEditPart 
+           || editPart instanceof IDiagramEdgeEditPart;
+   }
 }
