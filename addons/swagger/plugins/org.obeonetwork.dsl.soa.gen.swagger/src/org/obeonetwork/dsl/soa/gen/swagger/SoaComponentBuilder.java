@@ -1295,7 +1295,8 @@ public class SoaComponentBuilder {
 
 	/**
 	 * Uses the keys of the Swagger examples map as the names of the SOA examples.
-	 * The standalone example field is ignored.
+	 * When there are no named examples, a standalone example is imported under the
+	 * name "example", including an explicitly null value.
 	 */
 	private Collection<? extends Example> createSoaExamples(MediaType swgMediaType) {
 		List<Example> soaExamples = new ArrayList<>();
@@ -1308,6 +1309,12 @@ public class SoaComponentBuilder {
 						return createSoaExample(exampleName, swgExample);
 					}).collect(Collectors.toList());
 			soaExamples.addAll(soaNamedExamples);
+		}
+
+		if (soaExamples.isEmpty() && swgMediaType.getExampleSetFlag()) {
+			io.swagger.v3.oas.models.examples.Example swgExample =
+					new io.swagger.v3.oas.models.examples.Example().value(swgMediaType.getExample());
+			soaExamples.add(createSoaExample("example", swgExample));
 		}
 
 		return soaExamples;
