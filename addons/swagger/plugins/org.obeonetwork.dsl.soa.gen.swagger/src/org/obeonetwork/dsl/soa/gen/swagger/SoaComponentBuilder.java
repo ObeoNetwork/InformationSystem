@@ -28,6 +28,7 @@ import static org.obeonetwork.utils.common.EObjectUtils.getAncestors;
 import static org.obeonetwork.utils.common.StringUtils.emptyIfNull;
 import static org.obeonetwork.utils.common.StringUtils.upperFirst;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -879,7 +880,11 @@ public class SoaComponentBuilder {
 
 		RequestBody swgRequestBody = swgOperation.getRequestBody();
 		if (swgRequestBody != null) {
-			createSoaBodyParameter(soaOperation, swgRequestBody, newDebugPath(debugPath, "requestBody"));
+			List<String> requestBodyDebugPath = newDebugPath(debugPath, "requestBody");
+			swgRequestBody = resolveSwgRequestBody(swgRequestBody, requestBodyDebugPath);
+			if (swgRequestBody != null) {
+				createSoaBodyParameter(soaOperation, swgRequestBody, requestBodyDebugPath);
+			}
 		}
 
 		createSoaPaginationProperties(swgOperation, soaOperation);
@@ -889,7 +894,11 @@ public class SoaComponentBuilder {
 
 		if (swgResponses != null) {
 			for (String responseKey : swgResponses.keySet()) {
-				createSoaResponseParameter(soaOperation, responseKey, swgResponses.get(responseKey), newDebugPath(debugPath, responseKey));
+				List<String> responseDebugPath = newDebugPath(debugPath, responseKey);
+				ApiResponse swgResponse = resolveSwgResponse(swgResponses.get(responseKey), responseDebugPath);
+				if (swgResponse != null) {
+					createSoaResponseParameter(soaOperation, responseKey, swgResponse, responseDebugPath);
+				}
 			}
 		}
 
@@ -1131,6 +1140,81 @@ public class SoaComponentBuilder {
 			return (Schema) swgSchema.getAllOf().get(0);
 		}
 		return swgSchema;
+	}
+
+	/**
+	 * Follows local component references until a definition is reached.
+	 * Returns null and records an import error for unresolved or cyclic references.
+	 */
+	private RequestBody resolveSwgRequestBody(RequestBody swgRequestBody, List<String> debugPath) {
+		Set<String> visitedReferences = new HashSet<>();
+		while (swgRequestBody != null && swgRequestBody.get$ref() != null) {
+			String reference = swgRequestBody.get$ref();
+			if (!visitedReferences.add(reference)) {
+				logError("Cyclic requestBodies reference: " + reference, debugPath);
+				return null;
+			}
+			String componentKey = getSwgComponentReferenceKey(reference, "requestBodies", debugPath);
+			if (componentKey == null) {
+				return null;
+			}
+			Map<String, RequestBody> swgDefinitions = swgOpenAPI.getComponents() == null
+					? null : swgOpenAPI.getComponents().getRequestBodies();
+			swgRequestBody = swgDefinitions == null ? null : swgDefinitions.get(componentKey);
+			if (swgRequestBody == null) {
+				logError("Unresolved requestBodies reference: " + reference, debugPath);
+				return null;
+			}
+		}
+		return swgRequestBody;
+	}
+
+	/**
+	 * Follows local component references until a definition is reached.
+	 * Returns null and records an import error for unresolved or cyclic references.
+	 */
+	private ApiResponse resolveSwgResponse(ApiResponse swgResponse, List<String> debugPath) {
+		Set<String> visitedReferences = new HashSet<>();
+		while (swgResponse != null && swgResponse.get$ref() != null) {
+			String reference = swgResponse.get$ref();
+			if (!visitedReferences.add(reference)) {
+				logError("Cyclic responses reference: " + reference, debugPath);
+				return null;
+			}
+			String componentKey = getSwgComponentReferenceKey(reference, "responses", debugPath);
+			if (componentKey == null) {
+				return null;
+			}
+			Map<String, ApiResponse> swgDefinitions = swgOpenAPI.getComponents() == null
+					? null : swgOpenAPI.getComponents().getResponses();
+			swgResponse = swgDefinitions == null ? null : swgDefinitions.get(componentKey);
+			if (swgResponse == null) {
+				logError("Unresolved responses reference: " + reference, debugPath);
+				return null;
+			}
+		}
+		return swgResponse;
+	}
+
+	/**
+	 * Decodes the key of a local component reference, including URI fragment and
+	 * JSON Pointer escaping. Other reference locations are reported as import errors.
+	 */
+	private String getSwgComponentReferenceKey(String reference, String section, List<String> debugPath) {
+		String prefix = "#/components/" + section + "/";
+		if (reference.startsWith(prefix)) {
+			try {
+				String fragment = URI.create(reference).getFragment();
+				String encodedKey = fragment.substring(prefix.length() - 1);
+				if (!encodedKey.contains("/")) {
+					return encodedKey.replace("~1", "/").replace("~0", "~");
+				}
+			} catch (IllegalArgumentException e) {
+				// Report malformed references with the same location as other unsupported references.
+			}
+		}
+		logError("Unsupported " + section + " reference: " + reference, debugPath);
+		return null;
 	}
 
 	private org.obeonetwork.dsl.soa.Parameter createSoaBodyParameter(org.obeonetwork.dsl.soa.Operation soaOperation, RequestBody swgRequestBody, List<String> debugPath) {
