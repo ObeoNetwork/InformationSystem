@@ -114,12 +114,12 @@ public class SwaggerBuilder {
 
 	private static final String QUALIFIED_TYPE_NAME_SEPARATOR = "_";
 
-	private OpenAPI openApi;
+	private OpenAPI swgOpenAPI;
 
 	private Component soaComponent;
 
-	private Collection<Type> exposedSoaTypes = null;
-	private Map<Type, String> exposedSoaTypeKeys = null;
+	private Collection<Type> soaExposedTypes = null;
+	private Map<Type, String> soaExposedTypeKeys = null;
 
 	private boolean computeShortestKey = false;
 
@@ -132,7 +132,7 @@ public class SwaggerBuilder {
 	public int build() {
 		status = IStatus.OK;
 
-		createOpenAPI();
+		createSwgOpenAPI();
 
 		return status;
 	}
@@ -150,27 +150,27 @@ public class SwaggerBuilder {
 	}
 
 	public OpenAPI getOpenAPI() {
-		return openApi;
+		return swgOpenAPI;
 	}
 
-	private OpenAPI createOpenAPI() {
-		openApi = new OpenAPI();
-		openApi.setComponents(new Components());
+	private OpenAPI createSwgOpenAPI() {
+		swgOpenAPI = new OpenAPI();
+		swgOpenAPI.setComponents(new Components());
 
-		addPropertiesExtensionsFromSoaToSwg(soaComponent, openApi);
+		addPropertiesExtensionsFromSoaToSwg(soaComponent, swgOpenAPI);
 
 		if (!validatePreConditions()) {
-			return openApi;
+			return swgOpenAPI;
 		}
 
-		buildHeader();
-		buildTags();
-		buildSecuritySchemes();
-		buildSchemas();
-		buildGlobalSecurity();
-		buildPaths();
+		buildSwgHeader();
+		buildSwgTags();
+		buildSwgSecuritySchemes();
+		buildSwgSchemas();
+		buildSwgGlobalSecurity();
+		buildSwgPaths();
 
-		return openApi;
+		return swgOpenAPI;
 	}
 
 	private boolean validatePreConditions() {
@@ -179,7 +179,7 @@ public class SwaggerBuilder {
 		Set<String> operationNames = new HashSet<>();
 
 		for (org.obeonetwork.dsl.soa.Operation soaOperation : soaComponent.getOwnedServices().stream()
-				.map(s -> s.getOwnedInterface()).filter(Objects::nonNull).flatMap(i -> i.getOwnedOperations().stream())
+				.map(soaService -> soaService.getOwnedInterface()).filter(Objects::nonNull).flatMap(soaInterface -> soaInterface.getOwnedOperations().stream())
 				.collect(toList())) {
 			if (operationNames.contains(soaOperation.getName())) {
 				logError(String.format(
@@ -194,96 +194,96 @@ public class SwaggerBuilder {
 		return validationOk;
 	}
 
-	private void buildTags() {
-		soaComponent.getProvidedServices().forEach(soaService -> openApi.addTagsItem(createTag(soaService)));
+	private void buildSwgTags() {
+		soaComponent.getProvidedServices().forEach(soaService -> swgOpenAPI.addTagsItem(createSwgTag(soaService)));
 	}
 
-	private Tag createTag(Service soaService) {
-		Tag tag = new Tag();
-		tag.setName(soaService.getName());
+	private Tag createSwgTag(Service soaService) {
+		Tag swgTag = new Tag();
+		swgTag.setName(soaService.getName());
 		if (!StringUtils.isNullOrWhite(soaService.getDescription())) {
-			tag.setDescription(soaService.getDescription());
+			swgTag.setDescription(soaService.getDescription());
 		}
 
-		addPropertiesExtensionsFromSoaToSwg(soaService, tag);
+		addPropertiesExtensionsFromSoaToSwg(soaService, swgTag);
 
-		return tag;
+		return swgTag;
 	}
 	
 	/**
 	 * Build the global Security Requirements that apply on all operations.
 	 */
-	private void buildGlobalSecurity() {
+	private void buildSwgGlobalSecurity() {
 		List<org.obeonetwork.dsl.soa.Operation> soaRestOperations = soaComponent.getProvidedServices().stream()
 				.map(soaService -> soaService.getOwnedInterface()).filter(Objects::nonNull)
-				.flatMap(itf -> itf.getOwnedOperations().stream()).filter(op -> op.getExposition() == ExpositionKind.REST)
+				.flatMap(soaInterface -> soaInterface.getOwnedOperations().stream()).filter(soaOperation -> soaOperation.getExposition() == ExpositionKind.REST)
 				.toList();
 		
 		// Look for Security Applications configured the same way among all operations
-		List<SecurityApplication> globalSecurityApplications = new ArrayList<>();
+		List<SecurityApplication> soaGlobalSecurityApplications = new ArrayList<>();
 		if (!soaRestOperations.isEmpty()) {
-			globalSecurityApplications.addAll(soaRestOperations.get(0).getAllSecurityApplications());
+			soaGlobalSecurityApplications.addAll(soaRestOperations.get(0).getAllSecurityApplications());
 		}
 		for(org.obeonetwork.dsl.soa.Operation soaOperation : soaRestOperations) {
-			if(globalSecurityApplications.isEmpty()) break;
-			globalSecurityApplications = globalSecurityApplications.stream().filter( //
-					globalSecurityApplication -> soaOperation.getAllSecurityApplications().stream() //
-						.anyMatch(operationSecurityApplication -> areSecurityApplicationsEquivalent(globalSecurityApplication, operationSecurityApplication)) //
+			if(soaGlobalSecurityApplications.isEmpty()) break;
+			soaGlobalSecurityApplications = soaGlobalSecurityApplications.stream().filter( //
+					soaGlobalSecurityApplication -> soaOperation.getAllSecurityApplications().stream() //
+						.anyMatch(soaOperationSecurityApplication -> areSoaSecurityApplicationsEquivalent(soaGlobalSecurityApplication, soaOperationSecurityApplication)) //
 			).toList();
 		}
 		
 		// Declare the global security requirements in the OpenAPI model
-		for(SecurityApplication globalSecurityApplication : globalSecurityApplications) {
+		for(SecurityApplication soaGlobalSecurityApplication : soaGlobalSecurityApplications) {
 			SecurityRequirement swgSecurityRequirement = new SecurityRequirement();
-			swgSecurityRequirement.addList(globalSecurityApplication.getSecurityScheme().getName(),
-					globalSecurityApplication.getScopes().stream().map(Scope::getName).toList());
-			openApi.addSecurityItem(swgSecurityRequirement);
+			swgSecurityRequirement.addList(soaGlobalSecurityApplication.getSecurityScheme().getName(),
+					soaGlobalSecurityApplication.getScopes().stream().map(Scope::getName).toList());
+			swgOpenAPI.addSecurityItem(swgSecurityRequirement);
 		}
 	}
 
-	private boolean areSecurityApplicationsEquivalent(SecurityApplication securityApplication1,	SecurityApplication securityApplication2) {
-		return securityApplication1.getSecurityScheme() == securityApplication2.getSecurityScheme() && 
-				new HashSet<>(securityApplication1.getScopes()).equals(new HashSet<>(securityApplication2.getScopes()));
+	private boolean areSoaSecurityApplicationsEquivalent(SecurityApplication soaSecurityApplication1,	SecurityApplication soaSecurityApplication2) {
+		return soaSecurityApplication1.getSecurityScheme() == soaSecurityApplication2.getSecurityScheme() &&
+				new HashSet<>(soaSecurityApplication1.getScopes()).equals(new HashSet<>(soaSecurityApplication2.getScopes()));
 	}
 
-	private void buildSecuritySchemes() {
+	private void buildSwgSecuritySchemes() {
 		soaComponent.getSecuritySchemes().forEach(soaSecurityScheme -> { 
 			if(StringUtils.isNullOrWhite(soaSecurityScheme.getName())) {
 				logError("Cannot export a Security Scheme with no name.", soaSecurityScheme);
 			} else {
-				openApi.getComponents()
-				.addSecuritySchemes(soaSecurityScheme.getName(), createSecurityScheme(soaSecurityScheme));
+				swgOpenAPI.getComponents()
+				.addSecuritySchemes(soaSecurityScheme.getName(), createSwgSecurityScheme(soaSecurityScheme));
 			}
 		});
 	}
 
-	private SecurityScheme createSecurityScheme(org.obeonetwork.dsl.soa.SecurityScheme soaSecurityScheme) {
-		SecurityScheme securityScheme = new SecurityScheme();
+	private SecurityScheme createSwgSecurityScheme(org.obeonetwork.dsl.soa.SecurityScheme soaSecurityScheme) {
+		SecurityScheme swgSecurityScheme = new SecurityScheme();
 
 		if (!StringUtils.isNullOrWhite(soaSecurityScheme.getDescription())) {
-			securityScheme.setDescription(soaSecurityScheme.getDescription());
+			swgSecurityScheme.setDescription(soaSecurityScheme.getDescription());
 		}
 
-		SecurityScheme.Type type = toSwg(soaSecurityScheme.getType());
-		securityScheme.setType(type);
+		SecurityScheme.Type swgType = toSwg(soaSecurityScheme.getType());
+		swgSecurityScheme.setType(swgType);
 
-		switch (type) {
+		switch (swgType) {
 		case APIKEY:
-			SecurityScheme.In in = toSwg(soaSecurityScheme.getApiKeyLocation());
-			securityScheme.setIn(in);
-			securityScheme.setName(soaSecurityScheme.getKey());
+			SecurityScheme.In swgApiKeyLocation = toSwg(soaSecurityScheme.getApiKeyLocation());
+			swgSecurityScheme.setIn(swgApiKeyLocation);
+			swgSecurityScheme.setName(soaSecurityScheme.getKey());
 			break;
 		case HTTP:
 			if (soaSecurityScheme.getFormat() != null)
-				securityScheme.setBearerFormat(soaSecurityScheme.getFormat());
-			securityScheme.setScheme(soaSecurityScheme.getHttpScheme().getLiteral());
+				swgSecurityScheme.setBearerFormat(soaSecurityScheme.getFormat());
+			swgSecurityScheme.setScheme(soaSecurityScheme.getHttpScheme().getLiteral());
 			break;
 		case OAUTH2:
-			securityScheme.setFlows(createOAuthFlows(soaSecurityScheme.getFlows()));
+			swgSecurityScheme.setFlows(createSwgOAuthFlows(soaSecurityScheme.getFlows()));
 			break;
 		case OPENIDCONNECT:
-			securityScheme.setOpenIdConnectUrl(soaSecurityScheme.getConnectURL());
-			if(soaSecurityScheme.getFlows().stream().anyMatch(f -> f.getFlowType() == FlowType.AUTHORIZATIONCODE && 
+			swgSecurityScheme.setOpenIdConnectUrl(soaSecurityScheme.getConnectURL());
+			if(soaSecurityScheme.getFlows().stream().anyMatch(soaFlow -> soaFlow.getFlowType() == FlowType.AUTHORIZATIONCODE &&
 					soaSecurityScheme.getFlows().size() > 1)) {
 				logWarning(String.format(
 					"SecurityScheme[name=%s]: Flows not exported because they are not allowed for OPEN_ID_CONNECT type",
@@ -292,54 +292,54 @@ public class SwaggerBuilder {
 			break;
 		}
 
-		addPropertiesExtensionsFromSoaToSwg(soaSecurityScheme, securityScheme);
+		addPropertiesExtensionsFromSoaToSwg(soaSecurityScheme, swgSecurityScheme);
 
-		return securityScheme;
+		return swgSecurityScheme;
 	}
 
-	private OAuthFlows createOAuthFlows(Collection<Flow> soaFlows) {
-		OAuthFlows authFlows = new OAuthFlows();
+	private OAuthFlows createSwgOAuthFlows(Collection<Flow> soaFlows) {
+		OAuthFlows swgOAuthFlows = new OAuthFlows();
 
 		for (Flow soaFlow : soaFlows) {
-			OAuthFlow authFlow = createOAuthFlow(soaFlow);
+			OAuthFlow swgOAuthFlow = createSwgOAuthFlow(soaFlow);
 			switch (soaFlow.getFlowType()) {
 			case AUTHORIZATIONCODE:
-				authFlows.setAuthorizationCode(authFlow);
+				swgOAuthFlows.setAuthorizationCode(swgOAuthFlow);
 				break;
 			case CREDENTIALS:
-				authFlows.setClientCredentials(authFlow);
+				swgOAuthFlows.setClientCredentials(swgOAuthFlow);
 				break;
 			case IMPLICIT:
-				authFlows.implicit(authFlow);
+				swgOAuthFlows.implicit(swgOAuthFlow);
 				break;
 			case PASSWORD:
-				authFlows.password(authFlow);
+				swgOAuthFlows.password(swgOAuthFlow);
 				break;
 			}
 			soaFlow.getScopes();
 		}
 
-		return authFlows;
+		return swgOAuthFlows;
 	}
 
-	private OAuthFlow createOAuthFlow(Flow flow) {
-		OAuthFlow authFlow = new OAuthFlow();
-		authFlow.setAuthorizationUrl(flow.getAuthorizationURL());
-		authFlow.setRefreshUrl(flow.getRefreshURL());
-		authFlow.setTokenUrl(flow.getTokenURL());
+	private OAuthFlow createSwgOAuthFlow(Flow soaFlow) {
+		OAuthFlow swgOAuthFlow = new OAuthFlow();
+		swgOAuthFlow.setAuthorizationUrl(soaFlow.getAuthorizationURL());
+		swgOAuthFlow.setRefreshUrl(soaFlow.getRefreshURL());
+		swgOAuthFlow.setTokenUrl(soaFlow.getTokenURL());
 
-		Scopes scopes = new Scopes();
+		Scopes swgScopes = new Scopes();
 
-		flow.getScopes().forEach(scope -> {
-			if(StringUtils.isNullOrWhite(scope.getName())) {
-				logError("Cannot export a Scope with no name.", scope);
+		soaFlow.getScopes().forEach(soaScope -> {
+			if(StringUtils.isNullOrWhite(soaScope.getName())) {
+				logError("Cannot export a Scope with no name.", soaScope);
 			} else {
-				scopes.addString(scope.getName(), scope.getSummary());
+				swgScopes.addString(soaScope.getName(), soaScope.getSummary());
 			}
 		});
 
-		authFlow.setScopes(scopes);
-		return authFlow;
+		swgOAuthFlow.setScopes(swgScopes);
+		return swgOAuthFlow;
 	}
 
 	private SecurityScheme.Type toSwg(SecuritySchemeType soaSecuritySchemeType) {
@@ -382,11 +382,11 @@ public class SwaggerBuilder {
 
 	//// Header ////
 
-	private void buildHeader() {
-		openApi.setInfo(createInfo());
-		final List<Server> servers = createServers();
-		if(!servers.isEmpty()) {
-			openApi.setServers(servers);
+	private void buildSwgHeader() {
+		swgOpenAPI.setInfo(createSwgInfo());
+		final List<Server> swgServers = createSwgServers();
+		if(!swgServers.isEmpty()) {
+			swgOpenAPI.setServers(swgServers);
 		}
 	}
 
@@ -396,34 +396,34 @@ public class SwaggerBuilder {
 	 * 
 	 * @return a new {@link Info}
 	 */
-	private Info createInfo() {
-		Info info = new Info();
-		info.setTitle(ComponentGenUtil.getName(soaComponent));
+	private Info createSwgInfo() {
+		Info swgInfo = new Info();
+		swgInfo.setTitle(ComponentGenUtil.getName(soaComponent));
 
 		if (!StringUtils.isNullOrWhite(soaComponent.getDescription())) {
-			info.setDescription(soaComponent.getDescription());
+			swgInfo.setDescription(soaComponent.getDescription());
 		}
 
 		if (soaComponent.getInformation() != null) {
 			Information soaInformation = soaComponent.getInformation();
 
 			if (soaInformation.getTermsOfService() != null) {
-				info.setTermsOfService(soaInformation.getTermsOfService());
+				swgInfo.setTermsOfService(soaInformation.getTermsOfService());
 			}
 
 			String apiVersionToBeExported = ComponentGenUtil.getApiVersionOrDefault(soaComponent);
 			if (!isNullOrWhite(apiVersionToBeExported)) {
-				info.setVersion(apiVersionToBeExported);
+				swgInfo.setVersion(apiVersionToBeExported);
 			}
 
-			addPropertiesExtensionsFromSoaToSwg(soaComponent.getInformation(), info);
+			addPropertiesExtensionsFromSoaToSwg(soaComponent.getInformation(), swgInfo);
 		}
 
 		// info.setVersion(soaComponent.getApiVersion());
-		info.setLicense(createLicense());
-		info.setContact(createContact());
+		swgInfo.setLicense(createSwgLicense());
+		swgInfo.setContact(createSwgContact());
 
-		return info;
+		return swgInfo;
 	}
 
 	/**
@@ -432,22 +432,22 @@ public class SwaggerBuilder {
 	 * 
 	 * @return a new {@link License}
 	 */
-	private License createLicense() {
-		License license = new License();
+	private License createSwgLicense() {
+		License swgLicense = new License();
 
 		if (soaComponent.getLicense() != null) {
 			org.obeonetwork.dsl.soa.License soaLicense = soaComponent.getLicense();
 
-			license.setName(emptyIfNull(soaLicense.getName()));
-			license.setUrl(emptyIfNull(soaLicense.getURL()));
+			swgLicense.setName(emptyIfNull(soaLicense.getName()));
+			swgLicense.setUrl(emptyIfNull(soaLicense.getURL()));
 			if(!StringUtils.isNullOrWhite(soaLicense.getIdentifier())) {
-				license.setIdentifier(soaLicense.getIdentifier());
+				swgLicense.setIdentifier(soaLicense.getIdentifier());
 			}
 
-			addPropertiesExtensionsFromSoaToSwg(soaComponent.getLicense(), license);
+			addPropertiesExtensionsFromSoaToSwg(soaComponent.getLicense(), swgLicense);
 		}
 
-		return license;
+		return swgLicense;
 	}
 
 	/**
@@ -456,80 +456,80 @@ public class SwaggerBuilder {
 	 * 
 	 * @return a new {@link Contact}
 	 */
-	private Contact createContact() {
-		Contact contact = new Contact();
+	private Contact createSwgContact() {
+		Contact swgContact = new Contact();
 		if (soaComponent.getContact() != null) {
 			org.obeonetwork.dsl.soa.Contact soaContact = soaComponent.getContact();
 
 			if (soaContact.getEmail() != null)
-				contact.setEmail(soaContact.getEmail());
+				swgContact.setEmail(soaContact.getEmail());
 
 			if (soaContact.getName() != null)
-				contact.setName(soaContact.getName());
+				swgContact.setName(soaContact.getName());
 
 			if (soaContact.getURL() != null)
-				contact.setUrl(soaContact.getURL());
+				swgContact.setUrl(soaContact.getURL());
 
-			addPropertiesExtensionsFromSoaToSwg(soaComponent.getContact(), contact);
+			addPropertiesExtensionsFromSoaToSwg(soaComponent.getContact(), swgContact);
 		}
 
-		return contact;
+		return swgContact;
 	}
 
-	private List<Server> createServers() {
+	private List<Server> createSwgServers() {
 		if (falseForFutureEvolution()) {
 			// Handle multiple servers
 		}
 
-		List<Server> servers = new ArrayList<>();
+		List<Server> swgServers = new ArrayList<>();
 		soaComponent.getServers().stream().forEach(soaServer -> {
-			Server server = new Server();
-			server.setUrl(soaServer.getURL().trim());
+			Server swgServer = new Server();
+			swgServer.setUrl(soaServer.getURL().trim());
 			if(!StringUtils.isNullOrWhite(soaServer.getDescription())) {
-				server.setDescription(soaServer.getDescription());
+				swgServer.setDescription(soaServer.getDescription());
 			}
 
-			servers.add(server);
+			swgServers.add(swgServer);
 
-			addPropertiesExtensionsFromSoaToSwg(soaServer, server);
+			addPropertiesExtensionsFromSoaToSwg(soaServer, swgServer);
 		});
 
-		return servers;
+		return swgServers;
 	}
 
 	//// Schemas ////
 
-	private void buildSchemas() {
-		exposedSoaTypes = ComponentGenUtil.getExposedTypes(soaComponent);
+	private void buildSwgSchemas() {
+		soaExposedTypes = ComponentGenUtil.getExposedTypes(soaComponent);
 
 		// Compute the exposed Soa Types keys
-		exposedSoaTypeKeys = new HashMap<>();
+		soaExposedTypeKeys = new HashMap<>();
 
-		if (exposedSoaTypes.size() == 1) {
-			Type soaType = exposedSoaTypes.iterator().next();
-			exposedSoaTypeKeys.put(soaType, soaType.getName());
+		if (soaExposedTypes.size() == 1) {
+			Type soaType = soaExposedTypes.iterator().next();
+			soaExposedTypeKeys.put(soaType, soaType.getName());
 		} else {
 			if (computeShortestKey) {
-				Map<String, Type> keyReferential = new HashMap<>();
-				for (Type soaType : exposedSoaTypes) {
+				Map<String, Type> soaTypesByKey = new HashMap<>();
+				for (Type soaType : soaExposedTypes) {
 					String key = computeSoaTypeKey(soaType, EMPTY_STRING);
 
 					// While computed key is already in use
-					while (keyReferential.get(key) != null) {
+					while (soaTypesByKey.get(key) != null) {
 						// Compute a longer key for both objects matching the key
-						Type otherType = keyReferential.remove(key);
-						String otherKey = computeSoaTypeKey(otherType, key);
-						keyReferential.put(otherKey, otherType);
+						Type soaOtherType = soaTypesByKey.remove(key);
+						String otherKey = computeSoaTypeKey(soaOtherType, key);
+						soaTypesByKey.put(otherKey, soaOtherType);
 
 						key = computeSoaTypeKey(soaType, key);
 					}
-					keyReferential.put(key, soaType);
+					soaTypesByKey.put(key, soaType);
 				}
 
-				keyReferential.entrySet().forEach(entry -> exposedSoaTypeKeys.put(entry.getValue(), entry.getKey()));
+				soaTypesByKey.entrySet().forEach(soaTypeEntry -> soaExposedTypeKeys.put(soaTypeEntry.getValue(), soaTypeEntry.getKey()));
 			} else {
 				List<String> keys = new ArrayList<>();
-				for (Type soaType : exposedSoaTypes) {
+				for (Type soaType : soaExposedTypes) {
 					keys.add(computeSoaTypeLongKey(soaType));
 				}
 
@@ -553,21 +553,21 @@ public class SwaggerBuilder {
 					}
 				}
 
-				for (Type soaType : exposedSoaTypes) {
+				for (Type soaType : soaExposedTypes) {
 					String soaTypeLongKey = computeSoaTypeLongKey(soaType);
 
 					// Ensure to keep the full name of the soaType as the minimal string for the key
 					int index = Math.min(disambiguationIndex, soaTypeLongKey.length() - asQNSegment(soaType).length());
 
-					exposedSoaTypeKeys.put(soaType, soaTypeLongKey.substring(index));
+					soaExposedTypeKeys.put(soaType, soaTypeLongKey.substring(index));
 				}
 			}
 		}
 
 		// Build the schemas
-		exposedSoaTypes.stream().sorted(Comparator.comparing(o -> getSoaTypeKey(o))) // sort types so the generation is
+		soaExposedTypes.stream().sorted(Comparator.comparing(soaType -> getSoaTypeKey(soaType))) // sort types so the generation is
 																						// always in the same order
-				.forEach(exposedSoaType -> buildSchema(exposedSoaType));
+				.forEach(soaExposedType -> buildSwgSchema(soaExposedType));
 
 	}
 
@@ -647,90 +647,90 @@ public class SwaggerBuilder {
 				&& (eObject.eContainer() == null || eObject.eContainer() instanceof Resource);
 	}
 
-	private void buildSchema(Type soaType) {
+	private void buildSwgSchema(Type soaType) {
 		String soaTypeKey = getSoaTypeKey(soaType);
-		openApi.getComponents().addSchemas(soaTypeKey, createSchema(soaType));
+		swgOpenAPI.getComponents().addSchemas(soaTypeKey, createSwgSchema(soaType));
 	}
 
-	private <T> Schema<T> createSchema(String type, String format) {
-		Schema<T> schema = new Schema<>();
-		schema.setTypes(Set.of(type));
-		schema.setFormat(format);
-		return schema;
+	private <T> Schema<T> createSwgSchema(String type, String format) {
+		Schema<T> swgSchema = new Schema<>();
+		swgSchema.setTypes(Set.of(type));
+		swgSchema.setFormat(format);
+		return swgSchema;
 	}
 
-	private Schema<Object> createSchema(Type soaType) {
-		Schema<Object> schema = null;
+	private Schema<Object> createSwgSchema(Type soaType) {
+		Schema<Object> swgSchema = null;
 		if (soaType instanceof Enumeration) {
-			schema = createSoaEnumerationSchema((Enumeration) soaType);
+			swgSchema = createSwgEnumerationSchema((Enumeration) soaType);
 		} else if (soaType instanceof StructuredType) {
-			schema = createSoaStructuredTypeSchema((StructuredType) soaType);
+			swgSchema = createSwgStructuredTypeSchema((StructuredType) soaType);
 		}
 
 		if (!StringUtils.isNullOrWhite(soaType.getDescription())) {
-			schema.setDescription(soaType.getDescription());
+			swgSchema.setDescription(soaType.getDescription());
 		}
 
-		addPropertiesExtensionsFromSoaToSwg(soaType, schema);
+		addPropertiesExtensionsFromSoaToSwg(soaType, swgSchema);
 
-		return schema;
+		return swgSchema;
 	}
 
-	private Schema<Object> createSoaEnumerationSchema(Enumeration soaEnumeration) {
-		Schema<Object> schema = createSchema(OPEN_API_TYPE_STRING, null);
-		soaEnumeration.getLiterals().forEach(soaLiteral -> schema.addEnumItemObject(soaLiteral.getName()));
-		return schema;
+	private Schema<Object> createSwgEnumerationSchema(Enumeration soaEnumeration) {
+		Schema<Object> swgSchema = createSwgSchema(OPEN_API_TYPE_STRING, null);
+		soaEnumeration.getLiterals().forEach(soaLiteral -> swgSchema.addEnumItemObject(soaLiteral.getName()));
+		return swgSchema;
 	}
 
-	private Schema<Object> createSoaStructuredTypeSchema(StructuredType soaStructuredType) {
-		Schema<Object> schema = createSchema(OPEN_API_TYPE_OBJECT, null);
+	private Schema<Object> createSwgStructuredTypeSchema(StructuredType soaStructuredType) {
+		Schema<Object> swgSchema = createSwgSchema(OPEN_API_TYPE_OBJECT, null);
 
-		for (Attribute attribute : soaStructuredType.getOwnedAttributes()) {
-			buildProperty(schema, attribute);
+		for (Attribute soaAttribute : soaStructuredType.getOwnedAttributes()) {
+			buildSwgProperty(swgSchema, soaAttribute);
 		}
 
-		for (Reference reference : soaStructuredType.getOwnedReferences()) {
-			buildProperty(schema, reference);
+		for (Reference soaReference : soaStructuredType.getOwnedReferences()) {
+			buildSwgProperty(swgSchema, soaReference);
 		}
 
 		if (soaStructuredType.getSupertype() != null) {
-			schema = createComposedSchema(schema, soaStructuredType.getSupertype());
+			swgSchema = createSwgComposedSchema(swgSchema, soaStructuredType.getSupertype());
 		}
 
-		for (Attribute attribute : TypesServices.getAssociatedTypesAttributes(soaStructuredType)) {
-			buildProperty(schema, attribute);
+		for (Attribute soaAttribute : TypesServices.getAssociatedTypesAttributes(soaStructuredType)) {
+			buildSwgProperty(swgSchema, soaAttribute);
 		}
 
-		return schema;
+		return swgSchema;
 	}
 
-	private Schema<Object> createComposedSchema(Schema<Object> schema, StructuredType superType) {
-		ComposedSchema composedSchema = null;
+	private Schema<Object> createSwgComposedSchema(Schema<Object> swgSchema, StructuredType soaSuperType) {
+		ComposedSchema swgComposedSchema = null;
 
-		if (schema instanceof ComposedSchema) {
-			composedSchema = (ComposedSchema) schema;
+		if (swgSchema instanceof ComposedSchema) {
+			swgComposedSchema = (ComposedSchema) swgSchema;
 		} else {
-			composedSchema = new ComposedSchema();
-			composedSchema.addAllOfItem(schema);
+			swgComposedSchema = new ComposedSchema();
+			swgComposedSchema.addAllOfItem(swgSchema);
 		}
 
-		composedSchema.addAllOfItem(createTypeUseSchema(superType));
-		return composedSchema;
+		swgComposedSchema.addAllOfItem(createSwgTypeUseSchema(soaSuperType));
+		return swgComposedSchema;
 	}
 
-	private void buildProperty(Schema<Object> schema, Property soaProperty) {
-		schema.addProperties(soaProperty.getName(), createSoaPropertySchema(soaProperty));
+	private void buildSwgProperty(Schema<Object> swgSchema, Property soaProperty) {
+		swgSchema.addProperties(soaProperty.getName(), createSwgPropertySchema(soaProperty));
 		if (PropertyGenUtil.isRequired(soaProperty)) {
-			schema.addRequiredItem(soaProperty.getName());
+			swgSchema.addRequiredItem(soaProperty.getName());
 		}
 	}
 
-	private Schema<Object> createSoaPropertySchema(Property soaProperty) {
-		Schema<Object> schema = createTypeUseSchema(PropertyGenUtil.getType(soaProperty));
+	private Schema<Object> createSwgPropertySchema(Property soaProperty) {
+		Schema<Object> swgSchema = createSwgTypeUseSchema(PropertyGenUtil.getType(soaProperty));
 
 		// Set read only
 		if (soaProperty.isIsIdentifier()) {
-			schema.readOnly(true);
+			swgSchema.readOnly(true);
 		}
 
 		// Set default value
@@ -739,154 +739,154 @@ public class SwaggerBuilder {
 		}
 
 		if (PropertyGenUtil.isMany(soaProperty)) {
-			schema = createArraySchema(schema, soaProperty);
-		} else if (shouldCreateAllOfSchema(schema, soaProperty)) {
-			schema = createAllOfSchema(schema);
+			swgSchema = createSwgArraySchema(swgSchema, soaProperty);
+		} else if (shouldCreateSwgAllOfSchema(swgSchema, soaProperty)) {
+			swgSchema = createSwgAllOfSchema(swgSchema);
 		}
-		addPropertiesExtensionsFromSoaToSwg(soaProperty, schema);
+		addPropertiesExtensionsFromSoaToSwg(soaProperty, swgSchema);
 
 		if (soaProperty instanceof ConstrainableElement) {
 			// Value Constraints
-			addValueConstraintsFromSoaToSwg((ConstrainableElement) soaProperty, schema);
+			addValueConstraintsFromSoaToSwg((ConstrainableElement) soaProperty, swgSchema);
 		}
 
 		if (!StringUtils.isNullOrWhite(soaProperty.getDescription())) {
-			schema.setDescription(soaProperty.getDescription());
+			swgSchema.setDescription(soaProperty.getDescription());
 		}
 
-		return schema;
+		return swgSchema;
 	}
 
-	private void addValueConstraintsFromSoaToSwg(final ConstrainableElement constrainableElement, final Schema<Object> schema) {
+	private void addValueConstraintsFromSoaToSwg(final ConstrainableElement soaConstrainableElement, final Schema<Object> swgSchema) {
 
-		if(!isNullOrWhite(constrainableElement.getMinimum())) {
-			if (isTextual(constrainableElement)) {
+		if(!isNullOrWhite(soaConstrainableElement.getMinimum())) {
+			if (isTextual(soaConstrainableElement)) {
 				try {
-					Integer minimum = Integer.valueOf(constrainableElement.getMinimum());
-					schema.setMinLength(minimum);
+					Integer minimum = Integer.valueOf(soaConstrainableElement.getMinimum());
+					swgSchema.setMinLength(minimum);
 				} catch (NumberFormatException e) {
 					logError(String.format("Minimum length constraint of textual value cannot be parsed to integer: %s",
-							constrainableElement.getMinimum()), constrainableElement);
+							soaConstrainableElement.getMinimum()), soaConstrainableElement);
 				}
 			} else {
 				try {
-					BigDecimal minimum = new BigDecimal(constrainableElement.getMinimum());
-					schema.setMinimum(minimum);
+					BigDecimal minimum = new BigDecimal(soaConstrainableElement.getMinimum());
+					swgSchema.setMinimum(minimum);
 				} catch (Exception e) {
 					logError(String.format("Minimum value cannot be parsed to decimal number: %s",
-							constrainableElement.getMinimum()), constrainableElement);
+							soaConstrainableElement.getMinimum()), soaConstrainableElement);
 				}
 			}
 		}
 		
-		if(!isNullOrWhite(constrainableElement.getMaximum())) {
-			if (isTextual(constrainableElement)) {
+		if(!isNullOrWhite(soaConstrainableElement.getMaximum())) {
+			if (isTextual(soaConstrainableElement)) {
 				try {
-					Integer maximum = Integer.valueOf(constrainableElement.getMaximum());
-					schema.setMaxLength(maximum);
+					Integer maximum = Integer.valueOf(soaConstrainableElement.getMaximum());
+					swgSchema.setMaxLength(maximum);
 				} catch (NumberFormatException e) {
 					logError(String.format("Maximum length constraint of textual value cannot be parsed to integer: %s",
-							constrainableElement.getMaximum()), constrainableElement);
+							soaConstrainableElement.getMaximum()), soaConstrainableElement);
 				}
 			} else {
 				try {
-					BigDecimal maximum = new BigDecimal(constrainableElement.getMaximum());
-					schema.setMaximum(maximum);
+					BigDecimal maximum = new BigDecimal(soaConstrainableElement.getMaximum());
+					swgSchema.setMaximum(maximum);
 				} catch (Exception e) {
 					logError(String.format("Maximum value cannot be parsed to decimal number: %s",
-							constrainableElement.getMaximum()), constrainableElement);
+							soaConstrainableElement.getMaximum()), soaConstrainableElement);
 				}
 			}
 		}
 		
-		if(!isNullOrWhite(constrainableElement.getPattern())) {
-			schema.setPattern(constrainableElement.getPattern());
+		if(!isNullOrWhite(soaConstrainableElement.getPattern())) {
+			swgSchema.setPattern(soaConstrainableElement.getPattern());
 		}
 		
 	}
 
-	private boolean shouldCreateAllOfSchema(Schema<Object> schema, Property soaProperty) {
-		return schema.get$ref() != null
-				&& !PropertiesExtensionsHelper.getPropertiesExtensionForSwaggerContext(soaProperty, schema).isEmpty();
+	private boolean shouldCreateSwgAllOfSchema(Schema<Object> swgSchema, Property soaProperty) {
+		return swgSchema.get$ref() != null
+				&& !PropertiesExtensionsHelper.getPropertiesExtensionForSwaggerContext(soaProperty, swgSchema).isEmpty();
 	}
 
-	private ComposedSchema createAllOfSchema(Schema<Object> schema) {
-		ComposedSchema composedSchema = new ComposedSchema();
-		composedSchema.addAllOfItem(schema);
-		return composedSchema;
+	private ComposedSchema createSwgAllOfSchema(Schema<Object> swgSchema) {
+		ComposedSchema swgComposedSchema = new ComposedSchema();
+		swgComposedSchema.addAllOfItem(swgSchema);
+		return swgComposedSchema;
 	}
 
-	private Schema<Object> createArraySchema(Schema<Object> schema, Property soaProperty) {
-		ArraySchema arraySchema = new ArraySchema();
+	private Schema<Object> createSwgArraySchema(Schema<Object> swgSchema, Property soaProperty) {
+		ArraySchema swgArraySchema = new ArraySchema();
 		int lowerBound = PropertyGenUtil.getLowerBound(soaProperty);
 		if (lowerBound > 0) {
-			arraySchema.minItems(lowerBound);
+			swgArraySchema.minItems(lowerBound);
 		}
-		arraySchema.setItems(schema);
-		return arraySchema;
+		swgArraySchema.setItems(swgSchema);
+		return swgArraySchema;
 	}
 
-	private Schema<Object> createTypeUseSchema(Type soaType) {
-		Schema<Object> schema = null;
+	private Schema<Object> createSwgTypeUseSchema(Type soaType) {
+		Schema<Object> swgSchema = null;
 		if (soaType == null) {
-			schema = new Schema<>();
+			swgSchema = new Schema<>();
 		} else if (soaType instanceof StructuredType || soaType instanceof Enumeration) {
-			schema = new Schema<>();
-			schema.set$ref(getType$ref(soaType));
+			swgSchema = new Schema<>();
+			swgSchema.set$ref(getSwgType$ref(soaType));
 		} else {
-			schema = createPrimitiveTypeSchema(soaType.getName());
+			swgSchema = createPrimitiveTypeSchema(soaType.getName());
 		}
 
-		if (schema == null) {
+		if (swgSchema == null) {
 			logError(String.format("Unsupported type : %s.", soaType.getName()), soaType);
-			schema = new Schema<>();
+			swgSchema = new Schema<>();
 		}
-		return schema;
+		return swgSchema;
 	}
 
-	private String getType$ref(Type soaType) {
+	private String getSwgType$ref(Type soaType) {
 		StringBuilder reference = new StringBuilder(COMPONENT_SCHEMA_$REF);
 		reference.append(getSoaTypeKey(soaType));
 		return reference.toString();
 	}
 
 	private String getSoaTypeKey(Type soaType) {
-		return exposedSoaTypeKeys.get(soaType);
+		return soaExposedTypeKeys.get(soaType);
 	}
 
 	//// Paths ////
 
-	private void buildPaths() {
-		Paths paths = new Paths();
-		addPropertiesExtensionsFromSoaToSwg(soaComponent, paths);
-		openApi.setPaths(paths);
+	private void buildSwgPaths() {
+		Paths swgPaths = new Paths();
+		addPropertiesExtensionsFromSoaToSwg(soaComponent, swgPaths);
+		swgOpenAPI.setPaths(swgPaths);
 
 		soaComponent.getProvidedServices().stream().map(soaService -> soaService.getOwnedInterface())
-				.filter(itf -> itf != null).flatMap(itf -> itf.getOwnedOperations().stream())
-				.filter(o -> o.getExposition() == ExpositionKind.REST)
-				.forEach(soaOperation -> buildPathItem(soaOperation));
+				.filter(soaInterface -> soaInterface != null).flatMap(soaInterface -> soaInterface.getOwnedOperations().stream())
+				.filter(soaOperation -> soaOperation.getExposition() == ExpositionKind.REST)
+				.forEach(soaOperation -> buildSwgPathItem(soaOperation));
 	}
 
-	private void buildPathItem(org.obeonetwork.dsl.soa.Operation soaOperation) {
+	private void buildSwgPathItem(org.obeonetwork.dsl.soa.Operation soaOperation) {
 
 		String operationUri = getSoaOperationUri(soaOperation);
 
-		PathItem pathItem = getOrCreatePathItem(operationUri);
-		addPropertiesExtensionsFromSoaToSwg(soaOperation, pathItem);
+		PathItem swgPathItem = getOrCreateSwgPathItem(operationUri);
+		addPropertiesExtensionsFromSoaToSwg(soaOperation, swgPathItem);
 
-		Operation operation = createOperation(soaOperation);
+		Operation swgOperation = createSwgOperation(soaOperation);
 		switch (soaOperation.getVerb()) {
 		case GET:
-			pathItem.setGet(operation);
+			swgPathItem.setGet(swgOperation);
 			break;
 		case PUT:
-			pathItem.setPut(operation);
+			swgPathItem.setPut(swgOperation);
 			break;
 		case POST:
-			pathItem.setPost(operation);
+			swgPathItem.setPost(swgOperation);
 			break;
 		case DELETE:
-			pathItem.setDelete(operation);
+			swgPathItem.setDelete(swgOperation);
 			break;
 		default:
 			break;
@@ -894,13 +894,13 @@ public class SwaggerBuilder {
 
 		// Add servers
 		soaOperation.getServers().stream().forEach(soaServer -> {
-			Server server = new Server();
-			server.setUrl(soaServer.getURL());
+			Server swgServer = new Server();
+			swgServer.setUrl(soaServer.getURL());
 			if(!StringUtils.isNullOrWhite(soaServer.getDescription())) {
-				server.setDescription(soaServer.getDescription());
+				swgServer.setDescription(soaServer.getDescription());
 			}
-			addPropertiesExtensionsFromSoaToSwg(soaServer, server);
-			pathItem.addServersItem(server);
+			addPropertiesExtensionsFromSoaToSwg(soaServer, swgServer);
+			swgPathItem.addServersItem(swgServer);
 		});
 	}
 
@@ -917,16 +917,16 @@ public class SwaggerBuilder {
 		return soaOperationUri.toString();
 	}
 
-	private PathItem getOrCreatePathItem(String uri) {
-		PathItem pathItem = openApi.getPaths().get(uri);
-		if (pathItem == null) {
-			pathItem = new PathItem();
-			openApi.getPaths().addPathItem(uri, pathItem);
+	private PathItem getOrCreateSwgPathItem(String uri) {
+		PathItem swgPathItem = swgOpenAPI.getPaths().get(uri);
+		if (swgPathItem == null) {
+			swgPathItem = new PathItem();
+			swgOpenAPI.getPaths().addPathItem(uri, swgPathItem);
 		}
-		return pathItem;
+		return swgPathItem;
 	}
 
-	private Operation createOperation(org.obeonetwork.dsl.soa.Operation soaOperation) {
+	private Operation createSwgOperation(org.obeonetwork.dsl.soa.Operation soaOperation) {
 		Operation swgOperation = new Operation();
 		swgOperation.operationId(soaOperation.getName());
 
@@ -937,16 +937,16 @@ public class SwaggerBuilder {
 		}
 //		swgOperation.deprecated(soaOperation.isDeprecated());
 
-		if (soaOperation.isPaged() && getPagedOutputParameters(soaOperation).isEmpty()) {
+		if (soaOperation.isPaged() && getSoaPagedOutputParameters(soaOperation).isEmpty()) {
 			logWarning(String.format("Paged operation %s defines no paginable output parameter.", 
 					soaOperation.getName()), soaOperation);
 		}
 
-		buildParameters(swgOperation, soaOperation);
-		buildApiResponses(swgOperation, soaOperation);
+		buildSwgParameters(swgOperation, soaOperation);
+		buildSwgApiResponses(swgOperation, soaOperation);
 
 		for (org.obeonetwork.dsl.soa.SecurityApplication soaSecurityApplication : soaOperation.getAllSecurityApplications()) {
-			if(!matchesAnyGlobalSecurityRequirement(soaSecurityApplication)) {
+			if(!matchesAnySwgGlobalSecurityRequirement(soaSecurityApplication)) {
 				SecurityRequirement swgSecurityRequirement = new SecurityRequirement();
 				swgSecurityRequirement.addList(soaSecurityApplication.getSecurityScheme().getName(),
 						soaSecurityApplication.getScopes().stream().map(Scope::getName).toList());
@@ -959,92 +959,92 @@ public class SwaggerBuilder {
 		return swgOperation;
 	}
 
-	private boolean matchesAnyGlobalSecurityRequirement(SecurityApplication soaSecurityApplication) {
-		if(openApi.getSecurity() == null) {
+	private boolean matchesAnySwgGlobalSecurityRequirement(SecurityApplication soaSecurityApplication) {
+		if(swgOpenAPI.getSecurity() == null) {
 			return false;
 		}
 		String securitySchemeName = soaSecurityApplication.getSecurityScheme().getName();
-		return openApi.getSecurity().stream().anyMatch(swgSecurityRequirement -> swgSecurityRequirement.containsKey(securitySchemeName) &&
-				new HashSet<>(swgSecurityRequirement.get(securitySchemeName)).equals(new HashSet<>(soaSecurityApplication.getScopes().stream().map(s -> s.getName()).toList())));
+		return swgOpenAPI.getSecurity().stream().anyMatch(swgSecurityRequirement -> swgSecurityRequirement.containsKey(securitySchemeName) &&
+				new HashSet<>(swgSecurityRequirement.get(securitySchemeName)).equals(new HashSet<>(soaSecurityApplication.getScopes().stream().map(soaScope -> soaScope.getName()).toList())));
 	}
 
-	private void buildApiResponses(Operation swgOperation, org.obeonetwork.dsl.soa.Operation soaOperation) {
-		swgOperation.setResponses(createApiResponses(soaOperation));
+	private void buildSwgApiResponses(Operation swgOperation, org.obeonetwork.dsl.soa.Operation soaOperation) {
+		swgOperation.setResponses(createSwgApiResponses(soaOperation));
 	}
 
-	private ApiResponses createApiResponses(org.obeonetwork.dsl.soa.Operation soaOperation) {
-		ApiResponses apiResponses = new ApiResponses();
+	private ApiResponses createSwgApiResponses(org.obeonetwork.dsl.soa.Operation soaOperation) {
+		ApiResponses swgApiResponses = new ApiResponses();
 
 		OperationGenUtil.getOutput(soaOperation)
-				.forEach(soaOutputParameter -> buildApiResponse(apiResponses, soaOutputParameter));
+				.forEach(soaOutputParameter -> buildSwgApiResponse(swgApiResponses, soaOutputParameter));
 
 		OperationGenUtil.getFault(soaOperation)
-				.forEach(soaFaultParameter -> buildApiResponse(apiResponses, soaFaultParameter));
+				.forEach(soaFaultParameter -> buildSwgApiResponse(swgApiResponses, soaFaultParameter));
 
-		addPropertiesExtensionsFromSoaToSwg(soaOperation, apiResponses);
+		addPropertiesExtensionsFromSoaToSwg(soaOperation, swgApiResponses);
 
-		return apiResponses;
+		return swgApiResponses;
 	}
 
-	private void buildApiResponse(ApiResponses apiResponses, org.obeonetwork.dsl.soa.Parameter soaOutputParameter) {
+	private void buildSwgApiResponse(ApiResponses swgApiResponses, org.obeonetwork.dsl.soa.Parameter soaOutputParameter) {
 		String statusCode = soaOutputParameter.getStatusCode();
 		if (isNullOrWhite(statusCode)) {
 			logError(String.format("Output parameter %s of operation %s doesn't define a status code.",
 					soaOutputParameter.getName(), ParameterGenUtil.getOperation(soaOutputParameter).getName()), soaOutputParameter);
 		} else {
-			ApiResponse apiResponse = createApiResponse(soaOutputParameter);
-			addPropertiesExtensionsFromSoaToSwg(soaOutputParameter, apiResponse);
-			apiResponses.addApiResponse(statusCode, apiResponse);
+			ApiResponse swgApiResponse = createSwgApiResponse(soaOutputParameter);
+			addPropertiesExtensionsFromSoaToSwg(soaOutputParameter, swgApiResponse);
+			swgApiResponses.addApiResponse(statusCode, swgApiResponse);
 		}
 	}
 
-	private ApiResponse createApiResponse(org.obeonetwork.dsl.soa.Parameter soaOutputParameter) {
-		ApiResponse apiResponse = new ApiResponse();
-		String description = getDescription(soaOutputParameter);
+	private ApiResponse createSwgApiResponse(org.obeonetwork.dsl.soa.Parameter soaOutputParameter) {
+		ApiResponse swgApiResponse = new ApiResponse();
+		String description = getSwgParameterDescription(soaOutputParameter);
 		if(!StringUtils.isNullOrWhite(description)) {
-			apiResponse.setDescription(description);
+			swgApiResponse.setDescription(description);
 		}
 		org.obeonetwork.dsl.soa.Operation soaOperation = ParameterGenUtil.getOperation(soaOutputParameter);
 
-		if (soaOperation.isPaged() && getPagedOutputParameters(soaOperation).contains(soaOutputParameter)) {
-			apiResponse.addHeaderObject(X_TOTAL_ELEMENT,
-					createResponseHeader(OPEN_API_TYPE_INTEGER, OPEN_API_FORMAT_INT64));
-			apiResponse.addHeaderObject(X_PAGE_ELEMENT_COUNT,
-					createResponseHeader(OPEN_API_TYPE_INTEGER, OPEN_API_FORMAT_INT64));
-			apiResponse.addHeaderObject(ACCEPT_RANGE, createResponseHeader(OPEN_API_TYPE_STRING, null));
-			apiResponse.addHeaderObject(CONTENT_RANGE, createResponseHeader(OPEN_API_TYPE_STRING, null));
-			apiResponse.addHeaderObject(LINK, createResponseHeader(OPEN_API_TYPE_STRING, null));
+		if (soaOperation.isPaged() && getSoaPagedOutputParameters(soaOperation).contains(soaOutputParameter)) {
+			swgApiResponse.addHeaderObject(X_TOTAL_ELEMENT,
+					createSwgResponseHeader(OPEN_API_TYPE_INTEGER, OPEN_API_FORMAT_INT64));
+			swgApiResponse.addHeaderObject(X_PAGE_ELEMENT_COUNT,
+					createSwgResponseHeader(OPEN_API_TYPE_INTEGER, OPEN_API_FORMAT_INT64));
+			swgApiResponse.addHeaderObject(ACCEPT_RANGE, createSwgResponseHeader(OPEN_API_TYPE_STRING, null));
+			swgApiResponse.addHeaderObject(CONTENT_RANGE, createSwgResponseHeader(OPEN_API_TYPE_STRING, null));
+			swgApiResponse.addHeaderObject(LINK, createSwgResponseHeader(OPEN_API_TYPE_STRING, null));
 		}
 
 		if (soaOutputParameter.getType() != null) {
-			apiResponse.setContent(createSwgContent(soaOutputParameter));
+			swgApiResponse.setContent(createSwgContent(soaOutputParameter));
 		}
 
-		return apiResponse;
+		return swgApiResponse;
 	}
 
-	private List<org.obeonetwork.dsl.soa.Parameter> getPagedOutputParameters(
+	private List<org.obeonetwork.dsl.soa.Parameter> getSoaPagedOutputParameters(
 			org.obeonetwork.dsl.soa.Operation soaOperation) {
-		List<org.obeonetwork.dsl.soa.Parameter> pagedOutputParameters = new ArrayList<>();
+		List<org.obeonetwork.dsl.soa.Parameter> soaPagedOutputParameters = new ArrayList<>();
 
-		pagedOutputParameters.addAll(soaOperation.getOutput().stream()
-				.filter(prm -> HTTP_206.equals(prm.getStatusCode())).collect(toList()));
+		soaPagedOutputParameters.addAll(soaOperation.getOutput().stream()
+				.filter(soaParameter -> HTTP_206.equals(soaParameter.getStatusCode())).collect(toList()));
 
 //		if (pagedOutputParameters.isEmpty()) {
 //			pagedOutputParameters.addAll(soaOperation.getOutput().stream()
 //					.filter(prm -> HTTP_200.equals(prm.getStatusCode())).collect(toList()));
 //		}
 
-		return pagedOutputParameters;
+		return soaPagedOutputParameters;
 	}
 
-	private Header createResponseHeader(String type, String format) {
-		Header header = new Header();
-		header.schema(createSchema(type, format));
-		return header;
+	private Header createSwgResponseHeader(String type, String format) {
+		Header swgHeader = new Header();
+		swgHeader.schema(createSwgSchema(type, format));
+		return swgHeader;
 	}
 
-	private String getDescription(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+	private String getSwgParameterDescription(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		StringBuffer description = new StringBuffer();
 		if ((ParameterGenUtil.isOutput(soaParameter) || ParameterGenUtil.isFault(soaParameter))
 				&& !isNullOrWhite(soaParameter.getStatusMessage())
@@ -1062,32 +1062,32 @@ public class SwaggerBuilder {
 		return description.toString();
 	}
 
-	private Operation buildParameters(Operation operation, org.obeonetwork.dsl.soa.Operation soaOperation) {
+	private Operation buildSwgParameters(Operation swgOperation, org.obeonetwork.dsl.soa.Operation soaOperation) {
 		OperationGenUtil.getInput(soaOperation).stream()
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() != ParameterPassingMode.BODY)
-				.forEach(soaParameter -> buildParameter(operation, soaParameter));
+				.forEach(soaParameter -> buildSwgParameter(swgOperation, soaParameter));
 
 		OperationGenUtil.getInput(soaOperation).stream().filter(soaParameter -> soaParameter.getRestData() != null)
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() == ParameterPassingMode.BODY)
-				.forEach(soaParameter -> buildRequestBody(operation, soaParameter));
+				.forEach(soaParameter -> buildSwgRequestBody(swgOperation, soaParameter));
 
 		if (/* soaOperation.isSortable() */ falseForFutureEvolution()) {
-			buildSortParameter(operation);
+			buildSwgSortParameter(swgOperation);
 		}
 
-		return operation;
+		return swgOperation;
 	}
 
-	private void buildParameter(Operation operation, org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		operation.addParametersItem(createParameter(soaParameter));
+	private void buildSwgParameter(Operation swgOperation, org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		swgOperation.addParametersItem(createSwgParameter(soaParameter));
 	}
 
-	private Parameter createParameter(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		Parameter swgParameter = createParameter(ParameterGenUtil.getName(soaParameter),
-				ParameterGenUtil.isRequired(soaParameter), getIn(soaParameter));
-		swgParameter.setSchema(createParameterSchema(soaParameter));
+	private Parameter createSwgParameter(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		Parameter swgParameter = createSwgParameter(ParameterGenUtil.getName(soaParameter),
+				ParameterGenUtil.isRequired(soaParameter), getSwgParameterLocation(soaParameter));
+		swgParameter.setSchema(createSwgParameterSchema(soaParameter));
 
-		String description = getDescription(soaParameter);
+		String description = getSwgParameterDescription(soaParameter);
 		if(!StringUtils.isNullOrWhite(description)) {
 			swgParameter.setDescription(description);
 		}
@@ -1097,38 +1097,38 @@ public class SwaggerBuilder {
 		return swgParameter;
 	}
 
-	private Schema<Object> createParameterSchema(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+	private Schema<Object> createSwgParameterSchema(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 
-		Schema<Object> schema = createTypeUseSchema(soaParameter.getType());
+		Schema<Object> swgSchema = createSwgTypeUseSchema(soaParameter.getType());
 
 		if (ParameterGenUtil.isMany(soaParameter)) {
-			schema = createArraySchema(schema, soaParameter);
+			swgSchema = createSwgArraySchema(swgSchema, soaParameter);
 		}
 
-		addPropertiesExtensionsFromSoaToSwg(soaParameter, schema);
+		addPropertiesExtensionsFromSoaToSwg(soaParameter, swgSchema);
 
 		// Value Constraints
-		addValueConstraintsFromSoaToSwg(soaParameter, schema);
+		addValueConstraintsFromSoaToSwg(soaParameter, swgSchema);
 
-		return schema;
+		return swgSchema;
 	}
 
-	private Schema<Object> createArraySchema(Schema<Object> schema, org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		ArraySchema arraySchema = new ArraySchema();
+	private Schema<Object> createSwgArraySchema(Schema<Object> swgSchema, org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		ArraySchema swgArraySchema = new ArraySchema();
 		Integer lowerBound = ParameterGenUtil.getLowerBound(soaParameter);
 		if (lowerBound > 0) {
-			arraySchema.minItems(lowerBound);
+			swgArraySchema.minItems(lowerBound);
 		}
-		arraySchema.setItems(schema);
-		return arraySchema;
+		swgArraySchema.setItems(swgSchema);
+		return swgArraySchema;
 	}
 
-	private void buildRequestBody(Operation operation, org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		if (operation.getRequestBody() != null) {
+	private void buildSwgRequestBody(Operation swgOperation, org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		if (swgOperation.getRequestBody() != null) {
 			logError(String.format("Operation %s defines more than one request body.",
 					ParameterGenUtil.getOperation(soaParameter).getName()), ParameterGenUtil.getOperation(soaParameter));
 		} else {
-			operation.requestBody(createSwgRequestBody(soaParameter));
+			swgOperation.requestBody(createSwgRequestBody(soaParameter));
 		}
 	}
 
@@ -1161,7 +1161,7 @@ public class SwaggerBuilder {
 
 	private MediaType createSwgMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		MediaType swgMediaType = new MediaType();
-		swgMediaType.schema(createParameterSchema(soaParameter));
+		swgMediaType.schema(createSwgParameterSchema(soaParameter));
 
 		addPropertiesExtensionsFromSoaToSwg(soaParameter, swgMediaType);
 
@@ -1200,21 +1200,21 @@ public class SwaggerBuilder {
 		return swgExample;
 	}
 
-	private void buildSortParameter(Operation operation) {
-		Parameter param = createParameter("sort", false, OPEN_API_IN_QUERY);
-		param.schema(createSchema(OPEN_API_TYPE_STRING, null));
-		operation.addParametersItem(param);
+	private void buildSwgSortParameter(Operation swgOperation) {
+		Parameter swgParam = createSwgParameter("sort", false, OPEN_API_IN_QUERY);
+		swgParam.schema(createSwgSchema(OPEN_API_TYPE_STRING, null));
+		swgOperation.addParametersItem(swgParam);
 	}
 
-	private Parameter createParameter(String name, Boolean required, String in) {
-		Parameter parameter = new Parameter();
-		parameter = parameter.name(name);
-		parameter = parameter.required(required);
-		parameter = parameter.in(in);
-		return parameter;
+	private Parameter createSwgParameter(String name, Boolean required, String in) {
+		Parameter swgParameter = new Parameter();
+		swgParameter = swgParameter.name(name);
+		swgParameter = swgParameter.required(required);
+		swgParameter = swgParameter.in(in);
+		return swgParameter;
 	}
 
-	private String getIn(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+	private String getSwgParameterLocation(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		String in = null;
 
 		switch (soaParameter.getRestData().getPassingMode()) {
