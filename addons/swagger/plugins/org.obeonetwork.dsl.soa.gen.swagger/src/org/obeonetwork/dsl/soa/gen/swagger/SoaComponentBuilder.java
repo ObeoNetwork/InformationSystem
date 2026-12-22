@@ -893,8 +893,9 @@ public class SoaComponentBuilder {
 		copySwgExtensionsToSoa(swgResponses, soaOperation);
 
 		if (swgResponses != null) {
+			List<String> responsesDebugPath = newDebugPath(debugPath, "responses");
 			for (String responseKey : swgResponses.keySet()) {
-				List<String> responseDebugPath = newDebugPath(debugPath, responseKey);
+				List<String> responseDebugPath = newDebugPath(responsesDebugPath, responseKey);
 				ApiResponse swgResponse = resolveSwgResponse(swgResponses.get(responseKey), responseDebugPath);
 				if (swgResponse != null) {
 					createSoaResponseParameter(soaOperation, responseKey, swgResponse, responseDebugPath);
@@ -1249,11 +1250,12 @@ public class SoaComponentBuilder {
 			return;
 		}
 
-		Schema<?> swgSchema = swgContent.values().stream()
-				.map(MediaType::getSchema)
-				.filter(Objects::nonNull)
+		Map.Entry<String, MediaType> swgSelectedMediaTypeEntry = swgContent.entrySet().stream()
+				.filter(swgMediaTypeEntry -> swgMediaTypeEntry.getValue().getSchema() != null)
 				.findFirst().orElse(null);
-		if (swgSchema != null) {
+		if (swgSelectedMediaTypeEntry != null) {
+			Schema<?> swgSchema = swgSelectedMediaTypeEntry.getValue().getSchema();
+			warnAboutDifferentSwgSchemas(swgContent, swgSelectedMediaTypeEntry, debugPath);
 			soaParameter.setMultiplicity(computeSoaMultiplicity(required, swgSchema));
 			Schema<?> swgUnwrappedSchema = unwrapSwgArrayOrComposedSchema(swgSchema);
 			soaParameter.setType(getOrCreateSoaParameterType(swgUnwrappedSchema, soaParameter, debugPath));
@@ -1267,6 +1269,28 @@ public class SoaComponentBuilder {
 			copySwgExtensionsToSoa(swgMediaType, soaMediaType);
 			soaParameter.getMediaType().add(soaMediaType);
 		});
+	}
+
+	/**
+	 * Compares the loaded schemas using Swagger's equality implementation.
+	 * References are compared as declared, without resolving schema equivalence.
+	 * Media types without a schema do not participate in this comparison.
+	 */
+	private void warnAboutDifferentSwgSchemas(Content swgContent,
+			Map.Entry<String, MediaType> swgSelectedMediaTypeEntry, List<String> debugPath) {
+		Schema<?> swgSelectedSchema = swgSelectedMediaTypeEntry.getValue().getSchema();
+		List<String> differentMediaTypeIdentifiers = swgContent.entrySet().stream()
+				.filter(swgMediaTypeEntry -> swgMediaTypeEntry.getValue().getSchema() != null)
+				.filter(swgMediaTypeEntry -> !swgSelectedSchema.equals(swgMediaTypeEntry.getValue().getSchema()))
+				.map(Map.Entry::getKey)
+				.collect(toList());
+		if (!differentMediaTypeIdentifiers.isEmpty()) {
+			logWarning(String.format(
+					"ISD supports one schema per parameter. Using the schema of media type '%s' for all media types. "
+							+ "Different schemas were found for: %s.",
+					swgSelectedMediaTypeEntry.getKey(), String.join(", ", differentMediaTypeIdentifiers)),
+					newDebugPath(debugPath, "content"));
+		}
 	}
 
 	/**
