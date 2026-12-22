@@ -707,7 +707,7 @@
               <metadatas xmi:id="_BufY_28FEeykZo0xTv5joQ" technicalid="_BuagYW8FEeykZo0xTv5joQ">
                 <metadatas xsi:type="soa:PropertiesExtension" xmi:id="_BufZAG8FEeykZo0xTv5joQ" technicalid="_BuagYG8FEeykZo0xTv5joQ" title="x-MediaTypeMediaType" body="MediaType-MediaType" context="MediaType"/>
               </metadatas>
-              <examples xmi:id="_BufZAW8FEeykZo0xTv5joQ" technicalid="_BuZSUm8FEeykZo0xTv5joQ" description="description example for output200" summary="summary example for output200" value="null" name="example for output200">
+              <examples xmi:id="_BufZAW8FEeykZo0xTv5joQ" technicalid="_BuZSUm8FEeykZo0xTv5joQ" description="description example for output200" summary="summary example for output200" value="&quot;value example for output200&quot;" name="example for output200">
                 <metadatas xmi:id="_BufZAm8FEeykZo0xTv5joQ" technicalid="_BuZ5UW8FEeykZo0xTv5joQ">
                   <metadatas xsi:type="soa:PropertiesExtension" xmi:id="_BufZA28FEeykZo0xTv5joQ" technicalid="_BuZ5UG8FEeykZo0xTv5joQ" title="x-ExampleExample" body="Example-Example" context="Example"/>
                 </metadatas>

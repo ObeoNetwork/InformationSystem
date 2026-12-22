@@ -1203,7 +1203,7 @@ public class SoaComponentBuilder {
 		if(!StringUtils.isNullOrWhite(example.getDescription())) {
 			soaExample.setDescription(example.getDescription());
 		}
-		soaExample.setValue(ExampleGenUtil.getExampleValueFromObject(soaExample.getValue()));
+		soaExample.setValue(ExampleGenUtil.getExampleValueFromObject(example.getValue()));
 
 		extractPropertiesExtensions(example, soaExample);
 
