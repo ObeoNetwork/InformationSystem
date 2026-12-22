@@ -1095,11 +1095,11 @@ public class SoaComponentBuilder {
 			logWarning("Parameter with no passing mode (Cookie, Header, Path, Query).", debugPath);
 		}
 
-		Schema schema = unwrapArrayOrComposedSchema(swgParameter.getSchema());
-		if (schema != null) {
-			Type soaParameterType = getOrCreateSoaParameterType(soaOperation, schema, soaParameter, debugPath);
+		Schema swgSchema = unwrapArrayOrComposedSchema(swgParameter.getSchema());
+		if (swgSchema != null) {
+			Type soaParameterType = getOrCreateSoaParameterType(swgSchema, soaParameter, debugPath);
 			soaParameter.setType(soaParameterType);
-			setValueConstraints(soaParameter, schema);
+			setValueConstraints(soaParameter, swgSchema);
 		} else {
 			logWarning("Parameter with no type (or invalid type).", debugPath);
 		}
@@ -1152,27 +1152,27 @@ public class SoaComponentBuilder {
 		if (requestBody.getContent() != null && !requestBody.getContent().isEmpty()) {
 			Set<Entry<String, MediaType>> contents = requestBody.getContent().entrySet();
 
-			Schema schema = contents.stream()//
+			Schema swgSchema = contents.stream()//
 					.map(c -> c.getValue()).filter(m -> m.getSchema() != null)//
 					.map(m -> m.getSchema()).findFirst().orElse(null);
 
-			if (schema != null) {
-				soaParameter.setMultiplicity(computeMultiplicity(requestBody.getRequired() != null && requestBody.getRequired(), schema));
+			if (swgSchema != null) {
+				soaParameter.setMultiplicity(computeMultiplicity(requestBody.getRequired() != null && requestBody.getRequired(), swgSchema));
 
-				Schema unwrappedSchema = unwrapArrayOrComposedSchema(schema);
-				Type soaParameterType = getOrCreateSoaParameterType(soaOperation, unwrappedSchema, soaParameter, debugPath);
+				Schema unwrappedSwgSchema = unwrapArrayOrComposedSchema(swgSchema);
+				Type soaParameterType = getOrCreateSoaParameterType(unwrappedSwgSchema, soaParameter, debugPath);
 				soaParameter.setType(soaParameterType);
-				setValueConstraints(soaParameter, schema);
+				setValueConstraints(soaParameter, swgSchema);
 			}
 
 			contents.forEach(entry -> {
 				String identifier = entry.getKey();
-				MediaType mediaType = entry.getValue();
+				MediaType swgMediaType = entry.getValue();
 				org.obeonetwork.dsl.soa.MediaType soaMediaType = SoaFactory.eINSTANCE.createMediaType();
-				extractPropertiesExtensions(mediaType, soaMediaType);
+				extractPropertiesExtensions(swgMediaType, soaMediaType);
 
 				soaMediaType.setIdentifier(identifier);
-				soaMediaType.getExamples().addAll(createSoaExamples(mediaType));
+				soaMediaType.getExamples().addAll(createSoaExamples(swgMediaType));
 				soaParameter.getMediaType().add(soaMediaType);
 			});
 		}
@@ -1180,58 +1180,66 @@ public class SoaComponentBuilder {
 		return soaParameter;
 	}
 
-	private Collection<? extends Example> createSoaExamples(MediaType mediaType) {
-		List<Example> examples = new ArrayList<>();
+	/**
+	 * Uses the keys of the Swagger examples map as the names of the SOA examples.
+	 * The standalone example field is ignored.
+	 */
+	private Collection<? extends Example> createSoaExamples(MediaType swgMediaType) {
+		List<Example> soaExamples = new ArrayList<>();
 
-		if (mediaType.getExamples() != null) {
-			List<Example> collect = mediaType.getExamples().entrySet().stream()//
-					.map(entrySet -> {
-						String name = entrySet.getKey();
-						io.swagger.v3.oas.models.examples.Example example = entrySet.getValue();
-						return createSoaExample(name, example);
+		if (swgMediaType.getExamples() != null) {
+			List<Example> namedSoaExamples = swgMediaType.getExamples().entrySet().stream()//
+					.map(entry -> {
+						String exampleName = entry.getKey();
+						io.swagger.v3.oas.models.examples.Example swgExample = entry.getValue();
+						return createSoaExample(exampleName, swgExample);
 					}).collect(Collectors.toList());
-			examples.addAll(collect);
+			soaExamples.addAll(namedSoaExamples);
 		}
 
-		return examples;
+		return soaExamples;
 	}
 
-	private Example createSoaExample(String name, io.swagger.v3.oas.models.examples.Example example) {
+	private Example createSoaExample(String exampleName, io.swagger.v3.oas.models.examples.Example swgExample) {
 		Example soaExample = SoaFactory.eINSTANCE.createExample();
-		soaExample.setName(name);
-		soaExample.setSummary(example.getSummary());
-		if(!StringUtils.isNullOrWhite(example.getDescription())) {
-			soaExample.setDescription(example.getDescription());
+		soaExample.setName(exampleName);
+		soaExample.setSummary(swgExample.getSummary());
+		if(!StringUtils.isNullOrWhite(swgExample.getDescription())) {
+			soaExample.setDescription(swgExample.getDescription());
 		}
-		soaExample.setValue(ExampleGenUtil.getExampleValueFromObject(example.getValue()));
+		soaExample.setValue(ExampleGenUtil.getExampleValueFromObject(swgExample.getValue()));
 
-		extractPropertiesExtensions(example, soaExample);
+		extractPropertiesExtensions(swgExample, soaExample);
 
 		return soaExample;
 	}
 
-	private Type getOrCreateSoaParameterType(org.obeonetwork.dsl.soa.Operation soaOperation, Schema schema, org.obeonetwork.dsl.soa.Parameter soaParameter, List<String> debugPath) {
+	/**
+	 * Registers inline types for naming after all their uses have been collected.
+	 * Also copies extensions from the Swagger schema to the SOA parameter.
+	 */
+	private Type getOrCreateSoaParameterType(Schema swgSchema, org.obeonetwork.dsl.soa.Parameter soaParameter, List<String> debugPath) {
 		Type soaParameterType = null;
 
-		if (schema.get$ref() != null) {
-			soaParameterType = getExposedTypeFrom$ref(schema.get$ref(), debugPath);
-		} else if (isPrimitiveType(schema, debugPath)) {
-			soaParameterType = getPrimitiveType(schema, debugPath);
+		if (swgSchema.get$ref() != null) {
+			soaParameterType = getExposedTypeFrom$ref(swgSchema.get$ref(), debugPath);
+		} else if (isPrimitiveType(swgSchema, debugPath)) {
+			soaParameterType = getPrimitiveType(swgSchema, debugPath);
 		} else {
-			if (isEnum(schema)) {
+			if (isEnum(swgSchema)) {
 				Enumeration soaEnumeration = EnvironmentFactory.eINSTANCE.createEnumeration();
 
-				updateEnumeration(soaEnumeration, schema, debugPath);
+				updateEnumeration(soaEnumeration, swgSchema, debugPath);
 				soaParameterType = registerInlineType(soaParameter, soaEnumeration);
-			} else if (isObject(schema)) {
+			} else if (isObject(swgSchema)) {
 				DTO soaDto = EnvironmentFactory.eINSTANCE.createDTO();
 
-				updateDto(soaDto, schema, debugPath);
+				updateDto(soaDto, swgSchema, debugPath);
 				soaParameterType = registerInlineType(soaParameter, soaDto);
 			}
 		}
 
-		extractPropertiesExtensions(schema, soaParameter);
+		extractPropertiesExtensions(swgSchema, soaParameter);
 
 		return soaParameterType;
 	}
@@ -1262,29 +1270,29 @@ public class SoaComponentBuilder {
 		if (apiResponse.getContent() != null && !apiResponse.getContent().isEmpty()) {
 			Set<Entry<String, MediaType>> contents = apiResponse.getContent().entrySet();
 
-			Schema schema = contents.stream()//
+			Schema swgSchema = contents.stream()//
 					.map(c -> c.getValue()).filter(m -> m.getSchema() != null)//
 					.map(m -> m.getSchema()).findFirst().orElse(null);
 
-			if (schema != null) {
-				soaParameter.setMultiplicity(computeMultiplicity(false, schema));
+			if (swgSchema != null) {
+				soaParameter.setMultiplicity(computeMultiplicity(false, swgSchema));
 
-				Schema unwrappedSchema = unwrapArrayOrComposedSchema(schema);
+				Schema unwrappedSwgSchema = unwrapArrayOrComposedSchema(swgSchema);
 
-				Type soaParameterType = getOrCreateSoaParameterType(soaOperation, unwrappedSchema, soaParameter, debugPath);
+				Type soaParameterType = getOrCreateSoaParameterType(unwrappedSwgSchema, soaParameter, debugPath);
 				soaParameter.setType(soaParameterType);
-				setValueConstraints(soaParameter, schema);
+				setValueConstraints(soaParameter, swgSchema);
 			}
 
 			contents.forEach(entry -> {
 				String identifier = entry.getKey();
-				MediaType mediaType = entry.getValue();
+				MediaType swgMediaType = entry.getValue();
 				org.obeonetwork.dsl.soa.MediaType soaMediaType = SoaFactory.eINSTANCE.createMediaType();
 				soaMediaType.setIdentifier(identifier);
-				soaMediaType.getExamples().addAll(createSoaExamples(mediaType));
+				soaMediaType.getExamples().addAll(createSoaExamples(swgMediaType));
 				soaParameter.getMediaType().add(soaMediaType);
 
-				extractPropertiesExtensions(mediaType, soaMediaType);
+				extractPropertiesExtensions(swgMediaType, soaMediaType);
 			});
 		}
 

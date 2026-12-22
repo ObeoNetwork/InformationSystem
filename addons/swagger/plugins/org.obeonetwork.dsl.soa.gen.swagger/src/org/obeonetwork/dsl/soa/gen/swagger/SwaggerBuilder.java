@@ -1170,35 +1170,35 @@ public class SwaggerBuilder {
 
 	private MediaType createMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter,
 			org.obeonetwork.dsl.soa.MediaType soaMediaType) {
-		MediaType mediaType = createMediaType(soaParameter);
+		MediaType swgMediaType = createMediaType(soaParameter);
 
-		addPropertiesExtensionsFromSoaToSwg(soaMediaType, mediaType);
-		mediaType.schema(createParameterSchema(soaParameter));
+		addPropertiesExtensionsFromSoaToSwg(soaMediaType, swgMediaType);
+		swgMediaType.schema(createParameterSchema(soaParameter));
 		if (soaMediaType.getExamples().size() > 0)
-			mediaType.setExamples(createExamples(soaMediaType.getExamples()));
+			swgMediaType.setExamples(createSwgExamples(soaMediaType.getExamples()));
 
-		return mediaType;
+		return swgMediaType;
 	}
 
-	private Map<String, Example> createExamples(EList<org.obeonetwork.dsl.soa.Example> examples) {
-		Map<String, Example> map = new HashMap<>();
-		examples.forEach(example -> {
-			map.put(example.getName(), createExamples(example));
+	private Map<String, Example> createSwgExamples(EList<org.obeonetwork.dsl.soa.Example> soaExamples) {
+		Map<String, Example> swgExamples = new HashMap<>();
+		soaExamples.forEach(soaExample -> {
+			swgExamples.put(soaExample.getName(), createSwgExample(soaExample));
 		});
-		return map;
+		return swgExamples;
 	}
 
-	private Example createExamples(org.obeonetwork.dsl.soa.Example soaExample) {
-		Example example = new Example();
+	private Example createSwgExample(org.obeonetwork.dsl.soa.Example soaExample) {
+		Example swgExample = new Example();
 		if(!StringUtils.isNullOrWhite(soaExample.getDescription())) {
-			example.setDescription(soaExample.getDescription());
+			swgExample.setDescription(soaExample.getDescription());
 		}
-		example.setSummary(soaExample.getSummary());
-		example.setValue(ExampleGenUtil.getExampleObjectFromValue(soaExample.getValue()));
+		swgExample.setSummary(soaExample.getSummary());
+		swgExample.setValue(ExampleGenUtil.getExampleObjectFromValue(soaExample.getValue()));
 
-		addPropertiesExtensionsFromSoaToSwg(soaExample, example);
+		addPropertiesExtensionsFromSoaToSwg(soaExample, swgExample);
 
-		return example;
+		return swgExample;
 	}
 
 	private void buildSortParameter(Operation operation) {
