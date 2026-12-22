@@ -61,13 +61,15 @@
         "description" : "This request will allow you to creates a repository.\nThe body of the request take a JSON object with the following parameters: *repositoryName*, *authenticationType* and *datasourceType* which are mandatory and also *authenticationData* and *datasourceData* which are optional.\n\nWhile the *authenticationType* value can be empty, the *repositoryName* and the *datasourceType* values cannot.\n\nBy default you can use the following values to manage your repositories:\n  * *authenticationType* can take:\n    * an empty value\n    * LDAP\n    * FILE\n    * LDAP_FILE\n    * USERPROFILE\n    * LDAP_USERPROFILE\n  * *datasourceType* can take:\n    * H2_EMBEDDED\n    * H2_SERVER\n\nYou can also contribute your own extensions and use the key value of your extension as described in the Administration Server [documentation](../Obeo_Designer_Team_Administration_Server.html#Contribute_administration_server).\n\nThose values describe how your repository will manage authentication and database.\n\nAs the optional parameters (*authenticationData* and *datasourceDat*) depends on the mandatory parameters, we will use examples to describe how to use them.\n\nThe repository is started after its creation and lifecycle hooks are called before and after its start.\n",
         "operationId" : "addRepository",
         "requestBody" : {
+          "description" : "See example descriptions.",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/NewRepository"
               }
             }
-          }
+          },
+          "required" : true
         },
         "responses" : {
           "201" : {
@@ -220,13 +222,15 @@
           }
         } ],
         "requestBody" : {
+          "description" : "Export parameters",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/Repositories_ExportRepositoryBody"
               }
             }
-          }
+          },
+          "required" : true
         },
         "responses" : {
           "202" : {
@@ -256,13 +260,15 @@
           }
         } ],
         "requestBody" : {
+          "description" : "content to upload",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/Repositories_ImportRepositoryBody"
               }
             }
-          }
+          },
+          "required" : true
         },
         "responses" : {
           "202" : {
@@ -283,13 +289,15 @@
         "description" : "Create an empty shared modeling project.\n\nThe repository where you want to create the shared modeling project should be started.\n\nThe project post creation lifcycle hook will be called after the project creation.\nFor example, the user profile extension lifecycle hook will create roles for users. The name of the created role will have the project name and will authorize a user to create, read, update and delete resources inside the project.\n",
         "operationId" : "createSharedProject",
         "requestBody" : {
+          "description" : "If the repository uses the user profiles to manage its users, the post created project lifecycle hook will create roles that will allow to give write access to users for the project.\n",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/Projects_CreateSharedProjectBody"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "201" : {
@@ -352,13 +360,15 @@
           }
         } ],
         "requestBody" : {
+          "description" : "User to create.",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/NewUser"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "200" : {
@@ -400,13 +410,15 @@
           }
         } ],
         "requestBody" : {
+          "description" : "New user data.",
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/NewUser"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "200" : {

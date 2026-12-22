@@ -24,6 +24,7 @@ paths:
       description: This can only be done by the logged in user.
       operationId: createUser
       requestBody:
+        description: "Created user object"
         content:
           application/xml:
             schema: {$ref: '#/components/schemas/User'}
@@ -38,6 +39,7 @@ paths:
                 value: {name: bobby, age: 6, weight: 34}
           application/json:
             schema: {$ref: '#/components/schemas/User'}
+        required: false
       responses:
         default:
           description: successful operation
@@ -60,6 +62,7 @@ paths:
             schema:
               type: array
               items: {$ref: '#/components/schemas/User'}
+        required: false
       responses:
         '200':
           description: |-
@@ -145,9 +148,11 @@ paths:
         required: true
         schema: {type: string}
       requestBody:
+        description: "Update an existent user in the store"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/User'}
+        required: false
       responses:
         default: {description: successful operation}
     delete:
@@ -194,6 +199,7 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Order'}
+        required: false
       responses:
         '200':
           description: |-
@@ -267,9 +273,11 @@ paths:
       description: Update an existing pet by Id
       operationId: updatePet
       requestBody:
+        description: "Update an existent pet in the store"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Pet'}
+        required: true
       responses:
         '200':
           description: |-
@@ -299,9 +307,11 @@ paths:
       description: Add a new pet to the store
       operationId: addPet
       requestBody:
+        description: "Create a new pet in the store"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Pet'}
+        required: true
       responses:
         '200':
           description: |-
@@ -475,6 +485,7 @@ paths:
         content:
           application/json:
             schema: {type: string, format: binary}
+        required: false
       responses:
         '200':
           description: |-

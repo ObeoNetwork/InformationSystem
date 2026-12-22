@@ -68,9 +68,11 @@ paths:
         The repository is started after its creation and lifecycle hooks are called before and after its start.
       operationId: addRepository
       requestBody:
+        description: "See example descriptions."
         content:
           application/json:
             schema: {$ref: '#/components/schemas/NewRepository'}
+        required: true
       responses:
         '201':
           description: |-
@@ -215,9 +217,11 @@ paths:
         required: true
         schema: {type: string}
       requestBody:
+        description: "Export parameters"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Repositories_ExportRepositoryBody'}
+        required: true
       responses:
         '202':
           description: |-
@@ -252,9 +256,11 @@ paths:
         required: true
         schema: {type: string}
       requestBody:
+        description: "content to upload"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Repositories_ImportRepositoryBody'}
+        required: true
       responses:
         '202':
           description: |-
@@ -275,9 +281,11 @@ paths:
         For example, the user profile extension lifecycle hook will create roles for users. The name of the created role will have the project name and will authorize a user to create, read, update and delete resources inside the project.
       operationId: createSharedProject
       requestBody:
+        description: "If the repository uses the user profiles to manage its users, the post created project lifecycle hook will create roles that will allow to give write access to users for the project.\n"
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Projects_CreateSharedProjectBody'}
+        required: false
       responses:
         '201':
           description: |-
@@ -333,9 +341,11 @@ paths:
         required: true
         schema: {type: string}
       requestBody:
+        description: "User to create."
         content:
           application/json:
             schema: {$ref: '#/components/schemas/NewUser'}
+        required: false
       responses:
         '200':
           description: |-
@@ -368,9 +378,11 @@ paths:
         required: true
         schema: {type: string}
       requestBody:
+        description: "New user data."
         content:
           application/json:
             schema: {$ref: '#/components/schemas/NewUser'}
+        required: false
       responses:
         '200':
           description: |-

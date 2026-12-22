@@ -1134,6 +1134,10 @@ public class SwaggerBuilder {
 
 	private RequestBody createSwgRequestBody(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		RequestBody swgRequestBody = new RequestBody();
+		swgRequestBody.setRequired(ParameterGenUtil.isRequired(soaParameter));
+		if (!StringUtils.isNullOrWhite(soaParameter.getDescription())) {
+			swgRequestBody.setDescription(soaParameter.getDescription());
+		}
 		swgRequestBody.setContent(createSwgContent(soaParameter));
 
 		addPropertiesExtensionsFromSoaToSwg(soaParameter, swgRequestBody);

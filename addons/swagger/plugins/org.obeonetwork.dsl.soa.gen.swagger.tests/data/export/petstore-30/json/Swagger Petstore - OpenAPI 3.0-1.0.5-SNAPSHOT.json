@@ -33,6 +33,7 @@
         "description" : "This can only be done by the logged in user.",
         "operationId" : "createUser",
         "requestBody" : {
+          "description" : "Created user object",
           "content" : {
             "application/json" : {
               "schema" : {
@@ -49,7 +50,8 @@
                 "$ref" : "#/components/schemas/User"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "default" : {
@@ -85,7 +87,8 @@
                 }
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "200" : {
@@ -215,6 +218,7 @@
           }
         } ],
         "requestBody" : {
+          "description" : "Update an existent user in the store",
           "content" : {
             "application/json" : {
               "schema" : {
@@ -231,7 +235,8 @@
                 "$ref" : "#/components/schemas/User"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "default" : {
@@ -308,7 +313,8 @@
                 "$ref" : "#/components/schemas/Order"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "200" : {
@@ -399,6 +405,7 @@
         "description" : "Update an existing pet by Id",
         "operationId" : "updatePet",
         "requestBody" : {
+          "description" : "Update an existent pet in the store",
           "content" : {
             "application/json" : {
               "schema" : {
@@ -415,7 +422,8 @@
                 "$ref" : "#/components/schemas/Pet"
               }
             }
-          }
+          },
+          "required" : true
         },
         "responses" : {
           "200" : {
@@ -452,6 +460,7 @@
         "description" : "Add a new pet to the store",
         "operationId" : "addPet",
         "requestBody" : {
+          "description" : "Create a new pet in the store",
           "content" : {
             "application/json" : {
               "schema" : {
@@ -468,7 +477,8 @@
                 "$ref" : "#/components/schemas/Pet"
               }
             }
-          }
+          },
+          "required" : true
         },
         "responses" : {
           "200" : {
@@ -749,7 +759,8 @@
                 "format" : "binary"
               }
             }
-          }
+          },
+          "required" : false
         },
         "responses" : {
           "200" : {

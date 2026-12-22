@@ -712,9 +712,11 @@ paths:
         user auth is required for routes in the `User` section
       operationId: postLogin
       requestBody:
+        description: "JSON string containing your authentication details."
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Auth'}
+        required: true
         x-ParameterSurRequestBody: Parameter-RequestBody
       responses:
         '200':
