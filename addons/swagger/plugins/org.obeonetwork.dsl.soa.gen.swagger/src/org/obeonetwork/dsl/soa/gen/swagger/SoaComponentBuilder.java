@@ -37,7 +37,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -100,6 +99,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.ComposedSchema;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -1134,9 +1134,9 @@ public class SoaComponentBuilder {
 		return schema;
 	}
 
-	private org.obeonetwork.dsl.soa.Parameter createSoaBodyParameter(org.obeonetwork.dsl.soa.Operation soaOperation, RequestBody requestBody, List<String> debugPath) {
+	private org.obeonetwork.dsl.soa.Parameter createSoaBodyParameter(org.obeonetwork.dsl.soa.Operation soaOperation, RequestBody swgRequestBody, List<String> debugPath) {
 		org.obeonetwork.dsl.soa.Parameter soaParameter = SoaFactory.eINSTANCE.createParameter();
-		extractPropertiesExtensions(requestBody, soaParameter);
+		extractPropertiesExtensions(swgRequestBody, soaParameter);
 
 		soaOperation.getInput().add(soaParameter);
 
@@ -1145,39 +1145,45 @@ public class SoaComponentBuilder {
 
 		soaParameter.setName(BODY_PARAMETER_NAME);
 
-		if(!StringUtils.isNullOrWhite(requestBody.getDescription())) {
-			soaParameter.setDescription(requestBody.getDescription());
+		if(!StringUtils.isNullOrWhite(swgRequestBody.getDescription())) {
+			soaParameter.setDescription(swgRequestBody.getDescription());
 		}
 
-		if (requestBody.getContent() != null && !requestBody.getContent().isEmpty()) {
-			Set<Entry<String, MediaType>> contents = requestBody.getContent().entrySet();
-
-			Schema swgSchema = contents.stream()//
-					.map(c -> c.getValue()).filter(m -> m.getSchema() != null)//
-					.map(m -> m.getSchema()).findFirst().orElse(null);
-
-			if (swgSchema != null) {
-				soaParameter.setMultiplicity(computeMultiplicity(requestBody.getRequired() != null && requestBody.getRequired(), swgSchema));
-
-				Schema unwrappedSwgSchema = unwrapArrayOrComposedSchema(swgSchema);
-				Type soaParameterType = getOrCreateSoaParameterType(unwrappedSwgSchema, soaParameter, debugPath);
-				soaParameter.setType(soaParameterType);
-				setValueConstraints(soaParameter, swgSchema);
-			}
-
-			contents.forEach(entry -> {
-				String identifier = entry.getKey();
-				MediaType swgMediaType = entry.getValue();
-				org.obeonetwork.dsl.soa.MediaType soaMediaType = SoaFactory.eINSTANCE.createMediaType();
-				extractPropertiesExtensions(swgMediaType, soaMediaType);
-
-				soaMediaType.setIdentifier(identifier);
-				soaMediaType.getExamples().addAll(createSoaExamples(swgMediaType));
-				soaParameter.getMediaType().add(soaMediaType);
-			});
-		}
+		boolean required = Boolean.TRUE.equals(swgRequestBody.getRequired());
+		populateSoaParameterContent(soaParameter, swgRequestBody.getContent(), required, debugPath);
 
 		return soaParameter;
+	}
+
+	/**
+	 * Uses the first media type with a schema to determine the SOA parameter type,
+	 * multiplicity and constraints. The parameter has a single type, even if the
+	 * Swagger content defines several media types.
+	 */
+	private void populateSoaParameterContent(org.obeonetwork.dsl.soa.Parameter soaParameter, Content swgContent,
+			boolean required, List<String> debugPath) {
+		if (swgContent == null || swgContent.isEmpty()) {
+			return;
+		}
+
+		Schema<?> swgSchema = swgContent.values().stream()
+				.map(MediaType::getSchema)
+				.filter(Objects::nonNull)
+				.findFirst().orElse(null);
+		if (swgSchema != null) {
+			soaParameter.setMultiplicity(computeMultiplicity(required, swgSchema));
+			Schema<?> unwrappedSwgSchema = unwrapArrayOrComposedSchema(swgSchema);
+			soaParameter.setType(getOrCreateSoaParameterType(unwrappedSwgSchema, soaParameter, debugPath));
+			setValueConstraints(soaParameter, swgSchema);
+		}
+
+		swgContent.forEach((identifier, swgMediaType) -> {
+			org.obeonetwork.dsl.soa.MediaType soaMediaType = SoaFactory.eINSTANCE.createMediaType();
+			soaMediaType.setIdentifier(identifier);
+			soaMediaType.getExamples().addAll(createSoaExamples(swgMediaType));
+			extractPropertiesExtensions(swgMediaType, soaMediaType);
+			soaParameter.getMediaType().add(soaMediaType);
+		});
 	}
 
 	/**
@@ -1244,9 +1250,9 @@ public class SoaComponentBuilder {
 		return soaParameterType;
 	}
 
-	private org.obeonetwork.dsl.soa.Parameter createSoaResponseParameter(org.obeonetwork.dsl.soa.Operation soaOperation, String responseKey, ApiResponse apiResponse, List<String> debugPath) {
+	private org.obeonetwork.dsl.soa.Parameter createSoaResponseParameter(org.obeonetwork.dsl.soa.Operation soaOperation, String responseKey, ApiResponse swgResponse, List<String> debugPath) {
 		org.obeonetwork.dsl.soa.Parameter soaParameter = SoaFactory.eINSTANCE.createParameter();
-		extractPropertiesExtensions(apiResponse, soaParameter);
+		extractPropertiesExtensions(swgResponse, soaParameter);
 		String parameterName = null;
 		if (responseKey.matches("[123]..") || responseKey.equals("default")) {
 			soaOperation.getOutput().add(soaParameter);
@@ -1262,39 +1268,12 @@ public class SoaComponentBuilder {
 		soaParameter.setName(parameterName);
 
 		soaParameter.setStatusCode(responseKey);
-		if(!StringUtils.isNullOrWhite(apiResponse.getDescription())) {
-			soaParameter.setDescription(apiResponse.getDescription());
+		if(!StringUtils.isNullOrWhite(swgResponse.getDescription())) {
+			soaParameter.setDescription(swgResponse.getDescription());
 		}
 		soaParameter.setStatusMessage(emptyIfNull(HttpStatusService.getHttpMessage(responseKey)));
 
-		if (apiResponse.getContent() != null && !apiResponse.getContent().isEmpty()) {
-			Set<Entry<String, MediaType>> contents = apiResponse.getContent().entrySet();
-
-			Schema swgSchema = contents.stream()//
-					.map(c -> c.getValue()).filter(m -> m.getSchema() != null)//
-					.map(m -> m.getSchema()).findFirst().orElse(null);
-
-			if (swgSchema != null) {
-				soaParameter.setMultiplicity(computeMultiplicity(false, swgSchema));
-
-				Schema unwrappedSwgSchema = unwrapArrayOrComposedSchema(swgSchema);
-
-				Type soaParameterType = getOrCreateSoaParameterType(unwrappedSwgSchema, soaParameter, debugPath);
-				soaParameter.setType(soaParameterType);
-				setValueConstraints(soaParameter, swgSchema);
-			}
-
-			contents.forEach(entry -> {
-				String identifier = entry.getKey();
-				MediaType swgMediaType = entry.getValue();
-				org.obeonetwork.dsl.soa.MediaType soaMediaType = SoaFactory.eINSTANCE.createMediaType();
-				soaMediaType.setIdentifier(identifier);
-				soaMediaType.getExamples().addAll(createSoaExamples(swgMediaType));
-				soaParameter.getMediaType().add(soaMediaType);
-
-				extractPropertiesExtensions(swgMediaType, soaMediaType);
-			});
-		}
+		populateSoaParameterContent(soaParameter, swgResponse.getContent(), false, debugPath);
 
 		return soaParameter;
 	}

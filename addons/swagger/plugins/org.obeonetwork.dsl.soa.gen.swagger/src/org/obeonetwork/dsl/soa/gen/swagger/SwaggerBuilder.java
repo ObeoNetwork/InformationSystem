@@ -1017,7 +1017,7 @@ public class SwaggerBuilder {
 		}
 
 		if (soaOutputParameter.getType() != null) {
-			apiResponse.setContent(createContent(soaOutputParameter));
+			apiResponse.setContent(createSwgContent(soaOutputParameter));
 		}
 
 		return apiResponse;
@@ -1128,52 +1128,51 @@ public class SwaggerBuilder {
 			logError(String.format("Operation %s defines more than one request body.",
 					ParameterGenUtil.getOperation(soaParameter).getName()), ParameterGenUtil.getOperation(soaParameter));
 		} else {
-			operation.requestBody(createRequestBody(soaParameter));
+			operation.requestBody(createSwgRequestBody(soaParameter));
 		}
 	}
 
-	private RequestBody createRequestBody(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		RequestBody requestBody = new RequestBody();
-		requestBody.setContent(createContent(soaParameter));
+	private RequestBody createSwgRequestBody(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		RequestBody swgRequestBody = new RequestBody();
+		swgRequestBody.setContent(createSwgContent(soaParameter));
 
-		addPropertiesExtensionsFromSoaToSwg(soaParameter, requestBody);
+		addPropertiesExtensionsFromSoaToSwg(soaParameter, swgRequestBody);
 
-		return requestBody;
+		return swgRequestBody;
 	}
 
-	private Content createContent(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		Content content = new Content();
+	private Content createSwgContent(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		Content swgContent = new Content();
 
 		if (soaParameter.getMediaType().isEmpty()) {
-			content.addMediaType("application/json", createMediaType(soaParameter));
+			swgContent.addMediaType("application/json", createSwgMediaType(soaParameter));
 		} else {
-			soaParameter.getMediaType().forEach(mediaType -> {
-				if (StringUtils.isNullOrWhite(mediaType.getIdentifier())) {
-					content.addMediaType("application/json", createMediaType(soaParameter));
+			soaParameter.getMediaType().forEach(soaMediaType -> {
+				if (StringUtils.isNullOrWhite(soaMediaType.getIdentifier())) {
+					swgContent.addMediaType("application/json", createSwgMediaType(soaParameter));
 				} else {
-					content.addMediaType(mediaType.getIdentifier(), createMediaType(soaParameter, mediaType));
+					swgContent.addMediaType(soaMediaType.getIdentifier(), createSwgMediaType(soaParameter, soaMediaType));
 				}
 			});
 		}
 
-		return content;
+		return swgContent;
 	}
 
-	private MediaType createMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		MediaType mediaType = new MediaType();
-		mediaType.schema(createParameterSchema(soaParameter));
+	private MediaType createSwgMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter) {
+		MediaType swgMediaType = new MediaType();
+		swgMediaType.schema(createParameterSchema(soaParameter));
 
-		addPropertiesExtensionsFromSoaToSwg(soaParameter, mediaType);
+		addPropertiesExtensionsFromSoaToSwg(soaParameter, swgMediaType);
 
-		return mediaType;
+		return swgMediaType;
 	}
 
-	private MediaType createMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter,
+	private MediaType createSwgMediaType(org.obeonetwork.dsl.soa.Parameter soaParameter,
 			org.obeonetwork.dsl.soa.MediaType soaMediaType) {
-		MediaType swgMediaType = createMediaType(soaParameter);
+		MediaType swgMediaType = createSwgMediaType(soaParameter);
 
 		addPropertiesExtensionsFromSoaToSwg(soaMediaType, swgMediaType);
-		swgMediaType.schema(createParameterSchema(soaParameter));
 		if (soaMediaType.getExamples().size() > 0)
 			swgMediaType.setExamples(createSwgExamples(soaMediaType.getExamples()));
 
