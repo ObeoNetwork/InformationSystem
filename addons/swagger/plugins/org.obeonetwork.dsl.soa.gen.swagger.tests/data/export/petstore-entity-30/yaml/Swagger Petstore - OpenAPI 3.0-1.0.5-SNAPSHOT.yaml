@@ -487,15 +487,18 @@ paths:
 components:
   schemas:
     ApiResponse:
+      type: object
       properties:
         code: {type: integer, format: int32}
         type: {type: string}
         message: {type: string}
     Category:
+      type: object
       properties:
         name: {type: string}
         id: {type: integer, format: int64}
     Order:
+      type: object
       properties:
         petId: {type: integer, format: int64}
         quantity: {type: integer, format: int32}
@@ -504,8 +507,10 @@ components:
         complete: {type: boolean}
         status: {$ref: '#/components/schemas/OrderStatus'}
     OrderStatus:
+      type: string
       enum: [approved, placed, delivered]
     Pet:
+      type: object
       properties:
         photoUrls:
           type: array
@@ -520,13 +525,16 @@ components:
           items: {$ref: '#/components/schemas/Tag'}
       required: [name, photoUrls]
     PetStatus:
+      type: string
       enum: [sold, pending, available]
-    Store_GetInventoryOutput200: {}
+    Store_GetInventoryOutput200: {type: object}
     Tag:
+      type: object
       properties:
         name: {type: string}
         id: {type: integer, format: int64}
     User:
+      type: object
       properties:
         firstName: {type: string}
         lastName: {type: string}

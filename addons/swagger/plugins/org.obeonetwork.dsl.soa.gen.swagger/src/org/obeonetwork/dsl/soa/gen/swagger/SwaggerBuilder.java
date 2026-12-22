@@ -654,7 +654,7 @@ public class SwaggerBuilder {
 
 	private <T> Schema<T> createSchema(String type, String format) {
 		Schema<T> schema = new Schema<>();
-		schema.setType(type);
+		schema.setTypes(Set.of(type));
 		schema.setFormat(format);
 		return schema;
 	}

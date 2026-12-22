@@ -754,6 +754,7 @@
   "components" : {
     "schemas" : {
       "ApiResponse" : {
+        "type" : "object",
         "properties" : {
           "code" : {
             "type" : "integer",
@@ -768,6 +769,7 @@
         }
       },
       "Category" : {
+        "type" : "object",
         "properties" : {
           "name" : {
             "type" : "string"
@@ -779,6 +781,7 @@
         }
       },
       "Order" : {
+        "type" : "object",
         "properties" : {
           "petId" : {
             "type" : "integer",
@@ -806,10 +809,12 @@
         }
       },
       "OrderStatus" : {
+        "type" : "string",
         "description" : "Order Status",
         "enum" : [ "approved", "placed", "delivered" ]
       },
       "Pet" : {
+        "type" : "object",
         "properties" : {
           "photoUrls" : {
             "type" : "array",
@@ -842,14 +847,19 @@
         "required" : [ "name", "photoUrls" ]
       },
       "PetStatus" : {
+        "type" : "string",
         "description" : "pet status in the store",
         "enum" : [ "sold", "pending", "available" ]
       },
       "Pet_FindPetsByStatusStatus" : {
+        "type" : "string",
         "enum" : [ "sold", "pending", "available" ]
       },
-      "Store_GetInventoryOutput200" : { },
+      "Store_GetInventoryOutput200" : {
+        "type" : "object"
+      },
       "Tag" : {
+        "type" : "object",
         "properties" : {
           "name" : {
             "type" : "string"
@@ -861,6 +871,7 @@
         }
       },
       "User" : {
+        "type" : "object",
         "properties" : {
           "firstName" : {
             "type" : "string"

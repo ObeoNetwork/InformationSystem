@@ -412,10 +412,13 @@ paths:
 components:
   schemas:
     AuthenticationType:
+      type: string
       enum: ['', LDAP_FILE, LDAP, USERPROFILE, LDAP_USERPROFILE, FILE]
     DatasourceType:
+      type: string
       enum: [H2_EMBEDDED, H2_SERVER]
     NewRepository:
+      type: object
       properties:
         authenticationData: {type: string}
         datasourceType: {$ref: '#/components/schemas/DatasourceType'}
@@ -424,6 +427,7 @@ components:
         datasourceData: {type: string}
       required: [authenticationType, datasourceType]
     NewUser:
+      type: object
       properties:
         password: {type: string}
         id: {type: string}
@@ -433,26 +437,31 @@ components:
           items: {type: string}
       required: [id, isAdmin]
     Output200:
+      type: object
       properties:
         repositoryName: {type: string}
         message: {type: string}
         status: {type: string}
     Projects_CreateSharedProjectBody:
+      type: object
       properties:
         projectName: {type: string}
         repositoryName: {type: string}
       required: [projectName, repositoryName]
     Projects_CreateSharedProjectOutput201:
+      type: object
       properties:
         projectName: {type: string}
         message: {type: string}
         status: {type: string}
     Repositories_ExportRepositoryBody:
+      type: object
       properties:
         password: {type: string}
         needsEncryption: {type: boolean}
       required: [needsEncryption]
     Repositories_GetRepositoriesOutput200:
+      type: object
       properties:
         message: {type: string}
         status: {type: string}
@@ -460,19 +469,23 @@ components:
           type: array
           items: {$ref: '#/components/schemas/Repository'}
     Repositories_ImportRepositoryBody:
+      type: object
       properties:
         upFile: {type: string, format: binary}
     Repositories_Output201Output200:
+      type: object
       properties:
         message: {type: string}
         status: {type: string}
         repository: {$ref: '#/components/schemas/Repository'}
     Repositories_StopRepositoryOutput200:
+      type: object
       properties:
         message: {type: string}
         status: {type: string}
         repository: {$ref: '#/components/schemas/SimpleRepository'}
     Repository:
+      type: object
       properties:
         datasourceType: {$ref: '#/components/schemas/DatasourceType'}
         authenticationType: {$ref: '#/components/schemas/AuthenticationType'}
@@ -480,15 +493,19 @@ components:
         type: {$ref: '#/components/schemas/Type'}
         status: {$ref: '#/components/schemas/Status'}
     SimpleRepository:
+      type: object
       properties:
         repositorName: {type: string}
         type: {$ref: '#/components/schemas/Type'}
         status: {$ref: '#/components/schemas/Status'}
     Status:
+      type: string
       enum: [ONLINE, OFFLINE]
     Type:
+      type: string
       enum: [STATIC, DYNAMIC]
     User:
+      type: object
       properties:
         id: {type: string}
         isAdmin: {type: boolean}
@@ -496,6 +513,7 @@ components:
           type: array
           items: {type: string}
     Users_ListUsersOutput200:
+      type: object
       properties:
         repositoryName: {type: string}
         message: {type: string}
@@ -504,6 +522,7 @@ components:
           type: array
           items: {$ref: '#/components/schemas/User'}
     Users_Output200:
+      type: object
       properties:
         repositoryName: {type: string}
         message: {type: string}
