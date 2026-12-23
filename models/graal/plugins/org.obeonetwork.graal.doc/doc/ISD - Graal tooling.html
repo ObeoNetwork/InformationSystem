@@ -1051,9 +1051,22 @@
 		<p>Cette matrice de traçabilité offre une vue consolidée des use cases Graal concernés par des exigences.
 			<br/>Dans la colonne de gauche, les catégories et exigences sont affichées sous forme arborescente.
 			<br/>Ensuite, pour chaque use case Graal concerné par une exigence, une colonne est affichée et des &#171;X&#187; apparaissent pour indiquer les exigences rattachées.
-			<br/>La vue est consolidée au niveau des use cases : si, par exemple, une exigence est rattachée au niveau d&#8217;une 
-			<em>AppliAction</em> d&#8217;une tâche ou au niveau d&#8217;une tâche, l&#8217;exigence apparaîtra rattachée aux use cases concernés par la tâche. C&#8217;est pour cela que les liens de rattachement ne sont pas éditables à partir de cette matrice.
+			<br/>La vue est consolidée au niveau des use cases. Une exigence peut apparaître rattachée à un use case de plusieurs manières :
 		</p>
+		<ul>
+			<li>elle référence directement le use case,</li>
+			<li>elle référence une tâche, un élément contenu dans une tâche (par exemple une 
+				<em>AppliAction</em>) ou un groupe de tâches associé au use case,
+			</li>
+			<li>elle référence une classe de domaine (
+				<em>DomainClass</em>) associée au use case,
+			</li>
+			<li>elle référence un namespace (
+				<em>Namespace</em>) associé au use case, ou une classe de domaine ou un sous-namespace contenu dans ce namespace, à n&#8217;importe quel niveau d&#8217;imbrication.
+			</li>
+		</ul>
+		<p>Lorsqu&#8217;une classe de domaine ou un namespace est associé à plusieurs use cases, les exigences concernées apparaissent liées à chacun de ces use cases. Si une exigence référence plusieurs éléments, tous les use cases concernés sont pris en compte. Un use case n&#8217;apparaît qu&#8217;une seule fois en colonne, même s&#8217;il est retrouvé par plusieurs liens.</p>
+		<p>Les liens de rattachement ne sont pas éditables à partir de cette matrice. Ils sont calculés à partir des références des exigences et des associations définies dans le modèle Graal.</p>
 		<p>
 			<img style="max-width:100%" border="0" src="pics/graal/requirements/UseCaseTraceabilityMatrix.png"/>
 		</p>
