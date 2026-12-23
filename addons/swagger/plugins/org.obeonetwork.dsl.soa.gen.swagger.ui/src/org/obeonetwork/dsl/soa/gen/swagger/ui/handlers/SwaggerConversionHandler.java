@@ -34,12 +34,12 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
 import org.obeonetwork.dsl.soa.gen.swagger.ui.wizards.Messages;
 import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerFileConverter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwagerFileException;
+import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwaggerFileException;
 import org.obeonetwork.utils.common.ui.handlers.EventHelper;
 
 import com.google.common.io.Files;
 
-public class SwaggerConverterHandler extends AbstractHandler implements IHandler {
+public class SwaggerConversionHandler extends AbstractHandler implements IHandler {
 
 	@Override
 	public Object execute(ExecutionEvent event) throws ExecutionException {
@@ -67,7 +67,7 @@ public class SwaggerConverterHandler extends AbstractHandler implements IHandler
 		if (outputStream != null) {
 			try {
 				parsingWarnings = SwaggerFileConverter.convert(inputFile, outputStream);
-			} catch (IOException | SecurityException | IllegalArgumentException | UnsupportedSwagerFileException e) {
+			} catch (IOException | SecurityException | IllegalArgumentException | UnsupportedSwaggerFileException e) {
 				anyError = true;
 				logError(String.format("Cannot convert to OpenAPI 3.1.0 version the file : %s.",
 						inputFile.getAbsolutePath()), e);

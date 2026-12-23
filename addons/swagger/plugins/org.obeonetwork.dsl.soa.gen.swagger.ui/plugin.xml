@@ -124,7 +124,7 @@
          </enabledWhen>
       </handler>
       <handler
-            class="org.obeonetwork.dsl.soa.gen.swagger.ui.handlers.SwaggerConverterHandler"
+            class="org.obeonetwork.dsl.soa.gen.swagger.ui.handlers.SwaggerConversionHandler"
             commandId="org.obeonetwork.dsl.soa.gen.swagger.ui.command.ToOpenAPI31">
          <enabledWhen>
             <with
@@ -147,7 +147,7 @@
    <extension
          point="org.eclipse.core.expressions.propertyTesters">
       <propertyTester
-            class="org.obeonetwork.dsl.soa.gen.swagger.ui.actions.testers.TestConvertibleSwaggerFile"
+            class="org.obeonetwork.dsl.soa.gen.swagger.ui.actions.testers.SwaggerFilePropertyTester"
             id="org.obeonetwork.dsl.soa.gen.swagger.ui.propertyTester.testConvertibleSwaggerFile"
             namespace="org.obeonetwork.dsl.soa.gen.swagger.ui.propertyTester"
             properties="testConvertibleSwaggerFile"

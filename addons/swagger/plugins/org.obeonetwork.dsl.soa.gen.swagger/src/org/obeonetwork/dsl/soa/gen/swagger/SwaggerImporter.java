@@ -28,7 +28,7 @@ import org.obeonetwork.dsl.soa.System;
 import org.obeonetwork.dsl.soa.gen.swagger.utils.NamespaceGenUtil;
 import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerFileConverter;
 import org.obeonetwork.dsl.soa.gen.swagger.utils.SystemGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwagerFileException;
+import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwaggerFileException;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -123,7 +123,7 @@ public class SwaggerImporter {
 			} else {
 				Files.copy(swgInputFile, swgImportFile);
 			}
-		} catch (IOException | SecurityException | IllegalArgumentException | UnsupportedSwagerFileException e) {
+		} catch (IOException | SecurityException | IllegalArgumentException | UnsupportedSwaggerFileException e) {
 			logError(String.format("Cannot convert to OpenAPI 3.1.0 version the file : %s.\"", swgInputFile.getPath()), e);
 			return null;
 		}
@@ -163,7 +163,7 @@ public class SwaggerImporter {
 	 * Preserves the builder's status unless a name collision prevents attachment.
 	 */
 	private int buildAndAttachSoaComponent(OpenAPI swgOpenAPI, String paginationExtension) {
-		SoaComponentBuilder soaComponentBuilder = new SoaComponentBuilder(swgOpenAPI, soaEnvironment,
+		SwaggerToSoaBuilder soaComponentBuilder = new SwaggerToSoaBuilder(swgOpenAPI, soaEnvironment,
 				paginationExtension);
 		int status = soaComponentBuilder.build();
 		if (status == IStatus.ERROR) {

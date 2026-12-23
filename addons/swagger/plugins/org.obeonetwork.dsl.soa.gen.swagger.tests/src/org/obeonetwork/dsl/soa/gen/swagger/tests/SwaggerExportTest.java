@@ -27,7 +27,7 @@ import org.obeonetwork.dsl.soa.Component;
 import org.obeonetwork.dsl.soa.gen.swagger.SwaggerExporter;
 import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
 
-public class SwaggerGenerationTest {
+public class SwaggerExportTest {
 	
 	private static final String INPUT_FOLDER_PATH_FORMAT = "/data/export/%s/xmi";
 	private static final String EXPECTED_FOLDER_PATH_FORMAT = "/data/export/%s/%s";

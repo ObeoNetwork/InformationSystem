@@ -120,7 +120,7 @@ import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })
-public class SoaComponentBuilder {
+public class SwaggerToSoaBuilder {
 
 	private static final String DEFAULT_FOR_UNNAMED = "unnamed";
 	private static final String BODY_PARAMETER_NAME = "body";
@@ -150,7 +150,7 @@ public class SoaComponentBuilder {
 	private Map<Type, List<ObeoDSMObject>> soaInlineTypes;
 	private String paginationExtension;
 
-	public SoaComponentBuilder(OpenAPI swgOpenAPI, Environment soaEnvironment, String paginationExtension) {
+	public SwaggerToSoaBuilder(OpenAPI swgOpenAPI, Environment soaEnvironment, String paginationExtension) {
 		this.swgOpenAPI = swgOpenAPI;
 		this.soaEnvironment = soaEnvironment;
 		this.paginationExtension = paginationExtension;

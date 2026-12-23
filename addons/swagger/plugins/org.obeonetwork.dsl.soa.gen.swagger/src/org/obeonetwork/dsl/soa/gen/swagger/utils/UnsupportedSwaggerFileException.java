@@ -10,13 +10,13 @@
  *******************************************************************************/
 package org.obeonetwork.dsl.soa.gen.swagger.utils;
 
-public class UnsupportedSwagerFileException extends Exception {
+public class UnsupportedSwaggerFileException extends Exception {
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
 
-	public UnsupportedSwagerFileException(String message) {
+	public UnsupportedSwaggerFileException(String message) {
 		super(message);
 	}
 }

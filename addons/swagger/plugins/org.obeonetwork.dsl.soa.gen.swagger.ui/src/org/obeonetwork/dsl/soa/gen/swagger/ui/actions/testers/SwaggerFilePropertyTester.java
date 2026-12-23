@@ -26,7 +26,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
  * @author Obeo
  *
  */
-public class TestConvertibleSwaggerFile extends PropertyTester {
+public class SwaggerFilePropertyTester extends PropertyTester {
 
 	public static final List<String> ACCEPTED_EXTENSIONS = List.of("yaml", "yml", "json");
 	public static final String TO_OPEN_API_31_COMMAND_ARG = "ToOpenAPI31Command";

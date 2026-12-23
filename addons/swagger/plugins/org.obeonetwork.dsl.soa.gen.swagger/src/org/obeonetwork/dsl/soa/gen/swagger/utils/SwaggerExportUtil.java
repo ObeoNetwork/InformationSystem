@@ -17,7 +17,7 @@ import java.io.OutputStream;
 
 import org.eclipse.core.runtime.IStatus;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerBuilder;
+import org.obeonetwork.dsl.soa.gen.swagger.SoaToSwaggerBuilder;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -38,7 +38,7 @@ public class SwaggerExportUtil {
 	}
 
 	public static SwaggerExportResult export(Component soaComponent, MapperType outputType, OutputStream outputStream) {
-		SwaggerBuilder swgBuilder = new SwaggerBuilder(soaComponent);
+		SoaToSwaggerBuilder swgBuilder = new SoaToSwaggerBuilder(soaComponent);
 		int status = swgBuilder.build();
 		if (status == IStatus.ERROR) {
 			return new SwaggerExportResult(null, status);

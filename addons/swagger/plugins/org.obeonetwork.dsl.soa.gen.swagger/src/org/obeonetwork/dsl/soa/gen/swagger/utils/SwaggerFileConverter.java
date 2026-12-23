@@ -50,10 +50,10 @@ public class SwaggerFileConverter {
 	 * @throws JsonParseException
 	 * @throws JsonMappingException
 	 * @throws IOException
-	 * @throws UnsupportedSwagerFileException
+	 * @throws UnsupportedSwaggerFileException
 	 */
 	public static List<String> convert(File inputFile, OutputStream outputStream)
-			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwagerFileException {
+			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwaggerFileException {
 		List<String> parsingWarnings = Collections.emptyList();
 		if (inputFile == null || outputStream == null) {
 			return parsingWarnings;
@@ -62,7 +62,7 @@ public class SwaggerFileConverter {
 		fileQuery = new SwaggerFileQuery(inputFile);
 		String version = fileQuery.getVersion();
 		if (!canConvertToOpenAPI310(version)) {
-			throw new UnsupportedSwagerFileException(String.format(
+			throw new UnsupportedSwaggerFileException(String.format(
 					"Swagger/OpenAPI version is not supported for conversion to OpenAPI 3.1.0 for file: %s",
 					inputFile.getAbsolutePath()));
 		}
@@ -90,7 +90,7 @@ public class SwaggerFileConverter {
 	}
 
 	private static void convertOpenAPI30To310(File inputFile, OutputStream outputStream)
-			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwagerFileException {
+			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwaggerFileException {
 		// 3.0 version
 		String inputFilePath = inputFile.getAbsolutePath();
 		ObjectMapper objectMapper = null;
@@ -101,7 +101,7 @@ public class SwaggerFileConverter {
 			objectMapper = Json.mapper();
 		} else {
 			// Should not happen
-			throw new UnsupportedSwagerFileException(String.format(String.format(
+			throw new UnsupportedSwaggerFileException(String.format(String.format(
 					"Conversion couldn't proceed, missing file extension: yaml or yml or json, for file: %s",
 					inputFilePath)));
 		}
@@ -126,7 +126,7 @@ public class SwaggerFileConverter {
 
 	private static List<String> convertSwaggerXToOpenAPI310(String inputSwaggerVersion, File inputFile,
 			OutputStream outputStream)
-			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwagerFileException {
+			throws JsonParseException, JsonMappingException, IOException, UnsupportedSwaggerFileException {
 		List<String> parsingWarnings = Collections.emptyList();
 		if (inputSwaggerVersion == null || outputStream == null || inputFile == null) {
 			return parsingWarnings;

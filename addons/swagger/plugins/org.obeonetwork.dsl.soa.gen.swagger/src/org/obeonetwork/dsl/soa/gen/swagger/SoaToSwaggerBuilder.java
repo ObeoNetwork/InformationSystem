@@ -107,7 +107,7 @@ import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 
 @SuppressWarnings("unchecked")
-public class SwaggerBuilder {
+public class SoaToSwaggerBuilder {
 
 	public static final String SOA_SIZE_PARAMETER_NAME = "size";
 	public static final String SOA_PAGE_PARAMETER_NAME = "page";
@@ -125,7 +125,7 @@ public class SwaggerBuilder {
 
 	private int status;
 
-	public SwaggerBuilder(Component soaComponent) {
+	public SoaToSwaggerBuilder(Component soaComponent) {
 		this.soaComponent = soaComponent;
 	}
 
