@@ -26,9 +26,10 @@ import org.obeonetwork.graal.GraalPackage;
 import org.obeonetwork.graal.Task;
 import org.obeonetwork.graal.TasksGroup;
 import org.obeonetwork.graal.UseCase;
+import org.obeonetwork.utils.common.EObjectUtils;
 
 /**
- * Utilities services concerning Requirements
+ * Services used by the Graal requirements traceability matrices.
  * 
  * @author Obeo
  * 
@@ -36,99 +37,108 @@ import org.obeonetwork.graal.UseCase;
 public class RequirementsUtils {
 
 	/**
-	 * Return the linked Task if exist using the "asTask" service
-	 * 
-	 * @param context
-	 *            the context on which is applied the service
-	 * @return the related task, null otherwise
+	 * Returns the first task found among the objects referenced by the requirement.
+	 * A referenced object contained in a task is interpreted as that task.
+	 *
+	 * @param requirement the requirement whose references are examined in order
+	 * @return the first related task, or null when none is found
 	 */
-	public Task relatedTask(Requirement context) {
-		for (EObject object : context.getReferencedObject()) {
-			Task asTask = asTask(object);
-			if (asTask != null) {
-				return asTask;
+	public Task relatedTask(Requirement requirement) {
+		for (EObject referencedObject : requirement.getReferencedObject()) {
+			Task task = asTask(referencedObject);
+			if (task != null) {
+				return task;
 			}
 		}
 		return null;
 	}
 
 	/**
-	 * Try to interpret an object as a Task
-	 * - return this if the object is a Task
-	 * - Up the containing hierarchy to find a Task
-	 * - null otherwise
-	 * 
-	 * @param context the context on which is applied the service
-	 * @return a task if task is find null otherwise
+	 * Returns the object itself if it is a task, otherwise its nearest containing task.
+	 *
+	 * @param referencedObject the non-null object to interpret as a task
+	 * @return the nearest task, including the object itself, or null when none is found
 	 */
-	public Task asTask(EObject context) {
-		if (context instanceof Task) {
-			return (Task) context;
-		}
-		EObject container = context.eContainer();
-		if (container != null) {
-			return asTask(container);
-		}
-		return null;
+	public Task asTask(EObject referencedObject) {
+		return EObjectUtils.getContainerOrSelf(referencedObject, Task.class);
 	}
 
 	/**
 	 * Returns all use cases related to the objects referenced by the requirement.
 	 * Duplicate use cases are removed while preserving their encounter order.
 	 *
-	 * @param context the requirement whose links are followed
+	 * @param requirement the requirement whose links are followed
 	 * @return the related use cases, or an empty collection when none is found
 	 */
-	public Collection<UseCase> relatedUseCases(Requirement context) {
+	public Collection<UseCase> getUseCasesForRequirement(Requirement requirement) {
 		Set<UseCase> useCases = new LinkedHashSet<>();
-		for (EObject object : context.getReferencedObject()) {
-			useCases.addAll(asUseCases(object));
+		for (EObject referencedObject : requirement.getReferencedObject()) {
+			useCases.addAll(getUseCasesForObject(referencedObject));
 		}
 		return useCases;
 	}
 
 	/**
-	 * Finds use cases directly associated with the object or its containing task.
-	 * For a domain class or namespace, also includes use cases referencing any
-	 * containing namespace. Domain links are resolved within the Sirius session.
+	 * Returns the referenced use case itself, the use case associated with a task
+	 * or group, or the use cases related to a domain class or namespace.
+	 * An object contained in a task is interpreted as that task.
 	 *
-	 * @param context the object referenced by a requirement
+	 * @param referencedObject the non-null object referenced by a requirement
 	 * @return the distinct related use cases, or an empty collection when none is found
 	 */
-	public Collection<UseCase> asUseCases(EObject context) {
+	public Collection<UseCase> getUseCasesForObject(EObject referencedObject) {
 		Set<UseCase> useCases = new LinkedHashSet<>();
-		if (context instanceof UseCase useCase) {
+		if (referencedObject instanceof UseCase useCase) {
 			useCases.add(useCase);
-		} else if (context instanceof TasksGroup tasksGroup) {
-			if (tasksGroup.getUseCase() != null) {
-				useCases.add(tasksGroup.getUseCase());
+		} else if (referencedObject instanceof TasksGroup tasksGroup) {
+			UseCase useCase = tasksGroup.getUseCase();
+			if (useCase != null) {
+				useCases.add(useCase);
 			}
-		} else if (context instanceof DomainClass || context instanceof Namespace) {
-			Session.of(context).ifPresent(session -> {
-				ECrossReferenceAdapter semanticCrossReferencer = session.getSemanticCrossReferencer();
-				if (context instanceof DomainClass) {
-					addReferencingUseCases(context, GraalPackage.Literals.USE_CASE__DOMAIN_CLASSES,
-							semanticCrossReferencer, useCases);
-				}
-				for (EObject container = context; container != null; container = container.eContainer()) {
-					if (container instanceof Namespace) {
-						addReferencingUseCases(container, GraalPackage.Literals.DOMAIN_MODEL_REGISTRY__NAMESPACES,
-								semanticCrossReferencer, useCases);
-					}
-				}
-			});
+		} else if (referencedObject instanceof DomainClass || referencedObject instanceof Namespace) {
+			addUseCasesForDomainElement(referencedObject, useCases);
 		} else {
-			Task task = asTask(context);
-			if (task != null && task.getUseCase() != null) {
-				useCases.add(task.getUseCase());
+			Task task = asTask(referencedObject);
+			if (task != null) {
+				UseCase useCase = task.getUseCase();
+				if (useCase != null) {
+					useCases.add(useCase);
+				}
 			}
 		}
 		return useCases;
 	}
 
-	private void addReferencingUseCases(EObject target, EReference reference,
+	/**
+	 * Adds use cases referencing a domain class directly, then those referencing
+	 * the element itself (if it is a namespace) or any containing namespace.
+	 * Leaves the destination unchanged when no Sirius session is available.
+	 */
+	private void addUseCasesForDomainElement(EObject domainElement, Set<UseCase> useCases) {
+		Session session = Session.of(domainElement).orElse(null);
+		if (session == null) {
+			return;
+		}
+		ECrossReferenceAdapter semanticCrossReferencer = session.getSemanticCrossReferencer();
+		if (domainElement instanceof DomainClass domainClass) {
+			addReferencingUseCases(domainClass, GraalPackage.Literals.USE_CASE__DOMAIN_CLASSES,
+					semanticCrossReferencer, useCases);
+		}
+		for (EObject currentElement = domainElement; currentElement != null; currentElement = currentElement.eContainer()) {
+			if (currentElement instanceof Namespace namespace) {
+				addReferencingUseCases(namespace, GraalPackage.Literals.DOMAIN_MODEL_REGISTRY__NAMESPACES,
+						semanticCrossReferencer, useCases);
+			}
+		}
+	}
+
+	/**
+	 * Adds the use cases owning incoming references of the given type to the target.
+	 * Existing entries are retained, and duplicate use cases are ignored.
+	 */
+	private void addReferencingUseCases(EObject target, EReference referenceToTarget,
 			ECrossReferenceAdapter semanticCrossReferencer, Set<UseCase> useCases) {
-		for (Setting setting : semanticCrossReferencer.getInverseReferences(target, reference, true)) {
+		for (Setting setting : semanticCrossReferencer.getInverseReferences(target, referenceToTarget, true)) {
 			if (setting.getEObject() instanceof UseCase useCase) {
 				useCases.add(useCase);
 			}

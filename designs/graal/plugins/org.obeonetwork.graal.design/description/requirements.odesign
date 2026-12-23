@@ -20,8 +20,8 @@
           <ownedSubLines name="ReqUC_Lin_Requirement" label="Requirement" domainClass="requirement::Requirement" semanticCandidatesExpression="feature:requirements" headerLabelExpression="aql:self.id + ' - ' + self.name"/>
         </ownedSubLines>
       </ownedLineMappings>
-      <ownedColumnMappings name="ReqUC_Col_RefUC" label="Referenced UseCase" domainClass="graal::UseCase" semanticCandidatesExpression="aql:self.eAllContents(requirement::Requirement).relatedUseCases()"/>
-      <intersection name="ReqUC_Int_Task" label="Linked UseCase" lineMapping="//@ownedViewpoints[name='Requirements%20(Graal%20consolidated%20view)']/@ownedRepresentations[name='Req_CTab_UC']/@ownedLineMappings[name='ReqUC_Lin_Repository']/@ownedSubLines[name='ReqUC_Lin_Category']/@ownedSubLines[name='ReqUC_Lin_Requirement']" columnMapping="//@ownedViewpoints[name='Requirements%20(Graal%20consolidated%20view)']/@ownedRepresentations[name='Req_CTab_UC']/@ownedColumnMappings.0" labelExpression="X" columnFinderExpression="aql:self.referencedObject.asUseCases()"/>
+      <ownedColumnMappings name="ReqUC_Col_RefUC" label="Referenced UseCase" domainClass="graal::UseCase" semanticCandidatesExpression="aql:self.eAllContents(requirement::Requirement).getUseCasesForRequirement()"/>
+      <intersection name="ReqUC_Int_Task" label="Linked UseCase" lineMapping="//@ownedViewpoints[name='Requirements%20(Graal%20consolidated%20view)']/@ownedRepresentations[name='Req_CTab_UC']/@ownedLineMappings[name='ReqUC_Lin_Repository']/@ownedSubLines[name='ReqUC_Lin_Category']/@ownedSubLines[name='ReqUC_Lin_Requirement']" columnMapping="//@ownedViewpoints[name='Requirements%20(Graal%20consolidated%20view)']/@ownedRepresentations[name='Req_CTab_UC']/@ownedColumnMappings.0" labelExpression="X" columnFinderExpression="aql:self.referencedObject.getUseCasesForObject()"/>
     </ownedRepresentations>
     <ownedJavaExtensions qualifiedClassName="org.obeonetwork.graal.design.services.requirements.RequirementsUtils"/>
   </ownedViewpoints>
