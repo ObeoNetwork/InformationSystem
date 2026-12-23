@@ -11,15 +11,16 @@
 package org.obeonetwork.graal.design.services.requirements;
 
 import java.util.Collection;
-import java.util.stream.Stream;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature.Setting;
 import org.eclipse.emf.ecore.util.ECrossReferenceAdapter;
 import org.eclipse.sirius.business.api.session.Session;
 import org.obeonetwork.dsl.environment.Namespace;
 import org.obeonetwork.dsl.requirement.Requirement;
-import org.obeonetwork.dsl.requirement.RequirementPackage;
 import org.obeonetwork.graal.DomainClass;
 import org.obeonetwork.graal.GraalPackage;
 import org.obeonetwork.graal.Task;
@@ -72,63 +73,65 @@ public class RequirementsUtils {
 	}
 
 	/**
-	 * Return the related Use case
-	 * 
-	 * @param context the context on which is applied the service
-	 * @return useCase if useCase is found null otherwise
+	 * Returns all use cases related to the objects referenced by the requirement.
+	 * Duplicate use cases are removed while preserving their encounter order.
+	 *
+	 * @param context the requirement whose links are followed
+	 * @return the related use cases, or an empty collection when none is found
 	 */
-	public UseCase relatedUseCase(Requirement context) {
+	public Collection<UseCase> relatedUseCases(Requirement context) {
+		Set<UseCase> useCases = new LinkedHashSet<>();
 		for (EObject object : context.getReferencedObject()) {
-			UseCase asUseCase = asUseCase(object);
-			if (asUseCase != null) {
-				return asUseCase;
-			}
+			useCases.addAll(asUseCases(object));
 		}
-		return null;
+		return useCases;
 	}
-	
+
 	/**
-	 * Try to interpret an object as an UseCase
-	 * - return this if the object is a UseCase
-	 * - return the UseCase associated to the group if the referencedObject can be interpreted as a group
-	 * - return the UseCase associated to the task if the referencedObject can be interpreted as a task
-	 * - return the UseCase associated to the domainClass or the parent namespace if the referencedObject can be interpreted as a domainClass
-	 * - return the UseCase associated to the namespace if the referencedObject can be interpreted as a namespace
-	 * - null otherwise
-	 * 
-	 * @param context The context on which is applied the service
-	 * @return the useCase, if a useCase is find, null otherwise
+	 * Finds use cases directly associated with the object or its containing task.
+	 * For a domain class or namespace, also includes use cases referencing any
+	 * containing namespace. Domain links are resolved within the Sirius session.
+	 *
+	 * @param context the object referenced by a requirement
+	 * @return the distinct related use cases, or an empty collection when none is found
 	 */
-	public UseCase asUseCase(EObject context) {
+	public Collection<UseCase> asUseCases(EObject context) {
+		Set<UseCase> useCases = new LinkedHashSet<>();
 		if (context instanceof UseCase useCase) {
-			return useCase;
-		} else if (context instanceof TasksGroup taskGroup) {
-			return taskGroup.getUseCase();
-		} else if (context instanceof DomainClass domainClass) {
-			ECrossReferenceAdapter semanticCrossReferencer = Session.of(domainClass).get().getSemanticCrossReferencer();
-			// Concat the inverse reference for the DomainClass and it's parent in case the link isn't direct
-			Stream<Setting> inverseReferences = Stream.concat(semanticCrossReferencer.getInverseReferences(domainClass, GraalPackage.eINSTANCE.getUseCase_DomainClasses(), true).stream(),
-					semanticCrossReferencer.getInverseReferences(domainClass.eContainer(), GraalPackage.eINSTANCE.getDomainModelRegistry_Namespaces(), true).stream());
-			
-			return inverseReferences
-					.map(Setting::getEObject)
-					.filter(UseCase.class::isInstance)
-					.map(UseCase.class::cast)
-					.findFirst()
-					.orElse(null);
-		} else if (context instanceof Namespace namespace) {
-			return Session.of(namespace).get().getSemanticCrossReferencer().getInverseReferences(namespace, GraalPackage.eINSTANCE.getDomainModelRegistry_Namespaces(), true).stream()
-					.map(Setting::getEObject)
-					.filter(UseCase.class::isInstance)
-					.map(UseCase.class::cast)
-					.findFirst()
-					.orElse(null);
+			useCases.add(useCase);
+		} else if (context instanceof TasksGroup tasksGroup) {
+			if (tasksGroup.getUseCase() != null) {
+				useCases.add(tasksGroup.getUseCase());
+			}
+		} else if (context instanceof DomainClass || context instanceof Namespace) {
+			Session.of(context).ifPresent(session -> {
+				ECrossReferenceAdapter semanticCrossReferencer = session.getSemanticCrossReferencer();
+				if (context instanceof DomainClass) {
+					addReferencingUseCases(context, GraalPackage.Literals.USE_CASE__DOMAIN_CLASSES,
+							semanticCrossReferencer, useCases);
+				}
+				for (EObject container = context; container != null; container = container.eContainer()) {
+					if (container instanceof Namespace) {
+						addReferencingUseCases(container, GraalPackage.Literals.DOMAIN_MODEL_REGISTRY__NAMESPACES,
+								semanticCrossReferencer, useCases);
+					}
+				}
+			});
 		} else {
-			Task asTask = asTask(context);
-			if (asTask != null) {
-				return asTask.getUseCase();
+			Task task = asTask(context);
+			if (task != null && task.getUseCase() != null) {
+				useCases.add(task.getUseCase());
 			}
 		}
-		return null;
+		return useCases;
+	}
+
+	private void addReferencingUseCases(EObject target, EReference reference,
+			ECrossReferenceAdapter semanticCrossReferencer, Set<UseCase> useCases) {
+		for (Setting setting : semanticCrossReferencer.getInverseReferences(target, reference, true)) {
+			if (setting.getEObject() instanceof UseCase useCase) {
+				useCases.add(useCase);
+			}
+		}
 	}
 }
