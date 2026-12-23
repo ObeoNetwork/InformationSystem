@@ -173,13 +173,13 @@ public class SwaggerImporter {
 		Namespace soaComponentNamespace = soaComponentBuilder.getNamespace();
 
 		if (soaComponent != null
-				&& SystemQueries.getComponentByName(soaSystem, soaComponent.getName()) != null) {
+				&& SystemQueries.findOwnedComponentByName(soaSystem, soaComponent.getName()) != null) {
 			logError(String.format("Component with name %s already exists.", soaComponent.getName()));
 			status = IStatus.ERROR;
 		}
 
 		if (soaComponentNamespace != null
-				&& NamespaceQueries.getNamespaceByName(soaSystem, soaComponentNamespace.getName()) != null) {
+				&& NamespaceQueries.findOwnedNamespaceByName(soaSystem, soaComponentNamespace.getName()) != null) {
 			logError(String.format("Namespace with name %s already exists.", soaComponentNamespace.getName()));
 			status = IStatus.ERROR;
 		}

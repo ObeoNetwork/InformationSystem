@@ -47,7 +47,7 @@ public class SwaggerExporter {
 
 	public String getOutputFileName() {
 		StringBuffer outputFileName = new StringBuffer();
-		outputFileName.append(ComponentQueries.getName(component));
+		outputFileName.append(ComponentQueries.getNameOrDefault(component));
 		String apiVersionToBeExported = ComponentQueries.getApiVersionOrDefault(component);
 		if (!isNullOrWhite(apiVersionToBeExported)) {
 			outputFileName.append("-");

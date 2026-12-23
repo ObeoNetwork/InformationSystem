@@ -91,12 +91,12 @@ public class SwaggerExportWizard extends Wizard {
 			switch(componentExportStatus) {
 			case IStatus.OK:
 				message.append(String.format(Messages.SwaggerExportWizard_Success_message, 
-						ComponentQueries.getName(component),
+						ComponentQueries.getNameOrDefault(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				break;
 			case IStatus.WARNING:
 				message.append(String.format(Messages.SwaggerExportWizard_Warning_message, 
-						ComponentQueries.getName(component),
+						ComponentQueries.getNameOrDefault(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				if(status != IStatus.ERROR) {
 					status = IStatus.WARNING;
@@ -105,7 +105,7 @@ public class SwaggerExportWizard extends Wizard {
 			case IStatus.ERROR:
 				status = IStatus.ERROR;
 				message.append(String.format(Messages.SwaggerExportWizard_Failure_message, 
-						ComponentQueries.getName(component),
+						ComponentQueries.getNameOrDefault(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				break;
 			}

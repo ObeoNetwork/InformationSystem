@@ -17,13 +17,13 @@ import org.obeonetwork.dsl.environment.Type;
 
 public class NamespaceQueries {
 	
-	public static Namespace getNamespaceByName(Namespace namespace, String name) {
+	public static Namespace findOwnedNamespaceByName(Namespace namespace, String name) {
 		return namespace.getOwnedNamespaces().stream()
 				.filter(ns -> Objects.equals(name, ns.getName()))
 				.findFirst().orElse(null);
 	}
 
-	public static Type getTypeByName(Namespace namespace, String typeName) {
+	public static Type findTypeByName(Namespace namespace, String typeName) {
 		return namespace.getTypes().stream()
 				.filter(type -> Objects.equals(typeName, type.getName()))
 				.findFirst().orElse(null);

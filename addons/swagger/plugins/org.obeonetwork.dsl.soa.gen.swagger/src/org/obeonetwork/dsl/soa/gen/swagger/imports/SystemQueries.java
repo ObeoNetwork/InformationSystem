@@ -19,11 +19,11 @@ import org.obeonetwork.dsl.soa.System;
 
 public class SystemQueries {
 
-	public static String getName(System system) {
+	public static String getNameOrDefault(System system) {
 		return (isNullOrWhite(system.getName()))? "UnnamedSystem" : system.getName();
 	}
 
-	public static Component getComponentByName(System system, String componentName) {
+	public static Component findOwnedComponentByName(System system, String componentName) {
 		return system.getOwnedComponents().stream()
 				.filter(component -> Objects.equals(component.getName(), componentName))
 				.findFirst().orElse(null);

@@ -1329,7 +1329,7 @@ public class SwaggerToSoaBuilder {
 		if(!StringUtils.isNullOrWhite(swgExample.getDescription())) {
 			soaExample.setDescription(swgExample.getDescription());
 		}
-		soaExample.setValue(SwaggerExampleValueConverter.getExampleValueFromObject(swgExample.getValue()));
+		soaExample.setValue(SwaggerExampleValueConverter.toSoaValue(swgExample.getValue()));
 
 		copySwgExtensionsToSoa(swgExample, soaExample);
 
@@ -1563,7 +1563,7 @@ public class SwaggerToSoaBuilder {
 
 	private Namespace getOrCreateSoaNamespace(Namespace soaNamespace, String name) {
 
-		Namespace soaOwnedNamespace = NamespaceQueries.getNamespaceByName(soaNamespace, name);
+		Namespace soaOwnedNamespace = NamespaceQueries.findOwnedNamespaceByName(soaNamespace, name);
 
 		if (soaOwnedNamespace == null) {
 			soaOwnedNamespace = EnvironmentFactory.eINSTANCE.createNamespace();
@@ -2049,11 +2049,11 @@ public class SwaggerToSoaBuilder {
 		Iterator<String> i = segments.iterator();
 		while (i.hasNext() && soaNamespace != null) {
 			String segment = i.next();
-			soaNamespace = NamespaceQueries.getNamespaceByName(soaNamespace, segment);
+			soaNamespace = NamespaceQueries.findOwnedNamespaceByName(soaNamespace, segment);
 		}
 		Type soaType = null;
 		if (soaNamespace != null) {
-			soaType = NamespaceQueries.getTypeByName(soaNamespace, typeName);
+			soaType = NamespaceQueries.findTypeByName(soaNamespace, typeName);
 		}
 		return soaType;
 	}

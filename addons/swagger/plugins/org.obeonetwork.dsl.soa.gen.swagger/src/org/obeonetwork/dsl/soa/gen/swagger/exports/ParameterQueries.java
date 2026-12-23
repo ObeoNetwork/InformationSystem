@@ -45,7 +45,10 @@ public class ParameterQueries {
 		return soaParameter.eContainingFeature() == SoaPackage.eINSTANCE.getOperation_Fault();
 	}
 
-	public static String getName(Parameter soaParameter) {
+	/**
+	 * Returns the nonblank REST identifier, or the SOA parameter name otherwise.
+	 */
+	public static String getExportedName(Parameter soaParameter) {
 		
 		if(soaParameter.getRestData() != null && !StringUtils.isNullOrWhite(soaParameter.getRestData().getRestId())) {
 			return soaParameter.getRestData().getRestId();

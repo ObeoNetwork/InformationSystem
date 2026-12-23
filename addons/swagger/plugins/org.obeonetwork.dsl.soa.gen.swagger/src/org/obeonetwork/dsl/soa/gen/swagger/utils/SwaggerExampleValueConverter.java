@@ -25,11 +25,13 @@ public class SwaggerExampleValueConverter {
 	private static ObjectMapper yamlMapper = Yaml.mapper();
 
 	/**
-	 * 
+	 * Converts the text stored in a SOA example to a Swagger value, trying JSON then YAML.
+	 * Returns the original text when parsing yields no value.
+	 *
 	 * @param value a Json or Yaml {@link String}
 	 * @return an {@link Object}, either a {@link JsonNode} or a {@link String} if it cannot be parsed
 	 */
-	public static Object getExampleObjectFromValue(String value) {				
+	public static Object toSwaggerValue(String value) {
 		JsonNode jsonNode = null;		
 		try {
 			jsonNode = jsonMapper.readTree(value);
@@ -49,12 +51,12 @@ public class SwaggerExampleValueConverter {
 	}
 	
 	/**
-	 * Serializes an {@link Object} to a JSON String
+	 * Converts a Swagger example value to the JSON text stored in the SOA model.
 	 * 
 	 * @param value an {@link Object}
 	 * @return the serialized {@link String} 
 	 */
-	public static String getExampleValueFromObject(Object value) {
+	public static String toSoaValue(Object value) {
 		try {
 			return jsonMapper.writeValueAsString(value);
 		} catch (JsonProcessingException e) {

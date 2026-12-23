@@ -30,24 +30,27 @@ public class OperationQueries {
 		return (Component) getService(operation).eContainer();
 	}
 	
-	public static List<Parameter> getOwnedParameters(Operation operation) {
+	/**
+	 * Returns a new list of REST input parameters followed by output and fault parameters.
+	 */
+	public static List<Parameter> getParametersForExport(Operation operation) {
 		List<Parameter> ownedParameters = new ArrayList<>();
-		ownedParameters.addAll(getInput(operation));
-		ownedParameters.addAll(getOutput(operation));
-		ownedParameters.addAll(getFault(operation));
+		ownedParameters.addAll(getRestInputParameters(operation));
+		ownedParameters.addAll(getOutputParameters(operation));
+		ownedParameters.addAll(getFaultParameters(operation));
 		
 		return ownedParameters;
 	}
 	
-	public static List<Parameter> getInput(Operation operation) {
+	public static List<Parameter> getRestInputParameters(Operation operation) {
 		return operation.getInput().stream().filter(p -> p.getRestData() != null).collect(toList());
 	}
 	
-	public static List<Parameter> getOutput(Operation operation) {
+	public static List<Parameter> getOutputParameters(Operation operation) {
 		return operation.getOutput();
 	}
 	
-	public static List<Parameter> getFault(Operation operation) {
+	public static List<Parameter> getFaultParameters(Operation operation) {
 		return operation.getFault();
 	}
 	

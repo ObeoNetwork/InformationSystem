@@ -395,7 +395,7 @@ public class SoaToSwaggerBuilder {
 	 */
 	private Info createSwgInfo() {
 		Info swgInfo = new Info();
-		swgInfo.setTitle(ComponentQueries.getName(soaComponent));
+		swgInfo.setTitle(ComponentQueries.getNameOrDefault(soaComponent));
 
 		if (!StringUtils.isNullOrWhite(soaComponent.getDescription())) {
 			swgInfo.setDescription(soaComponent.getDescription());
@@ -972,10 +972,10 @@ public class SoaToSwaggerBuilder {
 	private ApiResponses createSwgApiResponses(org.obeonetwork.dsl.soa.Operation soaOperation) {
 		ApiResponses swgApiResponses = new ApiResponses();
 
-		OperationQueries.getOutput(soaOperation)
+		OperationQueries.getOutputParameters(soaOperation)
 				.forEach(soaOutputParameter -> buildSwgApiResponse(swgApiResponses, soaOutputParameter));
 
-		OperationQueries.getFault(soaOperation)
+		OperationQueries.getFaultParameters(soaOperation)
 				.forEach(soaFaultParameter -> buildSwgApiResponse(swgApiResponses, soaFaultParameter));
 
 		addPropertiesExtensionsFromSoaToSwg(soaOperation, swgApiResponses);
@@ -1060,11 +1060,11 @@ public class SoaToSwaggerBuilder {
 	}
 
 	private Operation buildSwgParameters(Operation swgOperation, org.obeonetwork.dsl.soa.Operation soaOperation) {
-		OperationQueries.getInput(soaOperation).stream()
+		OperationQueries.getRestInputParameters(soaOperation).stream()
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() != ParameterPassingMode.BODY)
 				.forEach(soaParameter -> buildSwgParameter(swgOperation, soaParameter));
 
-		OperationQueries.getInput(soaOperation).stream().filter(soaParameter -> soaParameter.getRestData() != null)
+		OperationQueries.getRestInputParameters(soaOperation).stream().filter(soaParameter -> soaParameter.getRestData() != null)
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() == ParameterPassingMode.BODY)
 				.forEach(soaParameter -> buildSwgRequestBody(swgOperation, soaParameter));
 
@@ -1080,7 +1080,7 @@ public class SoaToSwaggerBuilder {
 	}
 
 	private Parameter createSwgParameter(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		Parameter swgParameter = createSwgParameter(ParameterQueries.getName(soaParameter),
+		Parameter swgParameter = createSwgParameter(ParameterQueries.getExportedName(soaParameter),
 				ParameterQueries.isRequired(soaParameter), getSwgParameterLocation(soaParameter));
 		swgParameter.setSchema(createSwgParameterSchema(soaParameter));
 
@@ -1194,7 +1194,7 @@ public class SoaToSwaggerBuilder {
 			swgExample.setDescription(soaExample.getDescription());
 		}
 		swgExample.setSummary(soaExample.getSummary());
-		swgExample.setValue(SwaggerExampleValueConverter.getExampleObjectFromValue(soaExample.getValue()));
+		swgExample.setValue(SwaggerExampleValueConverter.toSwaggerValue(soaExample.getValue()));
 
 		addPropertiesExtensionsFromSoaToSwg(soaExample, swgExample);
 

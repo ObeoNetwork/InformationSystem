@@ -26,7 +26,7 @@ import org.obeonetwork.dsl.soa.impl.InformationImpl;
 
 public class ComponentQueries {
 
-	public static String getName(Component component) {
+	public static String getNameOrDefault(Component component) {
 		return (isNullOrWhite(component.getName()))? "UnnamedComponent" : component.getName();
 	}
 
@@ -38,7 +38,7 @@ public class ComponentQueries {
 		.filter(itf -> itf != null)
 		.flatMap(itf -> itf.getOwnedOperations().stream())
 		.filter(o -> o.getExposition() == ExpositionKind.REST)
-		.flatMap(operation -> OperationQueries.getOwnedParameters(operation).stream())
+		.flatMap(operation -> OperationQueries.getParametersForExport(operation).stream())
 		.forEach(parameter -> collectExposedTypes(exposedTypes, parameter.getType()));
 		
 		return exposedTypes;
