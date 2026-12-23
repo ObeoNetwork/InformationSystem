@@ -179,7 +179,7 @@
    <feature url="features/org.obeonetwork.tools.contextual.explorer.feature_0.0.0.jar" id="org.obeonetwork.tools.contextual.explorer.feature" version="0.0.0">
       <category name="org.obeonetwork.informationsystem.commons"/>
    </feature>
-   <feature url="features/org.obeonetwork.dsl.soa.gen.swagger.feature_0.0.0.jar" id="org.obeonetwork.dsl.soa.gen.swagger.feature" version="0.0.0">
+   <feature url="features/org.obeonetwork.dsl.soa.swagger.feature_0.0.0.jar" id="org.obeonetwork.dsl.soa.swagger.feature" version="0.0.0">
       <category name="org.obeonetwork.informationsystem.addons"/>
    </feature>
    <feature url="features/org.obeonetwork.is.license_0.0.0.jar" id="org.obeonetwork.is.license" version="0.0.0">

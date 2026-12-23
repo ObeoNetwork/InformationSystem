@@ -361,11 +361,11 @@
 
 		<!-- ********************************************************************************************* 
 			* Swagger SOA Extensions ********************************************************************************************* -->
-		<module>../../addons/swagger/features/org.obeonetwork.dsl.soa.gen.swagger.feature</module>
-		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.gen.swagger</module>
-		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.gen.swagger.preview</module>
-		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.gen.swagger.ui</module>
-		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.gen.swagger.tests</module>
+		<module>../../addons/swagger/features/org.obeonetwork.dsl.soa.swagger.feature</module>
+		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.swagger</module>
+		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.swagger.preview</module>
+		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.swagger.ui</module>
+		<module>../../addons/swagger/plugins/org.obeonetwork.dsl.soa.swagger.tests</module>
 
 	</modules>
 

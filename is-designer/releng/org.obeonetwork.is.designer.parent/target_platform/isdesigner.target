@@ -213,7 +213,7 @@
       <unit id="org.obeonetwork.dsl.requirement.design.feature.feature.group" version="0.0.0"/>
       <unit id="org.obeonetwork.dsl.requirement.m2doc.feature.feature.group" version="0.0.0"/>
       <unit id="org.obeonetwork.dsl.soa.design.feature.feature.group" version="0.0.0"/>
-      <unit id="org.obeonetwork.dsl.soa.gen.swagger.feature.feature.group" version="0.0.0"/>
+      <unit id="org.obeonetwork.dsl.soa.swagger.feature.feature.group" version="0.0.0"/>
       <unit id="org.obeonetwork.dsl.soa.m2doc.feature.feature.group" version="0.0.0"/>
       <unit id="org.obeonetwork.dsl.statemachine.design.feature.feature.group" version="0.0.0"/>
       <unit id="org.obeonetwork.dsl.typelibrary.feature.feature.group" version="0.0.0"/>

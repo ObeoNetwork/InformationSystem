@@ -166,7 +166,7 @@ location ISD "https://update.obeo.fr/integration/informationsystem/6.1.0/design/
 	org.obeonetwork.dsl.requirement.design.feature.feature.group lazy
 	org.obeonetwork.dsl.requirement.m2doc.feature.feature.group lazy
 	org.obeonetwork.dsl.soa.design.feature.feature.group lazy
-	org.obeonetwork.dsl.soa.gen.swagger.feature.feature.group lazy
+	org.obeonetwork.dsl.soa.swagger.feature.feature.group lazy
 	org.obeonetwork.dsl.soa.m2doc.feature.feature.group lazy
 	org.obeonetwork.dsl.statemachine.design.feature.feature.group lazy
 	org.obeonetwork.dsl.typelibrary.feature.feature.group lazy
