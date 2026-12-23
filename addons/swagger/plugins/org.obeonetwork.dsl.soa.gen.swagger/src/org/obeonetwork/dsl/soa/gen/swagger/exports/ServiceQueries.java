@@ -8,12 +8,12 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import org.obeonetwork.dsl.soa.Component;
 import org.obeonetwork.dsl.soa.Service;
 
-public class ServiceGenUtil {
+public class ServiceQueries {
 
 	public static Component getComponent(Service service) {
 		return (Component) service.eContainer();

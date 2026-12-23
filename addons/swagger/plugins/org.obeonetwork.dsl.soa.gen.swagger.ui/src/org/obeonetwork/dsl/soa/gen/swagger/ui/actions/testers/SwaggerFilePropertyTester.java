@@ -17,7 +17,7 @@ import java.util.List;
 import org.eclipse.core.expressions.PropertyTester;
 import org.eclipse.core.resources.IFile;
 import org.obeonetwork.dsl.soa.gen.swagger.SwaggerFileQuery;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerFileConverter;
+import org.obeonetwork.dsl.soa.gen.swagger.conversion.SwaggerFileConverter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 

@@ -8,14 +8,14 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.imports;
 
 import java.util.Objects;
 
 import org.obeonetwork.dsl.environment.Namespace;
 import org.obeonetwork.dsl.environment.Type;
 
-public class NamespaceGenUtil {
+public class NamespaceQueries {
 	
 	public static Namespace getNamespaceByName(Namespace namespace, String name) {
 		return namespace.getOwnedNamespaces().stream()

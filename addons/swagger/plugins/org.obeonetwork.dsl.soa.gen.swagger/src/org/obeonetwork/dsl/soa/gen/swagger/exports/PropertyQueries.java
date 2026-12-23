@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import org.obeonetwork.dsl.environment.Attribute;
 import org.obeonetwork.dsl.environment.MultiplicityKind;
@@ -16,7 +16,7 @@ import org.obeonetwork.dsl.environment.Property;
 import org.obeonetwork.dsl.environment.Reference;
 import org.obeonetwork.dsl.environment.Type;
 
-public class PropertyGenUtil {
+public class PropertyQueries {
 
 	public static boolean isRequired(Property property) {
 		return property.getMultiplicity() == MultiplicityKind.ONE_LITERAL || property.getMultiplicity() == MultiplicityKind.ONE_STAR_LITERAL;

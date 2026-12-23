@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import static org.obeonetwork.dsl.soa.gen.swagger.Activator.logError;
 import static org.obeonetwork.dsl.soa.gen.swagger.Activator.logInfo;
@@ -20,10 +20,8 @@ import java.io.FileOutputStream;
 
 import org.eclipse.core.runtime.IStatus;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ComponentGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.SwaggerExportResult;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.MapperType;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.SwaggerExportResult;
 
 import io.swagger.v3.oas.models.OpenAPI;
 
@@ -49,8 +47,8 @@ public class SwaggerExporter {
 
 	public String getOutputFileName() {
 		StringBuffer outputFileName = new StringBuffer();
-		outputFileName.append(ComponentGenUtil.getName(component));
-		String apiVersionToBeExported = ComponentGenUtil.getApiVersionOrDefault(component);
+		outputFileName.append(ComponentQueries.getName(component));
+		String apiVersionToBeExported = ComponentQueries.getApiVersionOrDefault(component);
 		if (!isNullOrWhite(apiVersionToBeExported)) {
 			outputFileName.append("-");
 			outputFileName.append(apiVersionToBeExported);

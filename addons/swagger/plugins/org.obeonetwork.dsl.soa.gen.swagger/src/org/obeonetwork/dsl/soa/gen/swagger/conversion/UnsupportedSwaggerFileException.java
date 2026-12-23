@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.conversion;
 
 public class UnsupportedSwaggerFileException extends Exception {
 	/**

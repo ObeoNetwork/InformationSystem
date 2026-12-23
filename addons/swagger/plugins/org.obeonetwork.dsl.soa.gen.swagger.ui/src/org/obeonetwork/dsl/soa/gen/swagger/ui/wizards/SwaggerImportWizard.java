@@ -22,7 +22,7 @@ import org.eclipse.sirius.business.api.query.EObjectQuery;
 import org.eclipse.sirius.business.api.session.Session;
 import org.obeonetwork.dsl.environment.Environment;
 import org.obeonetwork.dsl.soa.System;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerImporter;
+import org.obeonetwork.dsl.soa.gen.swagger.imports.SwaggerImporter;
 import org.obeonetwork.utils.common.EObjectUtils;
 import org.obeonetwork.utils.common.SessionUtils;
 import org.obeonetwork.utils.common.transaction.RecordingCommandWithResult;

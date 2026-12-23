@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.imports;
 
 import static org.obeonetwork.utils.common.StringUtils.isNullOrWhite;
 
@@ -17,7 +17,7 @@ import java.util.Objects;
 import org.obeonetwork.dsl.soa.Component;
 import org.obeonetwork.dsl.soa.System;
 
-public class SystemGenUtil {
+public class SystemQueries {
 
 	public static String getName(System system) {
 		return (isNullOrWhite(system.getName()))? "UnnamedSystem" : system.getName();

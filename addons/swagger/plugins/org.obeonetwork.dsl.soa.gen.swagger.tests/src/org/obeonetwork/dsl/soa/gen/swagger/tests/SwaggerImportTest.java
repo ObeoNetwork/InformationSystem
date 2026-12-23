@@ -26,8 +26,8 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.junit.Test;
 import org.obeonetwork.dsl.environment.Environment;
 import org.obeonetwork.dsl.soa.System;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerImporter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
+import org.obeonetwork.dsl.soa.gen.swagger.imports.SwaggerImporter;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.MapperType;
 
 public class SwaggerImportTest {
 

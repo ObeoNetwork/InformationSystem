@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Yaml;
 
-public class ExampleGenUtil {
+public class SwaggerExampleValueConverter {
 
 	private static ObjectMapper jsonMapper = Json.mapper();
 	private static ObjectMapper yamlMapper = Yaml.mapper();

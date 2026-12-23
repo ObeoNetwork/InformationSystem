@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger;
+package org.obeonetwork.dsl.soa.gen.swagger.imports;
 
 import static org.obeonetwork.dsl.soa.gen.swagger.Activator.logError;
 import static org.obeonetwork.dsl.soa.gen.swagger.Activator.logWarning;
@@ -25,10 +25,9 @@ import org.obeonetwork.dsl.environment.Environment;
 import org.obeonetwork.dsl.environment.Namespace;
 import org.obeonetwork.dsl.soa.Component;
 import org.obeonetwork.dsl.soa.System;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.NamespaceGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerFileConverter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SystemGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwaggerFileException;
+import org.obeonetwork.dsl.soa.gen.swagger.SwaggerFileQuery;
+import org.obeonetwork.dsl.soa.gen.swagger.conversion.SwaggerFileConverter;
+import org.obeonetwork.dsl.soa.gen.swagger.conversion.UnsupportedSwaggerFileException;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -174,13 +173,13 @@ public class SwaggerImporter {
 		Namespace soaComponentNamespace = soaComponentBuilder.getNamespace();
 
 		if (soaComponent != null
-				&& SystemGenUtil.getComponentByName(soaSystem, soaComponent.getName()) != null) {
+				&& SystemQueries.getComponentByName(soaSystem, soaComponent.getName()) != null) {
 			logError(String.format("Component with name %s already exists.", soaComponent.getName()));
 			status = IStatus.ERROR;
 		}
 
 		if (soaComponentNamespace != null
-				&& NamespaceGenUtil.getNamespaceByName(soaSystem, soaComponentNamespace.getName()) != null) {
+				&& NamespaceQueries.getNamespaceByName(soaSystem, soaComponentNamespace.getName()) != null) {
 			logError(String.format("Namespace with name %s already exists.", soaComponentNamespace.getName()));
 			status = IStatus.ERROR;
 		}

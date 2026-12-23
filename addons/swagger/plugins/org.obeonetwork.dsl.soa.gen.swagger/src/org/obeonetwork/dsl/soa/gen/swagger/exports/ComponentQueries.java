@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import static org.obeonetwork.utils.common.StringUtils.isNullOrWhite;
 
@@ -24,7 +24,7 @@ import org.obeonetwork.dsl.soa.ExpositionKind;
 import org.obeonetwork.dsl.soa.Information;
 import org.obeonetwork.dsl.soa.impl.InformationImpl;
 
-public class ComponentGenUtil {
+public class ComponentQueries {
 
 	public static String getName(Component component) {
 		return (isNullOrWhite(component.getName()))? "UnnamedComponent" : component.getName();
@@ -38,7 +38,7 @@ public class ComponentGenUtil {
 		.filter(itf -> itf != null)
 		.flatMap(itf -> itf.getOwnedOperations().stream())
 		.filter(o -> o.getExposition() == ExpositionKind.REST)
-		.flatMap(operation -> OperationGenUtil.getOwnedParameters(operation).stream())
+		.flatMap(operation -> OperationQueries.getOwnedParameters(operation).stream())
 		.forEach(parameter -> collectExposedTypes(exposedTypes, parameter.getType()));
 		
 		return exposedTypes;

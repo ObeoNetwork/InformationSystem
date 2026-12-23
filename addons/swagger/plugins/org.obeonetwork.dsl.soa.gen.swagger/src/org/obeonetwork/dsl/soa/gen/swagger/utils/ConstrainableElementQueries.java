@@ -16,7 +16,7 @@ import org.obeonetwork.dsl.environment.PrimitiveTypeKind;
 import org.obeonetwork.dsl.environment.Type;
 import org.obeonetwork.dsl.soa.services.ConstrainableElementService;
 
-public class ConstrainableElementGenUtil {
+public class ConstrainableElementQueries {
 
 	public static boolean isTextual(ConstrainableElement constrainableElement) {
 		Type type = ConstrainableElementService.getType(constrainableElement);

@@ -24,8 +24,8 @@ import org.eclipse.core.runtime.IStatus;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.junit.Test;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerExporter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExporter;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.MapperType;
 
 public class SwaggerExportTest {
 	

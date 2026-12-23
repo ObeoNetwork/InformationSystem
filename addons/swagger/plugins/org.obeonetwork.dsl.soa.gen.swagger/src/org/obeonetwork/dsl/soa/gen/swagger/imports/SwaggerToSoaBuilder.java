@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger;
+package org.obeonetwork.dsl.soa.gen.swagger.imports;
 
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
@@ -23,7 +23,7 @@ import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.getPrimiti
 import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.isArraySchema;
 import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.isEnum;
 import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.isObject;
-import static org.obeonetwork.dsl.soa.gen.swagger.utils.ConstrainableElementGenUtil.isTextual;
+import static org.obeonetwork.dsl.soa.gen.swagger.utils.ConstrainableElementQueries.isTextual;
 import static org.obeonetwork.utils.common.EObjectUtils.getAncestors;
 import static org.obeonetwork.utils.common.StringUtils.emptyIfNull;
 import static org.obeonetwork.utils.common.StringUtils.upperFirst;
@@ -85,8 +85,10 @@ import org.obeonetwork.dsl.soa.SecuritySchemeType;
 import org.obeonetwork.dsl.soa.Service;
 import org.obeonetwork.dsl.soa.SoaFactory;
 import org.obeonetwork.dsl.soa.Verb;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ExampleGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.NamespaceGenUtil;
+import org.obeonetwork.dsl.soa.gen.swagger.Activator;
+import org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper;
+import org.obeonetwork.dsl.soa.gen.swagger.PropertiesExtensionsHelper;
+import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExampleValueConverter;
 import org.obeonetwork.dsl.soa.services.HttpStatusService;
 import org.obeonetwork.dsl.technicalid.TechnicalIDPackage;
 import org.obeonetwork.utils.common.StringUtils;
@@ -1327,7 +1329,7 @@ public class SwaggerToSoaBuilder {
 		if(!StringUtils.isNullOrWhite(swgExample.getDescription())) {
 			soaExample.setDescription(swgExample.getDescription());
 		}
-		soaExample.setValue(ExampleGenUtil.getExampleValueFromObject(swgExample.getValue()));
+		soaExample.setValue(SwaggerExampleValueConverter.getExampleValueFromObject(swgExample.getValue()));
 
 		copySwgExtensionsToSoa(swgExample, soaExample);
 
@@ -1561,7 +1563,7 @@ public class SwaggerToSoaBuilder {
 
 	private Namespace getOrCreateSoaNamespace(Namespace soaNamespace, String name) {
 
-		Namespace soaOwnedNamespace = NamespaceGenUtil.getNamespaceByName(soaNamespace, name);
+		Namespace soaOwnedNamespace = NamespaceQueries.getNamespaceByName(soaNamespace, name);
 
 		if (soaOwnedNamespace == null) {
 			soaOwnedNamespace = EnvironmentFactory.eINSTANCE.createNamespace();
@@ -2047,11 +2049,11 @@ public class SwaggerToSoaBuilder {
 		Iterator<String> i = segments.iterator();
 		while (i.hasNext() && soaNamespace != null) {
 			String segment = i.next();
-			soaNamespace = NamespaceGenUtil.getNamespaceByName(soaNamespace, segment);
+			soaNamespace = NamespaceQueries.getNamespaceByName(soaNamespace, segment);
 		}
 		Type soaType = null;
 		if (soaNamespace != null) {
-			soaType = NamespaceGenUtil.getTypeByName(soaNamespace, typeName);
+			soaType = NamespaceQueries.getTypeByName(soaNamespace, typeName);
 		}
 		return soaType;
 	}

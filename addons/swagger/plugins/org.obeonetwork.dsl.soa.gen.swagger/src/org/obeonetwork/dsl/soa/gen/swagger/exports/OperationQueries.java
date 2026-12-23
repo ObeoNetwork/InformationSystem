@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import static java.util.stream.Collectors.toList;
 
@@ -20,7 +20,7 @@ import org.obeonetwork.dsl.soa.Operation;
 import org.obeonetwork.dsl.soa.Parameter;
 import org.obeonetwork.dsl.soa.Service;
 
-public class OperationGenUtil {
+public class OperationQueries {
 	
 	public static Service getService(Operation operation) {
 		return (Service) operation.eContainer().eContainer();

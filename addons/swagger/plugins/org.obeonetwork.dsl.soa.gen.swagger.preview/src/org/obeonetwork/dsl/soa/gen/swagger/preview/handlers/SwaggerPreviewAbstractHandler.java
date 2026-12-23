@@ -25,9 +25,9 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.handlers.HandlerUtil;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerExporter;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExporter;
 import org.obeonetwork.dsl.soa.gen.swagger.preview.webserver.SwaggerPreviewJettyServer;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.MapperType;
 
 import com.google.common.io.Files;
 

@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger.utils;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import static org.obeonetwork.dsl.soa.gen.swagger.Activator.logError;
 
@@ -17,7 +17,6 @@ import java.io.OutputStream;
 
 import org.eclipse.core.runtime.IStatus;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.SoaToSwaggerBuilder;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;

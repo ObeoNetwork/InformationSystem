@@ -33,8 +33,8 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
 import org.obeonetwork.dsl.soa.gen.swagger.ui.wizards.Messages;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerFileConverter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.UnsupportedSwaggerFileException;
+import org.obeonetwork.dsl.soa.gen.swagger.conversion.SwaggerFileConverter;
+import org.obeonetwork.dsl.soa.gen.swagger.conversion.UnsupportedSwaggerFileException;
 import org.obeonetwork.utils.common.ui.handlers.EventHelper;
 
 import com.google.common.io.Files;

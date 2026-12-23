@@ -8,7 +8,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.obeonetwork.dsl.soa.gen.swagger;
+package org.obeonetwork.dsl.soa.gen.swagger.exports;
 
 import static java.util.stream.Collectors.toList;
 import static org.obeonetwork.dsl.soa.gen.swagger.HTTPResponseHeaders.ACCEPT_RANGE;
@@ -29,7 +29,7 @@ import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.OPEN_API_T
 import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.OPEN_API_TYPE_STRING;
 import static org.obeonetwork.dsl.soa.gen.swagger.OpenApiParserHelper.createPrimitiveTypeSchema;
 import static org.obeonetwork.dsl.soa.gen.swagger.PropertiesExtensionsHelper.addPropertiesExtensionsFromSoaToSwg;
-import static org.obeonetwork.dsl.soa.gen.swagger.utils.ConstrainableElementGenUtil.isTextual;
+import static org.obeonetwork.dsl.soa.gen.swagger.utils.ConstrainableElementQueries.isTextual;
 import static org.obeonetwork.utils.common.StringUtils.EMPTY_STRING;
 import static org.obeonetwork.utils.common.StringUtils.emptyIfNull;
 import static org.obeonetwork.utils.common.StringUtils.isNullOrWhite;
@@ -70,12 +70,9 @@ import org.obeonetwork.dsl.soa.Scope;
 import org.obeonetwork.dsl.soa.SecurityApplication;
 import org.obeonetwork.dsl.soa.SecuritySchemeType;
 import org.obeonetwork.dsl.soa.Service;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ComponentGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ExampleGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.OperationGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ParameterGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.PropertyGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ServiceGenUtil;
+import org.obeonetwork.dsl.soa.gen.swagger.Activator;
+import org.obeonetwork.dsl.soa.gen.swagger.PropertiesExtensionsHelper;
+import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExampleValueConverter;
 import org.obeonetwork.utils.common.EObjectUtils;
 import org.obeonetwork.utils.common.StringUtils;
 
@@ -398,7 +395,7 @@ public class SoaToSwaggerBuilder {
 	 */
 	private Info createSwgInfo() {
 		Info swgInfo = new Info();
-		swgInfo.setTitle(ComponentGenUtil.getName(soaComponent));
+		swgInfo.setTitle(ComponentQueries.getName(soaComponent));
 
 		if (!StringUtils.isNullOrWhite(soaComponent.getDescription())) {
 			swgInfo.setDescription(soaComponent.getDescription());
@@ -411,7 +408,7 @@ public class SoaToSwaggerBuilder {
 				swgInfo.setTermsOfService(soaInformation.getTermsOfService());
 			}
 
-			String apiVersionToBeExported = ComponentGenUtil.getApiVersionOrDefault(soaComponent);
+			String apiVersionToBeExported = ComponentQueries.getApiVersionOrDefault(soaComponent);
 			if (!isNullOrWhite(apiVersionToBeExported)) {
 				swgInfo.setVersion(apiVersionToBeExported);
 			}
@@ -500,7 +497,7 @@ public class SoaToSwaggerBuilder {
 	//// Schemas ////
 
 	private void buildSwgSchemas() {
-		soaExposedTypes = ComponentGenUtil.getExposedTypes(soaComponent);
+		soaExposedTypes = ComponentQueries.getExposedTypes(soaComponent);
 
 		// Compute the exposed Soa Types keys
 		soaExposedTypeKeys = new HashMap<>();
@@ -720,13 +717,13 @@ public class SoaToSwaggerBuilder {
 
 	private void buildSwgProperty(Schema<Object> swgSchema, Property soaProperty) {
 		swgSchema.addProperties(soaProperty.getName(), createSwgPropertySchema(soaProperty));
-		if (PropertyGenUtil.isRequired(soaProperty)) {
+		if (PropertyQueries.isRequired(soaProperty)) {
 			swgSchema.addRequiredItem(soaProperty.getName());
 		}
 	}
 
 	private Schema<Object> createSwgPropertySchema(Property soaProperty) {
-		Schema<Object> swgSchema = createSwgTypeUseSchema(PropertyGenUtil.getType(soaProperty));
+		Schema<Object> swgSchema = createSwgTypeUseSchema(PropertyQueries.getType(soaProperty));
 
 		// Set read only
 		if (soaProperty.isIsIdentifier()) {
@@ -738,7 +735,7 @@ public class SoaToSwaggerBuilder {
 //        	schema.setDefault(defaultValue);
 		}
 
-		if (PropertyGenUtil.isMany(soaProperty)) {
+		if (PropertyQueries.isMany(soaProperty)) {
 			swgSchema = createSwgArraySchema(swgSchema, soaProperty);
 		} else if (shouldCreateSwgAllOfSchema(swgSchema, soaProperty)) {
 			swgSchema = createSwgAllOfSchema(swgSchema);
@@ -818,7 +815,7 @@ public class SoaToSwaggerBuilder {
 
 	private Schema<Object> createSwgArraySchema(Schema<Object> swgSchema, Property soaProperty) {
 		ArraySchema swgArraySchema = new ArraySchema();
-		int lowerBound = PropertyGenUtil.getLowerBound(soaProperty);
+		int lowerBound = PropertyQueries.getLowerBound(soaProperty);
 		if (lowerBound > 0) {
 			swgArraySchema.minItems(lowerBound);
 		}
@@ -908,10 +905,10 @@ public class SoaToSwaggerBuilder {
 		StringBuilder soaOperationUri = new StringBuilder();
 		soaOperationUri.append(emptyIfNull(soaOperation.getURI()));
 
-		Service soaService = OperationGenUtil.getService(soaOperation);
+		Service soaService = OperationQueries.getService(soaOperation);
 		soaOperationUri.insert(0, emptyIfNull(soaService.getURI()));
 
-		Component soaComponent = ServiceGenUtil.getComponent(soaService);
+		Component soaComponent = ServiceQueries.getComponent(soaService);
 		soaOperationUri.insert(0, emptyIfNull(soaComponent.getURI()));
 
 		return soaOperationUri.toString();
@@ -930,7 +927,7 @@ public class SoaToSwaggerBuilder {
 		Operation swgOperation = new Operation();
 		swgOperation.operationId(soaOperation.getName());
 
-		swgOperation.addTagsItem(OperationGenUtil.getService(soaOperation).getName());
+		swgOperation.addTagsItem(OperationQueries.getService(soaOperation).getName());
 //		swgOperation.summary(soaOperation.getDescription());
 		if (!StringUtils.isNullOrWhite(soaOperation.getDescription())) {
 			swgOperation.description(soaOperation.getDescription());
@@ -975,10 +972,10 @@ public class SoaToSwaggerBuilder {
 	private ApiResponses createSwgApiResponses(org.obeonetwork.dsl.soa.Operation soaOperation) {
 		ApiResponses swgApiResponses = new ApiResponses();
 
-		OperationGenUtil.getOutput(soaOperation)
+		OperationQueries.getOutput(soaOperation)
 				.forEach(soaOutputParameter -> buildSwgApiResponse(swgApiResponses, soaOutputParameter));
 
-		OperationGenUtil.getFault(soaOperation)
+		OperationQueries.getFault(soaOperation)
 				.forEach(soaFaultParameter -> buildSwgApiResponse(swgApiResponses, soaFaultParameter));
 
 		addPropertiesExtensionsFromSoaToSwg(soaOperation, swgApiResponses);
@@ -990,7 +987,7 @@ public class SoaToSwaggerBuilder {
 		String statusCode = soaOutputParameter.getStatusCode();
 		if (isNullOrWhite(statusCode)) {
 			logError(String.format("Output parameter %s of operation %s doesn't define a status code.",
-					soaOutputParameter.getName(), ParameterGenUtil.getOperation(soaOutputParameter).getName()), soaOutputParameter);
+					soaOutputParameter.getName(), ParameterQueries.getOperation(soaOutputParameter).getName()), soaOutputParameter);
 		} else {
 			ApiResponse swgApiResponse = createSwgApiResponse(soaOutputParameter);
 			addPropertiesExtensionsFromSoaToSwg(soaOutputParameter, swgApiResponse);
@@ -1004,7 +1001,7 @@ public class SoaToSwaggerBuilder {
 		if(!StringUtils.isNullOrWhite(description)) {
 			swgApiResponse.setDescription(description);
 		}
-		org.obeonetwork.dsl.soa.Operation soaOperation = ParameterGenUtil.getOperation(soaOutputParameter);
+		org.obeonetwork.dsl.soa.Operation soaOperation = ParameterQueries.getOperation(soaOutputParameter);
 
 		if (soaOperation.isPaged() && getSoaPagedOutputParameters(soaOperation).contains(soaOutputParameter)) {
 			swgApiResponse.addHeaderObject(X_TOTAL_ELEMENT,
@@ -1046,7 +1043,7 @@ public class SoaToSwaggerBuilder {
 
 	private String getSwgParameterDescription(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		StringBuffer description = new StringBuffer();
-		if ((ParameterGenUtil.isOutput(soaParameter) || ParameterGenUtil.isFault(soaParameter))
+		if ((ParameterQueries.isOutput(soaParameter) || ParameterQueries.isFault(soaParameter))
 				&& !isNullOrWhite(soaParameter.getStatusMessage())
 				&& !soaParameter.getStatusMessage().equals(soaParameter.getDescription())) {
 			description.append(soaParameter.getStatusMessage());
@@ -1063,11 +1060,11 @@ public class SoaToSwaggerBuilder {
 	}
 
 	private Operation buildSwgParameters(Operation swgOperation, org.obeonetwork.dsl.soa.Operation soaOperation) {
-		OperationGenUtil.getInput(soaOperation).stream()
+		OperationQueries.getInput(soaOperation).stream()
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() != ParameterPassingMode.BODY)
 				.forEach(soaParameter -> buildSwgParameter(swgOperation, soaParameter));
 
-		OperationGenUtil.getInput(soaOperation).stream().filter(soaParameter -> soaParameter.getRestData() != null)
+		OperationQueries.getInput(soaOperation).stream().filter(soaParameter -> soaParameter.getRestData() != null)
 				.filter(soaParameter -> soaParameter.getRestData().getPassingMode() == ParameterPassingMode.BODY)
 				.forEach(soaParameter -> buildSwgRequestBody(swgOperation, soaParameter));
 
@@ -1083,8 +1080,8 @@ public class SoaToSwaggerBuilder {
 	}
 
 	private Parameter createSwgParameter(org.obeonetwork.dsl.soa.Parameter soaParameter) {
-		Parameter swgParameter = createSwgParameter(ParameterGenUtil.getName(soaParameter),
-				ParameterGenUtil.isRequired(soaParameter), getSwgParameterLocation(soaParameter));
+		Parameter swgParameter = createSwgParameter(ParameterQueries.getName(soaParameter),
+				ParameterQueries.isRequired(soaParameter), getSwgParameterLocation(soaParameter));
 		swgParameter.setSchema(createSwgParameterSchema(soaParameter));
 
 		String description = getSwgParameterDescription(soaParameter);
@@ -1101,7 +1098,7 @@ public class SoaToSwaggerBuilder {
 
 		Schema<Object> swgSchema = createSwgTypeUseSchema(soaParameter.getType());
 
-		if (ParameterGenUtil.isMany(soaParameter)) {
+		if (ParameterQueries.isMany(soaParameter)) {
 			swgSchema = createSwgArraySchema(swgSchema, soaParameter);
 		}
 
@@ -1115,7 +1112,7 @@ public class SoaToSwaggerBuilder {
 
 	private Schema<Object> createSwgArraySchema(Schema<Object> swgSchema, org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		ArraySchema swgArraySchema = new ArraySchema();
-		Integer lowerBound = ParameterGenUtil.getLowerBound(soaParameter);
+		Integer lowerBound = ParameterQueries.getLowerBound(soaParameter);
 		if (lowerBound > 0) {
 			swgArraySchema.minItems(lowerBound);
 		}
@@ -1126,7 +1123,7 @@ public class SoaToSwaggerBuilder {
 	private void buildSwgRequestBody(Operation swgOperation, org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		if (swgOperation.getRequestBody() != null) {
 			logError(String.format("Operation %s defines more than one request body.",
-					ParameterGenUtil.getOperation(soaParameter).getName()), ParameterGenUtil.getOperation(soaParameter));
+					ParameterQueries.getOperation(soaParameter).getName()), ParameterQueries.getOperation(soaParameter));
 		} else {
 			swgOperation.requestBody(createSwgRequestBody(soaParameter));
 		}
@@ -1134,7 +1131,7 @@ public class SoaToSwaggerBuilder {
 
 	private RequestBody createSwgRequestBody(org.obeonetwork.dsl.soa.Parameter soaParameter) {
 		RequestBody swgRequestBody = new RequestBody();
-		swgRequestBody.setRequired(ParameterGenUtil.isRequired(soaParameter));
+		swgRequestBody.setRequired(ParameterQueries.isRequired(soaParameter));
 		if (!StringUtils.isNullOrWhite(soaParameter.getDescription())) {
 			swgRequestBody.setDescription(soaParameter.getDescription());
 		}
@@ -1197,7 +1194,7 @@ public class SoaToSwaggerBuilder {
 			swgExample.setDescription(soaExample.getDescription());
 		}
 		swgExample.setSummary(soaExample.getSummary());
-		swgExample.setValue(ExampleGenUtil.getExampleObjectFromValue(soaExample.getValue()));
+		swgExample.setValue(SwaggerExampleValueConverter.getExampleObjectFromValue(soaExample.getValue()));
 
 		addPropertiesExtensionsFromSoaToSwg(soaExample, swgExample);
 

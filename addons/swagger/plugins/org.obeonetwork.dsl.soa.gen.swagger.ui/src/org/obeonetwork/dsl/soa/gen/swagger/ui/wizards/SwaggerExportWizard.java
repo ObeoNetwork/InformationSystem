@@ -23,9 +23,9 @@ import org.eclipse.sirius.business.api.modelingproject.ModelingProject;
 import org.eclipse.sirius.business.api.query.EObjectQuery;
 import org.eclipse.sirius.business.api.session.Session;
 import org.obeonetwork.dsl.soa.Component;
-import org.obeonetwork.dsl.soa.gen.swagger.SwaggerExporter;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.ComponentGenUtil;
-import org.obeonetwork.dsl.soa.gen.swagger.utils.SwaggerExportUtil.MapperType;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExporter;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.ComponentQueries;
+import org.obeonetwork.dsl.soa.gen.swagger.exports.SwaggerExportUtil.MapperType;
 import org.obeonetwork.utils.common.SessionUtils;
 
 public class SwaggerExportWizard extends Wizard {
@@ -91,12 +91,12 @@ public class SwaggerExportWizard extends Wizard {
 			switch(componentExportStatus) {
 			case IStatus.OK:
 				message.append(String.format(Messages.SwaggerExportWizard_Success_message, 
-						ComponentGenUtil.getName(component), 
+						ComponentQueries.getName(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				break;
 			case IStatus.WARNING:
 				message.append(String.format(Messages.SwaggerExportWizard_Warning_message, 
-						ComponentGenUtil.getName(component), 
+						ComponentQueries.getName(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				if(status != IStatus.ERROR) {
 					status = IStatus.WARNING;
@@ -105,7 +105,7 @@ public class SwaggerExportWizard extends Wizard {
 			case IStatus.ERROR:
 				status = IStatus.ERROR;
 				message.append(String.format(Messages.SwaggerExportWizard_Failure_message, 
-						ComponentGenUtil.getName(component), 
+						ComponentQueries.getName(component),
 						new File(outputDir, swaggerExporter.getOutputFileName()).getPath()));
 				break;
 			}
